@@ -158,6 +158,9 @@ function Home() {
         <Link className="primary-link" to="/productivity">제가 설계한 개발 방식</Link>
         <Link to="/career">경력과 역할</Link>
       </div>
+      <div className="identity-portrait">
+        <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
+      </div>
     </header>
     <section className="section identity-practice">
       <h2>팀이 같은 기준에서 시작하고, 함께 검증하도록</h2>
