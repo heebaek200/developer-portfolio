@@ -1,4 +1,23 @@
 /* 홈은 개발자의 정체성, 작업 원칙, 적용 근거 순으로 읽힌다. */
+.identity-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(1rem, 3vw, 2.35rem);
+}
+.identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1 / -1; }
+.identity-hero .eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
+.identity-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  width: clamp(4.6rem, 12vw, 6.5rem);
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+}
+.identity-portrait img { display: block; width: 100%; height: auto; border-radius: .25rem; }
 .identity-hero h1 {
   max-width: 16em;
   font-size: clamp(2.15rem, 4.3vw, 3.85rem);
@@ -6,6 +25,11 @@
 }
 .identity-hero h1 span { display: block; }
 .identity-hero .lead { max-width: 45rem; }
+@media (min-width: 68rem) {
+  .identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1; }
+  .identity-portrait { grid-row: 1 / span 4; width: clamp(8.75rem, 12vw, 10rem); padding: .4rem; }
+  .identity-hero h1 { font-size: clamp(2.65rem, 3.65vw, 3.15rem); }
+}
 .identity-actions {
   display: flex;
   flex-wrap: wrap;

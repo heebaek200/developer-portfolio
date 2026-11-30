@@ -185,6 +185,28 @@ test('홈의 첫 탐색이 개발 생산성으로 이어지고 자격증은 경�
   await expect(main).toContainText('JLPT N1 · 2021년 취득');
 });
 
+test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링크를 제공한다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hero = page.locator('.identity-hero');
+  const portrait = hero.getByRole('img', { name: '이희백 증명사진' });
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute('src', './profile/portrait.jpg');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await portrait.evaluate(async (img) => {
+      await img.decode();
+      const frame = img.getBoundingClientRect();
+      return { original: img.naturalWidth / img.naturalHeight, rendered: frame.width / frame.height, pageWidth: document.documentElement.scrollWidth };
+    });
+    expect(dimensions.rendered).toBeCloseTo(dimensions.original, 2);
+    expect(dimensions.pageWidth).toBe(width);
+    await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(hero.getByRole('link', { name: '제가 설계한 개발 방식' })).toBeVisible();
+    await expect(hero.getByRole('link', { name: '경력과 역할' })).toBeVisible();
+  }
+});
+
 test('프로젝트 목록은 실제 제품 화면을 대표 이미지로 사용한다', async ({ page }) => {
   await page.goto('/#/projects');
   const covers = page.locator('.project-cover img');
