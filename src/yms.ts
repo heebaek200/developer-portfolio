@@ -13,11 +13,16 @@ const videoTest = repository + '/issues/96#issuecomment-7869993871';
 /** 홈과 프로젝트 목록에서 팀에 적용한 개발 경험을 같은 제목으로 소개한다. */
 export const ymsHeadline = '혼자 쓰던 개발 방식을 팀에 가져갔더니';
 
+export const ymsTeamChange = {
+  study: '스터디룸 팀에서는 누구나 다음 일을 찾을 수 있게 작업과 리뷰 절차를 정리했습니다.',
+  creature: '공동 육성 팀에서는 그 절차에 맞춰 협업 환경을 만드는 일까지 자동화했습니다.',
+};
+
 /** 사이트 목차, 첫 화면과 인쇄 요약에서 같은 세 가지 판단을 같은 순서로 보여 준다. */
 export const ymsDecisions = [
   { id: 'motivation', label: '영상 제작 6년을 개발로 잇다',
     question: '왜 영상 제작을 주제로 골랐나',
-    answer: '약 6년간 채널을 운영하고 외주 편집을 하며 매일 저녁 마감표를 다시 썼습니다. 개발로 돌아와 그 일을 자동화했습니다.' },
+    answer: '약 6년간 채널 운영자와 외주 편집자로 일했습니다. 양쪽에서 따로 관리하던 제작 일정과 정산을 한 흐름으로 연결하고 싶었습니다.' },
   { id: 'design', label: '실무형 서비스로 재설계',
     question: '왜 설계를 다시 짰나',
     answer: '학습용 프로젝트를 실제 배포할 서비스로 키우면서, 한 사람이 여러 팀에서 일할 수 있도록 장부와 권한을 팀별로 나눴습니다.' },
@@ -33,8 +38,8 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 제작자로 일했습니다. 매일 다시 쓰던 마감표를 자동화하려고 YMS를 시작했습니다.',
-  contribution: 'YMS의 이슈 관리와 리뷰 방식을 스터디룸 팀에 도입하고 공동 육성 팀에서는 Wiki와 작업 보드 설정까지 자동화했습니다.',
+  summary: '일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할을 오가며 겪은 반복 업무를 줄이려고 제작부터 정산까지 하나의 시스템으로 설계했습니다.',
+  contribution: ymsTeamChange.study + ' ' + ymsTeamChange.creature,
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '프로젝트 그룹 생성 규칙', url: design + '요구사항.md#req-04-01-선택적-프로젝트-그룹-생성' },

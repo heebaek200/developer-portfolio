@@ -1,6 +1,5 @@
 import type { Capture, Diagram } from './casebook';
 import type { Evidence } from './content';
-import { ymsHeadline } from './yms';
 
 const creature = 'https://github.com/heebaek200/shared-creature-game';
 const study = 'https://github.com/heebaek200/study_room_reservation';
@@ -8,15 +7,15 @@ const boot = 'https://github.com/heebaek200/github-project-bootstrapper';
 const bootImages = boot + '/blob/da748cf24a8363d89bd78d6cae20cbeb73e33cf3/docs/images/';
 
 export const practicePrinciples = [
-  { title: '협력사용 설정 편집기', description: '입력 규칙을 DB에 모으니 이번에는 설정용 SQL을 매번 써야 했습니다. 그래서 SQL 없이도 규칙을 편집하는 화면을 만들었습니다.', path: '/experiences/metadata-core' },
-  { title: '도시락 주문 시스템', description: '출근 화면에서 신청한 도시락을 서버가 집계하고, 오전 10시에 업체로 주문표를 보냈습니다.', path: '/experiences/lunch-order' },
-  { title: 'GitHub 초기화 도구', description: '프로젝트마다 따로 설정하던 GitHub 저장소와 권한, Wiki, 작업 보드를 두 단계로 구성하는 도구를 설계했습니다.', path: '/projects/bootstrapper' },
+  { title: '제품 개발', description: '화면마다 같은 규칙을 다시 구현하지 않도록 한 번 정한 입력 규칙을 화면과 서버 검증에 함께 적용했습니다.', path: '/experiences/metadata-core' },
+  { title: '사용자의 업무', description: '담당자가 매일 주문을 모아 전달하던 일을 줄이려고 신청부터 집계, 발주까지 연결했습니다.', path: '/experiences/lunch-order' },
+  { title: '팀의 개발 준비', description: '팀을 꾸릴 때마다 반복하던 협업 환경 설정을 도구로 만들어 다음 프로젝트에서도 쓸 수 있게 했습니다.', path: '/projects/bootstrapper' },
 ];
 
 export const practiceHistory = [
-  { label: '일본 실무', heading: '새 조회를 만들 때마다 고객사 조건을 넣어야 했습니다', detail: '기존 제품에서는 조건이 빠지지 않았는지 기능마다 확인했습니다. Laravel에서는 팀과 함께 공통 조회 계층이 조건을 자동으로 붙이도록 했습니다.', path: '/experiences/tenant-boundary' },
-  { label: '영상 제작·콘텐츠 운영', heading: '긴 영상에서 편집할 장면을 찾는 순서를 바꿨습니다', detail: '공개 Python 도구로 채팅 반응이 몰린 구간을 먼저 찾았습니다. 실제 장면과 앞뒤 맥락을 보고 어떤 장면을 쓸지는 직접 골랐습니다.', path: '/experiences/production-discovery' },
-  { label: '개인 프로젝트 YMS에서 두 팀으로', heading: ymsHeadline, detail: 'YMS에서 모의 응답으로 화면을 연결하다가 빠뜨린 요구사항을 발견했습니다. 같은 방식을 공동 육성 팀에 적용하자 서버가 완성되기 전에도 팀원들이 화면을 만들 수 있었습니다.', path: '/projects/yms' },
+  { label: '일본 실무', heading: '모든 개발자가 매번 기억해야 하는 규칙은 어디에 둘까?', detail: '고객사별 데이터를 구분하는 조건을 기능마다 챙겨야 했습니다. 팀과 함께 데이터 조회 구조를 다시 설계해 어느 기능에서든 같은 규칙을 따르도록 했습니다.', path: '/experiences/tenant-boundary' },
+  { label: '영상 제작·콘텐츠 운영', heading: '어디까지 자동화하고 어떤 판단을 직접 할까?', detail: '시청자 반응이 집중된 구간을 찾는 일은 도구에 맡겼습니다. 어떤 장면을 쓸지는 제가 영상의 앞뒤 맥락을 보고 결정했습니다.', path: '/experiences/production-discovery' },
+  { label: '개인 프로젝트 YMS와 두 팀 프로젝트', heading: '함께 설계한 뒤 각자 개발하려면 무엇이 필요할까?', detail: '혼자 개발하던 YMS에서 화면을 먼저 만들어 요구사항을 점검했습니다. 공동 육성 팀에서는 화면과 서버 사이에 주고받을 데이터를 먼저 정해 두 작업을 동시에 시작할 수 있게 했습니다.', path: '/projects/yms' },
 ];
 
 /** 공개 목차에서는 절차를 처음 보는 사람도 목적을 바로 읽을 수 있도록 쓴다. */
@@ -26,7 +25,7 @@ export const protocols = [
   { id: 'issue-development', title: '이슈 기반 구현 프로토콜', goal: '이슈마다 완료 조건을 정하고 AI가 작성한 코드와 실제 동작을 대조합니다.' },
 ];
 
-/** 홈에서 던진 질문과 상세 페이지의 답을 같은 제목으로 연결한다. */
+/** 개발 원칙을 실제로 적용한 상세 사례의 제목. */
 export const designQuestion = '탈퇴 확인창을 연 사이 프로젝트를 넘겨받으면?';
 export const reviewQuestion = '새 보드 설정에 실패해도 기존 보드는 남을까?';
 
