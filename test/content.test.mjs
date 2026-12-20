@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cases, projects } from '../src/content.ts';
-import { yms, ymsCaptures, ymsCases, ymsProcess, ymsResults, ymsOperations, ymsWireframes, ymsWireframeIndex } from '../src/yms.ts';
+import { yms, ymsCaptures, ymsCases, ymsProcess, ymsTeamEvidence, ymsResults, ymsOperations, ymsWireframes, ymsWireframeIndex } from '../src/yms.ts';
 import { existsSync } from 'node:fs';
 
 test('프로젝트·사례 ID는 고유하고 상세 경로에 사용할 수 있다', () => {
@@ -43,10 +43,10 @@ test('YMS 와이어프레임 12장의 캡처와 공개 설계 원본이 대응�
 });
 
 test('YMS 설계·과정·사례·검증은 공개 프로젝트 원본으로 연결된다', () => {
-  const links = [...yms.evidence, ...ymsProcess, ...ymsOperations, ...ymsResults.map(({ evidence }) => evidence),
+  const links = [...yms.evidence, ...ymsTeamEvidence, ...ymsProcess, ...ymsOperations, ...ymsResults.map(({ evidence }) => evidence),
     ...ymsResults.flatMap(({ release }) => release ? [release] : []), ...ymsCases.flatMap(({ evidence }) => evidence)];
   for (const { label, url } of links) {
     assert.ok(label.trim());
-    assert.match(url, /^https:\/\/github\.com\/heebaek200\/(yms-project|shared-creature-game)(?:\/|$)/);
+    assert.match(url, /^https:\/\/github\.com\/heebaek200\/(yms-project|shared-creature-game|study_room_reservation)(?:\/|$)/);
   }
 });

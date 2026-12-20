@@ -13,7 +13,6 @@
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
 .project-teaser.project-yms { background: #592d33; }
-.project-yms .teaser-stack { color: #f3d9cb; }
 .project-teaser h3 { margin-block: .15rem .6rem; font-size: 1.6rem; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }
 .project-teaser .eyebrow, .teaser-stack { color: #d1ded4; font-size: .875rem; }
@@ -42,6 +41,35 @@
 .yms-cost dd { margin: 0; font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .yms-cost dl > div:last-child :is(dt, dd) { color: var(--accent); font-weight: 750; }
 .yms-detail, .case-yms { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* YMS는 팀에 적용한 결과와 개발 방식을 한 화면에서 읽고 해당 판단으로 이동한다. */
+.yms-detail .yms-opening { margin-bottom: 1.8rem; }
+.yms-opening .eyebrow { font-size: clamp(.8125rem, 3.75vw, 1rem); }
+.yms-opening h1 { max-width: 10em; text-wrap: balance; }
+.yms-opening .lead { max-width: none; }
+.yms-opening .lead strong { color: var(--accent); }
+.yms-decisions { border-block: 1px solid var(--line); }
+.yms-decisions a {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.yms-decisions a + a { border-top: 1px solid var(--line); }
+.yms-decisions strong { display: flex; align-items: center; gap: .35rem; color: var(--accent); font-size: 1.05rem; letter-spacing: -.025em; }
+.yms-decisions a:hover strong, .yms-decisions a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
+.yms-detail .yms-transfer { margin-top: 2.6rem; padding-top: 0; border: none; }
+.yms-detail h2[id] { scroll-margin-top: 1.5rem; }
+.yms-detail .yms-review { margin-top: 2.2rem; }
+@media screen and (max-width: 48rem) {
+  .yms-opening h1 { font-size: clamp(1.78rem, 8.8vw, 3.4rem); }
+  .yms-detail .yms-opening { margin-bottom: 1.2rem; }
+  .yms-decisions a { grid-template-columns: minmax(0, 1fr); padding-block: .75rem; gap: .2rem; font-size: .94rem; }
+  .yms-decisions strong { font-size: 1.02rem; }
+}
 /* 제작 과정에서 생긴 질문과 그 판단을 보여 주는 화면이 이어지도록 간격을 조절한다. */
 .yms-detail .section > :is(h2, h3) { text-wrap: balance; }
 .yms-scenario > h3 { margin-top: 2.5rem; }

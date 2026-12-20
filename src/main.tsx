@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
-import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsWireframeIndex, ymsWireframes } from './yms';
+import { yms, ymsCaptures, ymsCover, ymsDecisions, ymsHeadline, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -17,17 +17,18 @@ import './practice.css';
 interface OutlineItem { url: string; label: string; children?: OutlineItem[] }
 
 // 홈의 프로젝트 카드에는 팀 사례를, 목록과 인쇄에는 개인 프로젝트까지 표시한다.
-const personalProjects = [
-  { ...yms, cover: ymsCover, menuTitle: 'YMS · 개인' },
-  { ...bootstrapper, cover: setupCaptures[0], menuTitle: bootstrapper.title + ' · 개인' },
-];
+const ymsProject = { ...yms, cover: ymsCover, menuTitle: 'YMS · 팀에 가져간 개발 방식' };
+const bootstrapperProject = { ...bootstrapper, cover: setupCaptures[0], menuTitle: bootstrapper.title + ' · 개인' };
+const personalProjects = [ymsProject, bootstrapperProject];
 const portfolioProjects = [...projects, ...personalProjects];
 
 const menus: OutlineItem[] = [
   { url: '/', label: 'Home' },
   { url: '/productivity', label: '개발 생산성', children: productivityTopics.map(({ id, title }) => ({ url: '/productivity/' + id, label: title })) },
-  { url: '/projects', label: 'Projects', children: portfolioProjects.map((project) => {
-    const children = getProjectCases(project.id).map((item) => ({ url: casePath(project.id, item.id), label: item.outlineTitle }));
+  { url: '/projects', label: 'Projects', children: [ymsProject, ...projects, bootstrapperProject].map((project) => {
+    const children = project.id === yms.id
+      ? ymsDecisions.map(({ id, label }) => ({ url: '/projects/yms#' + id, label }))
+      : getProjectCases(project.id).map((item) => ({ url: casePath(project.id, item.id), label: item.outlineTitle }));
     return {
       url: '/projects/' + project.id, label: 'menuTitle' in project ? project.menuTitle : project.title,
       children: children.length ? children : undefined,
@@ -55,7 +56,7 @@ function readTheme() {
 /** 콘텐츠 데이터에서 탐색 계층을 만들고 현재 페이지의 경로를 강조한다. */
 function SiteOutline({ pathname }: { pathname: string }) {
   const [expanded, setExpanded] = useState(false);
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const toggle = useRef<HTMLButtonElement>(null);
 
   function close(event: MouseEvent<HTMLAnchorElement>, target: string) {
@@ -66,11 +67,14 @@ function SiteOutline({ pathname }: { pathname: string }) {
 
   function renderOutline(items: OutlineItem[], depth = 0): ReactNode {
     return <ul>{items.map(({ url, label, children }) => {
+      const sectionLink = url.includes('#');
       const queryLink = url.includes('?');
-      const active = queryLink ? pathname + search === url : pathname === url || pathname.startsWith(url + '/');
+      const active = sectionLink ? pathname + hash === url
+        : queryLink ? pathname + search === url : pathname === url || pathname.startsWith(url + '/');
+      const currentSection = url === pathname && children?.some((child) => child.url === pathname + hash);
       return <li key={url} data-current-branch={active}>
-        {queryLink || (url === '/experiences' && search)
-          ? <Link to={url} aria-current={queryLink && active ? 'page' : undefined} onClick={(event) => close(event, url)}>{label}</Link>
+        {sectionLink || queryLink || currentSection || (url === '/experiences' && search)
+          ? <Link to={url} aria-current={active && !currentSection ? (sectionLink ? 'location' : 'page') : undefined} onClick={(event) => close(event, url)}>{label}</Link>
           : <NavLink to={url} end onClick={(event) => close(event, url)}>{label}</NavLink>}
         {children && (depth === 0 || active) && renderOutline(children, depth + 1)}
       </li>;
@@ -98,7 +102,8 @@ function Layout() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   useEffect(() => {
-    const title = main.current?.querySelector('h1')?.textContent;
+    const heading = main.current?.querySelector('h1')?.textContent;
+    const title = pathname === '/projects/yms' ? 'YMS · ' + heading : heading;
     document.title = pathname === '/' || !title ? '이희백 · 개발자 포트폴리오' : title + ' · 이희백';
     const initial = first.current;
     first.current = false;
@@ -284,10 +289,10 @@ function Career() {
       <p><Link to="/experiences?area=product-data">제품·데이터 경험 사례</Link></p>
     </section>
     <section className="section">
-      <h2>영상 제작 경험을 웹 서비스로</h2>
-      <p>풀스택 교육 과정에서 Java와 Spring Boot를 익히며 YMS를 만들었습니다. 검수를 마친 작업을 편집자별 정산과 영상별 제작비에 함께 반영하고, 정산을 확정할 때 금액과 작업 내역을 다시 대조하도록 설계했습니다.</p>
-      <p>일본에서 <Link to="/experiences/tenant-boundary">고객사별로 데이터를 구분했던 경험</Link>을 살려 제작팀의 장부를 볼 권한과 프로젝트를 편집할 권한을 나눴습니다. 시청자 반응은 게시물별로, 손익은 제작 장부에서 확인할 수 있게 했습니다.</p>
-      <p><Link to="/projects/yms">YMS의 권한 설계와 정산 과정 보기</Link></p>
+      <h2>영상 제작 6년을 개발로 이어 간 과정</h2>
+      <p>편집할 때는 이번 달에 받을 돈을, 채널을 운영할 때는 다음 편에 쓸 예산을 계산했습니다. 두 역할을 직접 맡아 본 덕분에 검수를 마친 날과 편집비를 지급한 날을 구분해야 하는 이유를 알았습니다.</p>
+      <p>YMS를 여러 제작팀이 함께 쓰는 서비스로 확장할 때는 일본에서 <Link to="/experiences/tenant-boundary">고객사별로 데이터를 구분했던 경험</Link>을 살렸습니다. 한 사람이 여러 팀에서 일해도 각 팀의 장부와 권한을 분리했습니다.</p>
+      <p><Link to="/projects/yms">YMS에서 두 팀으로 이어진 개발 방식 보기</Link></p>
     </section>
     <section className="section"><h2>학력·교육·자격</h2><p>동아대학교 컴퓨터공학과 학사 · 2014년 졸업</p>
       <p>공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026년 7월 입과</p>
@@ -430,7 +435,7 @@ function WorkflowMap() {
 
 /** 팀과 개인 프로젝트를 구분하고 각 상세 경로로 연결한다. */
 function Projects() {
-  return <Page title="프로젝트" lead="팀에서 설계와 검증을 이끈 두 프로젝트, 영상 제작 경험으로 만든 협업 서비스와 개발 환경을 준비하는 도구를 소개합니다.">
+  return <Page title="프로젝트" lead="개인 프로젝트에서 먼저 써 본 개발 방식을 두 팀에 적용했습니다. 팀에서 반복하던 준비 작업은 도구로 만들었습니다.">
     <RoleGuide />
     <section className="section">
       <h2>팀 프로젝트</h2>
@@ -441,8 +446,9 @@ function Projects() {
       <div className="project-exhibits">{personalProjects.map((project) => (
         <article className={'project-teaser project-' + project.id} key={project.id}>
           <div className="teaser-copy">
-            <h3><Link to={'/projects/' + project.id}>{project.title}</Link></h3>
-            <p>{project.summary}</p><p className="teaser-stack">{project.stack}</p>
+            <h3><Link to={'/projects/' + project.id}>{project.id === yms.id ? 'YMS · ' + ymsHeadline : project.title}</Link></h3>
+            <p>{project.summary}</p>
+            {project.id !== yms.id && <p className="teaser-stack">{project.stack}</p>}
           </div>
           <ProjectCover capture={project.cover} />
         </article>
@@ -514,18 +520,79 @@ function YmsProductionStory() {
   </>;
 }
 
-/** 제작 현장에서 나온 질문부터 권한 설계, 개발 과정과 배포 검증까지 보여준다. */
+/** 팀에 적용한 결과와 세 가지 개발 판단을 기술 자료보다 먼저 보여 준다. */
+function YmsOpening() {
+  return <>
+    <header className="page-heading yms-opening">
+      <p className="eyebrow">개인 프로젝트 YMS → 스터디룸 → 공동 육성</p>
+      <h1 id="process" tabIndex={-1}>{ymsHeadline}</h1>
+      <p className="lead">스터디룸 팀에서 반복하던 설명을 Wiki에 남겼습니다.<br />
+        다음 팀에서는 <strong>Wiki와 작업 보드를 만드는 일까지 자동화했습니다.</strong></p>
+    </header>
+    <nav className="yms-decisions" aria-label="YMS 개발 과정">
+      {ymsDecisions.map(({ id, label, answer }) =>
+        <Link key={id} to={'#' + id}>
+          <strong>{label}<span aria-hidden="true"> ↘</span></strong>
+          <span>{answer}</span>
+        </Link>)}
+    </nav>
+    <section className="section yms-transfer">
+      <h2>제가 옆에서 설명하지 않아도 다음 일을 시작할 수 있을까?</h2>
+      <p>팀에 제안할 작업 방식을 8월부터 YMS에서 먼저 써 봤습니다. 혼자서도 이슈에 완료 조건을 적고, 제 코드를 병합하기 전에 그 조건을 다시 확인했습니다. 예를 들어 편집본을 반려할 수 있어도 수정본을 다시 검수할 수 없다면 그 이슈는 끝난 게 아닙니다.</p>
+      <ol className="process-steps">
+        <li><h3>9월 · 첫 이슈를 어디서 맡나요?</h3>
+          <p>제가 이슈를 쓰고 직접 구현할 때는 나오지 않던 질문입니다. 채팅에 쓴 답은 금방 묻혔습니다. YMS 보드로 이슈 선택부터 PR 제출까지 시연하고, 순서를 팀 Wiki에 남겼습니다. 팀원들은 보드에서 각자의 진행 상황을 확인했고, 리뷰에서는 요구사항과 서로의 작업이 충돌하는 부분을 살폈습니다.</p>
+          <Link to="/projects/study-room#process">스터디룸에서 역할을 나누고 교차 테스트한 과정</Link></li>
+        <li><h3>11월 · 서버가 완성될 때까지 무엇을 하면 되나요?</h3>
+          <p>다음 팀에서도 같은 준비가 필요해 <Link to="/projects/bootstrapper">저장소와 Wiki, 작업 보드 설정을 자동화하는 도구</Link>를 설계하고 팀에 적용했습니다. 이번에는 일을 맡고도 앞 작업을 기다리는 문제가 남았습니다.</p>
+          <p>YMS에서 화면을 먼저 시험할 때 썼던 공통 API 클라이언트와 모의 응답(Mock)을 팀에 공유했습니다. 실제 서버에 연결하는 예제도 함께 제공해 화면과 서버를 동시에 개발할 수 있었습니다.</p>
+          <Link to="/projects/creature#process">공동 육성에서 병렬로 개발하고 밀린 리뷰를 처리한 과정</Link></li>
+        <li><h3>12월 · 다시 YMS로 돌아와서 바꾼 것</h3>
+          <p>팀원이 이슈 하나만 읽고 시작할 수 있게 API 명세를 이슈마다 복사했습니다. 응답 필드가 바뀔 때마다 제가 복사본을 찾아다니며 고쳐야 했습니다. YMS 백엔드에서는 요청과 응답을 REST 문서 한 곳에 정의하고 구현·검증 명세에서 해당 절을 연결했습니다.</p></li>
+      </ol>
+      <EvidenceLinks items={ymsTeamEvidence} />
+      <Gallery items={[dossiers['study-room'].records[0], { ...dossiers.creature.records[0], label: '공동 육성 팀 작업 칸반' }]} kind="records" />
+    </section>
+  </>;
+}
+
+/** 같은 인계 문제를 화면에서 발견하고 서버의 공통 규칙으로 확정한 과정을 비교한다. */
+function YmsApproach() {
+  return <section className="section">
+    <h2 id="approach" tabIndex={-1}>프론트엔드와 백엔드를 다르게 개발한 이유</h2>
+    <p><strong>프로젝트 소유자가 팀을 떠나면 누가 이어받을까?</strong> 멤버 목록과 프로젝트 상세 화면을 연결하다 이 질문에 대한 답이 빠져 있음을 발견했습니다.</p>
+    <h3>프론트엔드 · 이슈 주도 개발(Issue-driven)</h3>
+    <p>사용자가 어디서 막힐지 알아야 했습니다. 화면별 이슈를 열고 모의 응답으로 탈퇴 과정을 따라갔습니다. 멤버 목록에서 본인이 맡은 프로젝트를 찾아 다른 편집 권한자에게 넘긴 뒤 탈퇴하도록 정했습니다. 보관한 프로젝트도 다시 열 수 있어서 인계 대상에 넣었습니다.</p>
+    <p>화면에서 결정한 내용이 바뀌면 다른 화면과 API 명세까지 따라가며 고쳐야 했습니다. <Link to="/projects/yms/cases/ownership">인계 조건과 화면 흐름 보기</Link></p>
+    <h3>백엔드 · 명세 주도 개발(Spec-driven)</h3>
+    <p>본인이 탈퇴하든 관리자가 멤버를 제외하든 프로젝트에는 소유자가 남아야 합니다. 확인창을 연 사이에 누군가 소유권을 넘길 수도 있습니다. 두 요청 모두 참여를 끝내기 직전에 프로젝트를 잠그고 소유권을 다시 확인하도록 명세에 적었습니다.</p>
+    <p>규칙이 한 번 빠지면 여러 기능에서 같은 문제가 생깁니다. 그래서 권한과 예외, 트랜잭션 범위까지 먼저 정하고 같은 명세로 AI에 백엔드 구현을 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p>
+    <EvidenceLinks items={ymsProcess} />
+    <div className="yms-review">
+      <h3 id="review" tabIndex={-1}>AI 코드 리뷰 · YouTube 조회 도중 권한이 바뀐다면?</h3>
+      <p>같은 게시물의 지표를 두 사람이 요청하면 YouTube 조회는 한 번이면 충분합니다. 그런데 첫 요청자가 권한을 잃었다고 조회 결과까지 버리면, 여전히 권한이 있는 두 번째 요청자도 작업을 마칠 수 없습니다.</p>
+      <p>저는 두 사람이 조회 결과만 공유하고, 저장 직전에 각자의 권한을 다시 확인하도록 기준을 정했습니다. 이 기준으로 AI에 구현 보완과 테스트 추가를 요청했습니다.</p>
+      <p>서버 회귀 테스트에서 첫 요청자의 권한을 회수했습니다. 외부 조회는 한 번이었고, 뒤늦게 합류한 두 번째 요청자가 결과를 저장했습니다. 요청자가 한 명뿐일 때는 권한을 잃으면 아무것도 저장되지 않았습니다.</p>
+      <EvidenceLinks items={ymsSync} />
+    </div>
+  </section>;
+}
+
+/** 팀 개발 경험과 개발 방식을 먼저 소개하고 설계 자료와 시연을 연결한다. */
 function YmsDetail() {
-  return <article className="yms-detail"><Page title={yms.title} lead="저녁마다 이번 주 마감표를 다시 썼습니다. 편집하면서 남긴 기록을 그대로 일정표로 쓸 수 없을까 생각했습니다.">
-    <p>약 6년간 제 유튜브 채널을 운영하면서 다른 채널의 영상도 편집했습니다. 편집자로서 받을 돈을 계산할 때도, 운영자로서 한 편에 쓴 돈을 따질 때도 같은 작업 기록을 찾았습니다. 이 기록 하나로 일정과 정산, 제작비까지 관리하려고 YMS(YouTube Management System)를 만들었습니다.</p>
-    <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
-    <CaseShortcuts project={yms.id} />
-    <ProjectSections sections={ymsSections} />
-    <YmsProductionStory />
+  return <article className="yms-detail">
+    <YmsOpening />
     <section className="section">
-      <h2 id="design" tabIndex={-1}>내 채널에선 운영자, 다른 팀에선 편집자라면?</h2>
-      <p>처음에는 Spring Boot와 React를 익히려고 YMS를 만들었습니다. 채널과 수익 설정도 개인 프로필에 뒀습니다. 강사의 조언으로 실제 배포를 목표로 삼자 제가 일했던 방식부터 다시 짚어 봤습니다. 내 채널을 운영한다고 해서 편집을 맡은 다른 팀의 장부까지 볼 수 있어야 할까요?</p>
-      <p>편집자라는 직무는 작업을 맡길 사람을 찾는 데 씁니다. 어느 팀의 장부를 볼 수 있는지, 어느 영상의 작업을 고칠 수 있는지는 각각 제작팀과 프로젝트에서 결정합니다.</p>
+      <h2 id="motivation" tabIndex={-1}>영상 제작 6년의 경험에서 요구사항을 뽑았습니다</h2>
+      <p>다시 개발을 시작하면서 약 6년간 채널을 운영하고 외주 편집을 하며 매일 겪은 일을 주제로 골랐습니다. 일본에서 업무 시스템을 만들 때처럼, 이미 한 번 기록한 일을 왜 또 입력해야 하는지부터 살폈습니다.</p>
+      <p>저녁마다 진행 중인 편집과 마감일을 모아 한 주의 일정을 다시 썼습니다. 편집자로서는 검수를 통과한 작업 중 얼마를 받을지, 운영자로서는 그 영상에 얼마를 썼는지 따로 계산했습니다.</p>
+      <p><strong>마감표와 정산서, 제작비 장부에 같은 작업을 세 번 쓸 필요가 있을까요?</strong> 마감일을 정하면 일정표에 표시하고, 검수를 마치면 같은 편집비를 작업자의 정산 대상과 운영자의 제작비에 반영했습니다. 제가 두 역할로 일하며 따로 관리하던 기록이 YMS의 출발점입니다.</p>
+      <Link to="#screens">당시 작업 방식과 설계에 반영한 사례</Link>
+    </section>
+    <section className="section">
+      <h2 id="design" tabIndex={-1}>실무형 서비스로 확장하려고 설계를 다시 짰습니다</h2>
+      <p>처음에는 새 기술을 익히는 게 목표였습니다. 혼자 쓸 때는 채널과 수익 설정을 개인 프로필에 두면 충분했습니다. 강사의 조언으로 실제 배포를 목표로 바꾸고 나니 이 설계로는 제가 일했던 방식조차 담기 어려웠습니다. <strong>제 채널을 운영하는 제가 편집만 맡은 다른 팀의 장부까지 볼 수 있어야 할까요?</strong></p>
+      <p>블로그에 썼던 초기 설계를 저장소로 옮기면서, 한 사람이 여러 팀에 참여하는 상황을 기준으로 요구사항과 화면 12개, 데이터베이스와 API 명세를 다시 작성했습니다. 채널과 장부는 제작팀에 귀속시키고 직무는 담당자 검색에만 썼습니다.</p>
       <EvidenceLinks items={yms.evidence}>
         <li><Link to="#wireframes">화면 와이어프레임</Link></li>
       </EvidenceLinks>
@@ -534,35 +601,24 @@ function YmsDetail() {
         ['제작팀', '소유자로서 팀 장부와 정산 관리', '일반 멤버로서 본인 정산 조회'],
         ['프로젝트', '참여한 프로젝트에서 채팅', '참여 권한에 따라 편집(EDIT) 또는 조회(VIEW)'],
       ]} />
-      <p>채널과 장부를 제작팀에 귀속시켰습니다. 팀을 바꿀 때는 React와 TypeScript로 만든 화면에서 이전 팀의 상태와 늦게 도착한 응답을 버립니다. 다른 팀에 일반 멤버로 들어가면 제 채널의 운영 현황이 사라집니다.</p>
-      <p>혼자 영상 한 편을 만드는 사람에게 시리즈부터 등록하라고 할 이유도 없었습니다. 여러 편이 협찬 한 건이나 공통 음원 비용을 나눠 쓸 때만 프로젝트 그룹으로 묶어 전체 손익을 볼 수 있게 했습니다.</p>
-      <Gallery items={ymsCaptures.access} />
+      <p>팀을 바꾸면 이전 팀의 화면 상태를 지우고 뒤늦게 도착한 응답도 버립니다. 혼자 한 편을 제작할 때는 바로 시작하고, 여러 편이 협찬 한 건이나 음원 비용을 나눠 쓸 때만 프로젝트 그룹으로 묶도록 했습니다.</p>
+    </section>
+    <YmsApproach />
+    <section className="section">
+      <h2>유튜브 제작 관리 서비스 YMS</h2>
+      <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
+      <ProjectSections sections={ymsSections} />
+      <CaseShortcuts project={yms.id} />
     </section>
     <YmsWireframes />
+    <YmsProductionStory />
     <section className="section">
-      <h2 id="process" tabIndex={-1}>혼자 쓰던 개발 방식을 팀에 가져갔더니</h2>
-      <p>8월부터 YMS에서 먼저 이슈를 쪼개고 PR을 검토해 봤습니다. 혼자 할 때는 이슈를 쓴 사람도, 구현할 사람도 저였습니다. 팀장이 되자 팀원들은 담당 이슈를 어디에서 찾는지, 앞 작업이 끝나기를 기다리는 동안 무엇을 하면 되는지 물었습니다.</p>
-      <ol className="process-steps">
-        <li><h3>9월 스터디룸 · 채팅에 묻히는 답을 Wiki로</h3>
-          <p>같은 질문에 매번 답하는 대신 YMS 보드를 예로 들어 이슈를 맡는 순간부터 PR을 보내기까지의 순서를 Wiki에 정리했습니다. 팀원들은 보드에서 서로의 진행 상황을 보고, 리뷰에서는 요구사항과 작업 충돌을 살폈습니다.</p>
-          <p><Link to="/projects/study-room#process">스터디룸에서 역할을 나누고 교차 테스트한 과정</Link></p></li>
-        <li><h3>11월 공동 육성 · 서버를 기다리는 동안 무엇을 만들 수 있을까?</h3>
-          <p>YMS에서는 와이어프레임과 Mock으로 화면을 먼저 연결해 보니 빠진 절차가 보였습니다. 가령 멤버 목록에서 탈퇴를 눌렀을 때 그 사람이 맡은 프로젝트를 누가 이어받을지 정하지 않았습니다.</p>
-          <p>공동 육성 팀에도 와이어프레임과 공통 API 클라이언트, Mock과 실제 연동 예제를 함께 공유했습니다. 서버가 완성되기 전에도 팀원들이 각자 맡은 화면을 만들 수 있었습니다.</p>
-          <p><Link to="/projects/creature#process">공동 육성에서 화면과 서버를 병렬로 개발한 과정</Link></p></li>
-        <li><h3>다시 YMS로 · 응답 필드 하나를 고치는데 이슈를 몇 개나 열어야 할까?</h3>
-          <p>팀원이 이슈 하나만 읽고 시작할 수 있게 API 명세를 이슈마다 복사했습니다. 응답 필드를 바꿀 때마다 복사본을 찾아 고쳐야 했습니다. YMS 백엔드에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
-          <p>화면에서는 사용 흐름을 따라가며 빠진 조건을 찾았습니다. 서버에서는 자진 탈퇴와 관리자에 의한 멤버 제외 모두 같은 인계 규칙을 지켜야 했습니다. 소유권을 다시 확인할 시점과 예외 처리, 트랜잭션 범위를 먼저 정한 뒤 이 명세로 AI에 백엔드 구현을 한 번에 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤에는 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p></li>
-        <li><h3 id="review" tabIndex={-1}>AI 코드 리뷰 · YouTube 조회 도중 권한이 바뀐다면?</h3>
-          <p>같은 게시물의 지표를 두 사람이 요청하면 YouTube 조회는 한 번이면 충분합니다. 그런데 첫 요청자가 권한을 잃었다고 조회 결과까지 버리면, 여전히 권한이 있는 두 번째 요청자도 작업을 마칠 수 없습니다.</p>
-          <p>저는 두 사람이 조회 결과만 공유하고, 저장 직전에 각자의 권한을 다시 확인하도록 기준을 정했습니다. 이 기준으로 AI에 구현 보완과 테스트 추가를 요청했습니다.</p>
-          <p>서버 회귀 테스트에서 첫 요청자의 권한을 회수했습니다. 외부 조회는 한 번이었고, 뒤늦게 합류한 두 번째 요청자가 결과를 저장했습니다. 요청자가 한 명뿐일 때는 권한을 잃으면 아무것도 저장되지 않았습니다.</p>
-          <EvidenceLinks items={ymsSync} /></li>
-      </ol>
-      <EvidenceLinks items={ymsProcess} />
+      <h2>내 장부와 다른 팀에서 받은 편집비는 어떻게 보일까?</h2>
+      <p>같은 사람이 외주 편집을 맡은 팀에서는 자신의 지급 내역을, 운영하는 팀에서는 시리즈 전체의 손익을 확인합니다.</p>
+      <Gallery items={ymsCaptures.access} />
     </section>
     <section className="section">
-      <h2 id="decisions" tabIndex={-1}>제작 과정에서 나온 다섯 가지 설계 문제</h2>
+      <h2 id="decisions" tabIndex={-1}>업무 규칙별 설계와 테스트</h2>
       <CaseList items={getProjectCases(yms.id)} href={(item) => casePath(yms.id, item.id)} />
     </section>
     <section className="section yms-verification">
@@ -583,7 +639,7 @@ function YmsDetail() {
       </table></div>
     </section>
     <Link to="/projects">프로젝트 목록</Link>
-  </Page></article>;
+  </article>;
 }
 
 /** Bootstrapper의 자동화 범위와 제품 설계·검증의 실제 근거를 소개한다. */
@@ -846,8 +902,8 @@ function Print() {
       <h2>프로젝트</h2>
       <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
         [link(project.title, '/projects/' + project.id), project.team, project.contribution])} />
-      <h3>영상 제작 관리 서비스에 적용한 기술</h3>
-      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills.map(([name, usage]) => [name, usage])} />
+      <h3>YMS · {ymsHeadline}</h3>
+      <DataTable headings={['개발 과정에서 던진 질문', '제가 내린 판단']} rows={ymsDecisions.map(({ question, answer }) => [question, answer])} />
     </section>
     <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={examples} /></section>
     <dl className="print-links">
