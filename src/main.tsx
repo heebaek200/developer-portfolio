@@ -937,6 +937,7 @@ function Print() {
       <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
         [link(project.title, '/projects/' + project.id), project.team, project.contribution])} />
       <h3>대표작 YMS · {ymsHeadline}</h3>
+      <p>공동 육성 팀에서 동료가 이슈만 읽고도 일을 시작할 수 있게 명세를 복사했다가, 변경 때마다 복사본을 찾아 고쳤습니다. YMS로 돌아와서는 구현과 검증이 한 문서의 같은 조항을 참조하게 했습니다.</p>
       <DataTable headings={['개발 과정에서 던진 질문', '제가 내린 판단']} rows={ymsDecisions.map(({ question, answer }) => [question, answer])} />
     </section>
     <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={examples} /></section>
