@@ -36,9 +36,11 @@ export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
   headline: ['반복되는 일을 보면,', '자동화할 방법부터 찾습니다.'],
-  introduction: '일본에서 6년 6개월간 업무 시스템을 개발하며 수십 개 화면의 입력 규칙을 한곳에 모았습니다.',
-  design: '팀과 함께 업무 규칙을 정하고 화면부터 API, 데이터 구조까지 설계합니다.',
-  review: 'AI가 쓴 코드는 직접 읽고, 놓치기 쉬운 예외 상황까지 재현해 확인합니다.',
+  career: '일본 업무 시스템 개발 6년 6개월',
+  introduction: '수십 개 화면의 입력 규칙을 한곳에 모으니 이번엔 설정용 SQL이 반복됐습니다.',
+  followUp: '그래서 협력사가 직접 규칙을 바꾸는 편집기까지 만들었습니다.',
+  design: '화면부터 API와 DB까지 설계합니다',
+  review: 'AI가 쓴 코드는 일단 의심합니다',
   github: 'https://github.com/heebaek200',
   blog: 'https://heebaek.tistory.com/',
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',
@@ -48,7 +50,7 @@ export const projects: Project[] = [
   {
     id: 'creature', title: '다 같이 키우는 생명체', period: '2026.10.30–11.23 · 약 3.5주',
     team: '팀 프로젝트(4인) · 팀장 겸 개발자', stack: 'Spring Boot · MySQL · Vite · WebSocket',
-    summary: '구성원들이 퀘스트를 수행하고 공동 생명체를 성장시키는 웹 서비스입니다.',
+    summary: '네 명이 공동 육성 게임을 설계한 첫날, 같은 규칙이 여러 문서에 흩어졌습니다. 팀장인 제가 문서별 역할을 다시 정했습니다. 개발 중에는 팀원의 다음 작업을 막는 변경부터 리뷰했습니다.',
     contribution: '공동 육성 게임의 설계와 팀 리뷰를 이끌고, 서버 재시작 후 누락된 예약 작업을 복구하는 흐름을 설계했습니다.',
     evidence: [
       { label: '프로젝트 소스', url: creature },
@@ -134,11 +136,13 @@ export const career = [
 ];
 
 export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2021년 취득', 'PCCP Java Lv.3 · 2026년'];
+/** 웹과 인쇄본에서 기술을 실제 맡은 업무와 함께 소개한다. */
 export const skills = [
-  ['현재 주력', 'Java, JavaScript, SQL, HTML/CSS'],
-  ['팀 프로젝트', 'Spring Boot, Spring Data JPA, MySQL, Vite, WebSocket'],
-  ['과거 실무', 'PHP, FuelPHP, Laravel, jQuery, PostgreSQL'],
-  ['자료를 참조해 구현', 'React, TypeScript, GitHub Actions, Docker, AWS'],
-  ['협업과 검증', 'Git, GitHub Issues·Projects·PR, API 설계, 테스트 결과 검토'],
-  ['콘텐츠와 언어', '일본어 업무 커뮤니케이션, Premiere Pro, After Effects, Excel·Sheets'],
+  ['업무 시스템 개발', '일본 운송·창고 SaaS의 입력 검증과 조회 처리 · PHP, FuelPHP, Laravel, jQuery, PostgreSQL'],
+  ['백엔드 구현', '스터디룸 동시 예약 제어 직접 구현 · Java, JDBC, MySQL'],
+  ['서버 설계와 검토', 'YMS 정산과 공동 육성의 가입 규칙 설계 및 구현 검토 · Spring Boot, Spring Data JPA, SQL'],
+  ['화면 개발', 'YMS와 공동 육성의 화면 연동 · React, TypeScript, JavaScript, HTML/CSS, Vite, WebSocket'],
+  ['배포와 복원', 'YMS 웹·API 배포와 DB 복원 확인 · GitHub Actions, Docker, AWS EC2'],
+  ['팀 개발 운영', '작업 배정, API 변경 공유와 코드 리뷰 · Git, GitHub Issues·Projects·PR'],
+  ['언어와 제작 도구', '일본어 업무 커뮤니케이션, Premiere Pro, After Effects, Excel·Sheets'],
 ];

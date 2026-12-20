@@ -26,11 +26,26 @@ export const protocols = [
   { id: 'issue-development', title: '이슈 기반 구현 프로토콜', goal: '이슈마다 완료 조건을 정하고 AI가 작성한 코드와 실제 동작을 대조합니다.' },
 ];
 
+/** 홈에서 던진 질문과 상세 페이지의 답을 같은 제목으로 연결한다. */
+export const designQuestion = '탈퇴 확인창을 연 사이 프로젝트를 넘겨받으면?';
+export const reviewQuestion = '새 보드 설정에 실패해도 기존 보드는 남을까?';
+
 export const productivityTopics = [
   { id: 'design', title: '요구사항부터 검증까지' },
+  { id: 'review-bottleneck', title: 'AI 코드 검토와 실패 대응' },
+  { id: 'evolution', title: '일하는 방식의 변화' },
   ...protocols,
-  { id: 'review-bottleneck', title: 'AI 코드 검토와 팀 리뷰' },
+  { id: 'team-review', title: '팀 리뷰의 우선순위' },
   { id: 'bootstrapper', title: '협업 환경 자동화' },
+];
+
+/** 앞 작업에서 드러난 문제를 다음 작업에서 어떻게 다뤘는지 실제 사례로 연결한다. */
+export const workChanges = [
+  ['일본 실무', '검증 코드를 공통화했더니 설정용 SQL을 매번 작성했습니다.', '협력사가 입력 규칙을 직접 바꾸는 편집기를 만들었습니다.', '/experiences/metadata-core'],
+  ['YMS 초기', '편집본을 반려한 뒤 수정본을 다시 검수할 수 있어야 작업이 끝납니다.', '혼자 개발할 때도 이슈에 완료 조건을 적고 병합 전에 대조했습니다.', '/projects/yms#process'],
+  ['스터디룸', '팀원에게 이슈를 맡는 순서부터 매번 설명했습니다.', 'YMS 보드로 시연하고 이슈 선택부터 PR 제출까지 Wiki에 남겼습니다.', '/projects/study-room#process'],
+  ['공동 육성', '팀을 꾸릴 때마다 Wiki와 보드를 만들고, 화면 개발자는 서버를 기다렸습니다.', '초기 설정을 자동화하고 모의 응답으로 화면과 서버 작업을 나눴습니다.', '/projects/creature#process'],
+  ['YMS 백엔드', '팀에서 API를 바꿀 때마다 이슈에 복사한 명세도 찾아 고쳤습니다.', 'API 명세를 한곳에 두고 구현과 검증에 같은 조항을 연결했습니다.', '/projects/yms#approach'],
 ];
 
 export const setupCaptures: Capture[] = [

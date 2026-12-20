@@ -88,7 +88,10 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   await expect(summary).toContainText('혼자 쓰던 개발 방식을 팀에 가져갔더니');
   await expect(summary.locator('.print-projects table').last()).toContainText(/왜 영상 제작.*왜 설계를.*왜 개발 방식을/);
   await expect(summary).toContainText('개발로 돌아왔습니다');
-  expect((await page.pdf({ preferCSSPageSize: true })).subarray(0, 4).toString()).toBe('%PDF');
+  await expect(summary.locator('h1')).toHaveText('반복되는 일을 보면, 자동화할 방법부터 찾습니다.');
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
 });
 
 test('배포 주소에서 출력한 PDF가 프로젝트·사례·프로필의 외부 링크를 유지한다', async ({ page }) => {
@@ -274,7 +277,7 @@ test('결제 전이와 스케줄러 검증의 근거를 개별 사례에서 제�
 test('홈에서 반복을 줄인 현업 사례를 읽고 필터를 바꾸면 페이지 제목도 바뀐다', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.locator('.hero')).toContainText(/6년 6개월.*입력 규칙.*설계.*AI.*확인/);
+  await expect(main.locator('.hero')).toContainText(/6년 6개월.*입력 규칙.*설정용 SQL.*협력사.*편집기.*설계.*AI.*의심/);
   await expect(main.locator('.identity-practice a')).toHaveCount(3);
   await main.getByRole('link', { name: '현업 자동화 사례' }).click();
   await expect(page).toHaveTitle('현업 개발 · 이희백');
@@ -307,7 +310,7 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('반복되는 일을 보면, 자동화할 방법부터 찾습니다.');
   await expect(main).not.toContainText(/JLPT|완료 팀 프로젝트 \d+개|90%|CSV/);
   await expect(main.locator('.facts')).toHaveCount(0);
-  await main.getByRole('link', { name: '설계와 AI 활용', exact: true }).click();
+  await page.getByRole('navigation', { name: '포트폴리오 구성' }).getByRole('link', { name: '설계와 AI 활용', exact: true }).click();
   await expect(page).toHaveURL(/#\/productivity$/);
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('설계와 AI 활용');
   await expect(main.locator('.lead')).toContainText('AI가 작성한 코드가 어디서 틀릴 수 있을지');
@@ -315,6 +318,10 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
     '프로젝트 초기 설계 프로토콜', '기반 고속 구현 프로토콜', '이슈 기반 구현 프로토콜',
   ]);
   await expect(main.locator('.design-trace')).toContainText(/요구사항 66개 항목.*화면 12개/);
+  await expect(main.locator('.design-trace')).toContainText(/탈퇴 확인창.*서버.*검증 기록.*강사님/);
+  await expect(main.locator('.review-example')).toContainText(/deletedViewId.*실패.*세 개.*조회/);
+  await expect(main.locator('.design-practice')).toContainText(/검증 기록.*deletedViewId.*일본 실무.*YMS 초기.*스터디룸.*공동 육성.*YMS 백엔드.*프로젝트 초기 설계 프로토콜/);
+  await expect(main.locator('.work-changes a')).toHaveCount(5);
   await expect(main.locator('.design-trail a')).toHaveText(['요구사항', '화면 설계', 'API 명세', '데이터 설계', '검증 기록']);
   await expect(main).toContainText('공동 육성 프로젝트를 마친 뒤');
   await expect(main.getByRole('link', { name: 'GitHub Project Bootstrapper 개인 프로젝트 보기' })).toBeVisible();
@@ -341,13 +348,39 @@ test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링
     expect(dimensions.rendered).toBeCloseTo(dimensions.original, 2);
     expect(dimensions.pageWidth).toBe(width);
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(hero.getByRole('link', { name: '설계와 AI 활용', exact: true })).toBeVisible();
-    await expect(hero.getByRole('link', { name: '경력과 역할' })).toBeVisible();
-    const centers = await hero.getByRole('link').evaluateAll((links) => links.map((link) => {
-      const rect = link.getBoundingClientRect();
-      return rect.top + rect.height / 2;
-    }));
-    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
+    await expect(hero.getByRole('link', { name: /일본 업무 시스템 개발/ })).toHaveAttribute('href', '#/career');
+    await expect(hero.locator('.identity-actions a')).toHaveCount(2);
+  }
+});
+
+test('스크롤 전에 개발 원칙, 두 질문과 YMS 제목이 보이고 답으로 연결된다', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1440, 900], [1024, 768], [390, 844], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.locator('.hero h1')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.identity-actions')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.project-yms h2')).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.hero h1').evaluate((el) =>
+      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))), width + 'px 대표 문장 줄 수').toBe(2);
+    if (width >= 1024) await expect(page.locator('.project-yms strong')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+  for (const [id, question] of [['design', '탈퇴 확인창'], ['review-bottleneck', '새 보드']]) {
+    await page.goto('/');
+    await page.locator('.identity-actions a').filter({ hasText: question }).click();
+    await expect(page).toHaveURL('/#/productivity/' + id);
+    await expect(page.locator('#' + id)).toBeFocused();
+    await expect(page.locator('#' + id)).toContainText(question);
+    await expect(page.locator('#' + id)).toBeInViewport();
+  }
+});
+
+test('기술 요약은 적용한 업무와 기술을 함께 보여 준다', async ({ page }) => {
+  for (const path of ['skills', 'print']) {
+    await page.goto('/#/' + path);
+    const table = page.getByRole('table').filter({ hasText: '적용 경험과 기술' });
+    await expect(table).toContainText(/스터디룸.*직접 구현.*JDBC.*YMS.*공동 육성.*설계.*검토.*Spring Boot.*JPA/);
+    await expect(table).not.toContainText(/과거 실무|자료를 참조해 구현/);
   }
 });
 
@@ -405,11 +438,12 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toHaveText('YMS · 혼자 쓰던 개발 방식을 팀에 가져갔더니');
   await expect(main.locator('.project-yms')).toContainText(/요구사항 66개 항목.*화면 12개/);
+  await expect(main.locator('.project-yms')).toContainText(/스터디룸.*이슈.*리뷰.*공동 육성.*작업 보드/);
   await cards.first().click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
   await outline.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(main.locator('.project-teaser .eyebrow')).toHaveText([
-    '대표작 · 개인 프로젝트', '팀 프로젝트(4인) · 팀장 겸 개발자', '팀 프로젝트(3인) · 팀장 겸 개발자', '개인 프로젝트 · 기획·설계·검증',
+    '대표작 · 개인 프로젝트 · 유튜브 제작 관리', '팀 프로젝트(4인) · 팀장 겸 개발자', '팀 프로젝트(3인) · 팀장 겸 개발자', '개인 프로젝트 · 기획·설계·검증',
   ]);
   await cards.first().click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
@@ -424,6 +458,9 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
     await expect(main.locator('.decision-diagram')).toBeVisible();
     await expect(outline.locator('a[href="#/projects/yms"]').locator('..')).toHaveAttribute('data-current-branch', 'true');
     await expect(outline.locator('a[href*="/yms/cases/"]')).toHaveCount(0);
+    await expect(main.locator('.case-review dt')).toHaveText(['제가 정한 규칙', 'AI에 맡긴 구현', '직접 검토한 조건']);
+    await expect(main.locator('.case-review dd').last()).toContainText('?');
+    await expect(main.locator('.case-review a')).toHaveAttribute('href', /yms-project\/issues\/82$/);
     await main.getByRole('link', { name: '프로젝트의 기술 사례 목록' }).click();
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('혼자 쓰던 개발 방식을 팀에 가져갔더니');
     await expect(main.locator('#decisions')).toBeFocused();
@@ -479,7 +516,7 @@ for (const width of [1440, 360]) {
 
 test('YMS에서 제작 경험과 실제 화면을 연결하고 두 역할과 시연 데이터를 구분한다', async ({ page }) => {
   await page.goto('/#/projects');
-  await expect(page.locator('.project-yms')).toContainText(/팀에 가져갔더니.*영상 제작 6년.*설계.*자동화/);
+  await expect(page.locator('.project-yms')).toContainText(/팀에 가져갔더니.*스터디룸.*공동 육성.*자동화.*일본.*6년간.*영상.*마감표/);
   await page.locator('.project-yms h2 a').click();
   const main = page.locator('.yms-detail');
   await expect(main.locator('.lead')).toContainText(/스터디룸.*Wiki.*자동화/);
@@ -499,7 +536,7 @@ test('YMS에서 제작 경험과 실제 화면을 연결하고 두 역할과 시
   for (const gallery of await screens.all()) await expect(gallery.locator('figure')).toHaveCount(2);
   await expect(screens.last()).toContainText(/22만 원.*시리즈 전체 손익은 30만 원/);
   await page.goto('/#/print');
-  await expect(page.getByRole('row').filter({ hasText: 'YMS · 유튜브 제작 관리' })).toContainText('두 팀');
+  await expect(page.getByRole('row').filter({ hasText: 'YMS · 유튜브 제작 관리' })).toContainText(/스터디룸.*공동 육성/);
 });
 
 test('YMS 로컬 시연 화면 여덟 장의 캡션과 원본을 확인하고 키보드로 확대한다', async ({ page }) => {
@@ -757,14 +794,14 @@ test('네 프로젝트에서 기술 사례와 AI 검토 근거로 이동한다',
   const links = main.getByRole('navigation', { name: '대표 기술 사례' }).getByRole('link');
   for (const [id, targets] of [
     ['study-room', ['/cases/reservation', '/cases/reservation-ownership']],
-    ['creature', ['/cases/scheduler', '/cases/photo-retention']],
+    ['creature', ['/cases/contract', '/cases/season-header', '/cases/scheduler']],
     ['yms', ['/cases/settlement', '#review']],
     ['bootstrapper', ['#setup', '#review']],
   ]) {
     for (const [index, target] of targets.entries()) {
       const root = '/#/projects/' + id;
       await page.goto(root);
-      await expect(links).toHaveCount(2);
+      await expect(links).toHaveCount(targets.length);
       if (id === 'yms') {
         await expect(links.nth(index)).not.toBeInViewport();
       } else {

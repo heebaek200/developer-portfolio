@@ -85,7 +85,7 @@ export const dossiers: Record<string, Dossier> = {
       ['AI 활용과 제 검토 범위', 'Webhook과 스케줄러 구현의 상당 부분을 Codex에 맡겼습니다. 저는 중복 지급 방지와 서버 재시작 후 누락 작업 복구를 기준으로 코드와 테스트 결과를 검토했습니다.'],
       ['팀 · 구현 성과', '그룹·퀘스트·성장, 사진 인증, 아바타, 테스트 결제·환불과 QA'],
       ['팀원 · 구현', '아바타 렌더링 방식 선택, 공통 헤더 시즌 타이머 갱신, 환불 서비스'],
-      ['개인 · 코드 리뷰와 QA 후속', '시즌 타이머 수정 요청·재리뷰(PR #95), 부화 전 퀘스트 오류 이슈 등록·담당 및 수정 PR 제출(#135·#137)'],
+      ['제가 맡은 코드 리뷰와 QA 후속', '시즌 타이머 수정 요청·재리뷰(PR #95), 부화 전 퀘스트 오류 이슈 등록·담당 및 수정 PR 제출(#135·#137)'],
     ],
     captures: [
       { key: 'creature-join', label: '공개 그룹 가입', caption: '참여할 그룹을 선택하고 가입하는 흐름', source: creatureRef + 'images/demos/02-group-join.gif', motion: true },
@@ -163,6 +163,7 @@ export const dossiers: Record<string, Dossier> = {
 
 export interface ProjectCase extends Case {
   role: string;
+  review?: { delegation: string; check: string };
   diagram: Diagram;
 }
 
