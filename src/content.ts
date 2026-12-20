@@ -32,8 +32,8 @@ const study = 'https://github.com/heebaek200/study_room_reservation';
 export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
-  headline: ['소프트웨어를 만들고,', '팀이 만드는 방식도 개선합니다.'],
-  introduction: '일본 IT 기업에서 6년 6개월간 업무 시스템을 개발하고 유지보수했습니다. 화면과 검증 로직을 공통화한 경험을 바탕으로, 지금은 팀이 합의한 설계를 사람과 AI가 함께 참조할 수 있게 정리하고 구현·리뷰·검증으로 이어지는 과정을 설계합니다.',
+  headline: ['반복되는 일을 보면,', '자동화할 방법부터 찾습니다.'],
+  introduction: '일본에서 6년 6개월간 PHP로 업무 시스템을 개발했습니다. 수십 개 화면에서 반복되던 입력 규칙을 한 번만 정의하고 화면과 서버가 함께 쓰도록 설계했습니다. Java와 Spring Boot로 진행한 팀 프로젝트에는 제가 설계한 GitHub 설정 자동화 도구를 적용했습니다.',
   github: 'https://github.com/heebaek200',
   blog: 'https://heebaek.tistory.com/',
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',
@@ -75,7 +75,7 @@ export const cases: Case[] = [
     evidence: [{ label: '설계 문서 정리 PR #46', url: creature + '/pull/46' }],
   },
   {
-    id: 'legacy', title: '레거시 CSV 처리 프로그램 재설계', summary: '기존 출력 요구와 입력 형식을 보존하면서 팀이 유지할 수 있는 PHP 프로그램으로 다시 구현했습니다.',
+    id: 'legacy', title: '레거시 CSV 처리 프로그램 재설계', summary: 'CSV를 처리할 때 거듭하던 형 변환과 복사를 줄이고, 기존 Excel 출력 형식을 유지했습니다.',
     outlineTitle: '팀이 유지할 수 있는 CSV 처리',
     problem: '기존 프로그램은 담당자 퇴사 후 유지보수가 어려웠고, 데이터에 따라 출력 품질 문제가 발생했습니다.',
     decision: '기존 출력 요구를 확인하고 팀에서 유지보수할 수 있는 PHP로 재구현했습니다. 중복 처리와 불필요한 데이터 변환을 줄였습니다.',
@@ -123,9 +123,9 @@ export const cases: Case[] = [
 ];
 
 export const career = [
-  ['2014.07–2020.12', '일본 IT 기업 · 시스템 엔지니어', '물류·창고 SaaS 유지보수, 고객사별 기능 확장, 공통 검증·화면 기반 개발'],
-  ['약 6년', '영상 편집 및 콘텐츠 운영', '콘텐츠 기획·제작, 사용자 반응 분석, 데이터 기반 작업 효율화'],
-  ['2026.07–현재', '풀스택 개발자 교육', 'Java와 Spring Boot 기반 웹 개발, 팀 프로젝트 관리 및 AI 기반 개발 절차 설계'],
+  ['2014.07–2020.12', '일본 · 시스템 엔지니어', '운송·창고 SaaS의 화면 구성과 입력 검증 공통화, Laravel 기반 재설계'],
+  ['약 6년', '영상 편집·채널 운영', '콘텐츠 기획·제작, 사용자 반응 분석, 데이터 기반 작업 효율화'],
+  ['2026.07 입과', '풀스택 개발자 교육', 'Java·Spring Boot 웹 개발, 팀 프로젝트 관리와 AI 활용'],
 ];
 
 export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2021년 취득', 'PCCP Java Lv.3 · 2026년'];

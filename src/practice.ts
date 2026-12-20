@@ -7,15 +7,15 @@ const boot = 'https://github.com/heebaek200/github-project-bootstrapper';
 const bootImages = boot + '/blob/da748cf24a8363d89bd78d6cae20cbeb73e33cf3/docs/images/';
 
 export const practicePrinciples = [
-  { title: '반복은 공통 기반으로', description: '입력 검증과 화면 규칙을 공통화했던 실무 경험을 개발 환경 준비와 팀 온보딩의 표준화로 확장했습니다.' },
-  { title: '판단은 명세로 공유', description: '업무 규칙의 원본과 이슈별 완료 조건을 공유해 팀원이 스스로 다음 작업을 시작할 수 있게 합니다.' },
-  { title: '변경은 검증까지 연결', description: '구현과 자동 검사에는 AI를 활용하고, 중요한 결정과 리뷰, 인수 확인은 사람이 맡습니다.' },
+  { title: '협력사용 설정 편집기', description: '입력 규칙을 DB에 모으니 이번에는 설정용 SQL을 매번 써야 했습니다. 그래서 SQL 없이도 규칙을 편집하는 화면을 만들었습니다.', path: '/experiences/metadata-core' },
+  { title: '도시락 주문 시스템', description: '출근 화면에서 신청한 도시락을 서버가 집계하고, 오전 10시에 업체로 주문표를 보냈습니다.', path: '/experiences/lunch-order' },
+  { title: 'GitHub 초기화 도구', description: '프로젝트마다 따로 설정하던 GitHub 저장소와 권한, Wiki, 작업 보드를 두 단계로 구성하는 도구를 설계했습니다.', path: '/projects/bootstrapper' },
 ];
 
 export const practiceHistory = [
-  { label: '일본 실무', heading: '업무 시스템의 공통화', detail: '화면을 추가할 때마다 같은 규칙을 다시 쓰던 비용을 줄이기 위해 입력 검증과 화면 구성을 하나의 메타데이터 정의로 묶었습니다.', path: '/experiences/metadata-core' },
-  { label: '영상 제작·콘텐츠 운영', heading: '탐색과 자원 배분의 개선', detail: '공개 채팅과 시청자 반응으로 검토할 구간을 좁혀, 사람의 판단이 필요한 소재 선택과 편집에 시간을 썼습니다.', path: '/experiences?area=product-data' },
-  { label: '개발 복귀와 팀 프로젝트', heading: '팀 단위 개발 절차의 표준화', detail: '반복해서 설정하는 환경은 자동화하고, 사람의 합의가 필요한 업무 규칙과 리뷰 기준은 문서와 이슈에 남겼습니다.', path: '/projects' },
+  { label: '일본 실무', heading: '새 조회를 만들 때마다 고객사 조건을 넣어야 했습니다', detail: '기존 제품에서는 조건이 빠지지 않았는지 기능마다 확인했습니다. Laravel에서는 팀과 함께 공통 조회 계층이 조건을 자동으로 붙이도록 했습니다.', path: '/experiences/tenant-boundary' },
+  { label: '영상 제작·콘텐츠 운영', heading: '긴 영상에서 편집할 장면을 찾는 순서를 바꿨습니다', detail: '공개 Python 도구로 채팅 반응이 몰린 구간을 먼저 찾았습니다. 실제 장면과 앞뒤 맥락을 보고 어떤 장면을 쓸지는 직접 골랐습니다.', path: '/experiences/production-discovery' },
+  { label: '개발 복귀 · 개인 프로젝트 YMS', heading: '작업 기록 하나로 편집비와 영상 제작비를 계산합니다', detail: '편집자에게는 받을 돈이고 채널 운영자에게는 제작비입니다. 검수를 마친 작업 한 건이 편집자 정산과 영상별 비용에 함께 반영되도록 설계했습니다.', path: '/projects/yms' },
 ];
 
 export const productivityTopics = [
@@ -72,7 +72,7 @@ export const practiceControls = [
   ['맥락 손실', '프로젝트별로 확정 사항과 진행 지점을 관리', '재개 전에 최신 이슈·명세·Git과 대조하고 이미 완료한 작업을 다시 시작하지 않음'],
   ['계약 중복', '업무 규칙과 API의 책임 문서를 구분', '변경한 계약, 영향받는 이슈와 검증 항목을 함께 연결'],
   ['구현 편차', '공통 기반과 작동하는 샘플을 공유', '개별 작업에 적용 범위와 종료 조건을 명시'],
-  ['리뷰 집중', '구현과 리뷰에 필요한 조건을 작업 전에 정리', '중단점을 기록하고, 자동 검사와 팀원 교차 리뷰를 분리하는 방향으로 개선'],
+  ['리뷰 집중', '구현과 리뷰에 필요한 조건을 작업 전에 정리', '팀원의 PR을 먼저 검토하고 내 작업을 재개할 지점과 확인할 조건을 기록'],
   ['완료 판단', '테스트와 사람의 인수 확인을 분리', '자동 결과와 실제 업무 동작을 대조하고 필요한 수정은 확인을 반복한 뒤 통합'],
 ];
 
@@ -81,7 +81,7 @@ export const reviewDiagram: Diagram = {
   kind: 'comparison',
   columns: [
     { label: '공동 육성에서 겪은 흐름', steps: ['여러 작업과 팀 PR이 동시에 리뷰에 도착', '설계 판단·변경 전파·리뷰가 팀장에게 집중', '작업 중단점과 다음 확인 사항을 체크리스트에 기록'] },
-    { label: '이후 정리한 개선 방향', steps: ['이슈에 계약 원본과 완료 조건을 연결', '자동 검사와 수동 확인을 구분', '팀원 교차 리뷰와 사람의 인수 검증으로 역할 분산'] },
+    { label: '실제로 바꾼 방식', steps: ['팀원의 진행을 막는 PR부터 검토', '공동 육성에서 바뀐 API를 관련 이슈에 연결', 'YMS에서는 요청과 응답을 한 문서에서 관리'] },
   ],
 };
 
@@ -110,7 +110,7 @@ export const projectProcesses: Record<string, ProjectProcess> = {
       ['업무 분담·변경 전달', '기능과 검증을 별도 이슈로 나누고 칸반에서 담당과 상태를 공유했습니다. WebSocket 계약이 달라졌을 때는 프론트엔드 작업에 바뀐 계약과 관련 이슈를 연결했습니다(#60). 일일 리포트는 팀이 작업 맥락을 다시 읽는 데 사용했습니다.'],
       ['리뷰·검증·통합', '작업을 병렬로 진행하자 제 작업과 팀원 PR이 리뷰를 동시에 기다렸습니다. 팀원의 진행을 막지 않도록 팀 PR을 먼저 검토하고, 제가 멈춘 지점과 다음 확인 항목은 체크리스트에 적었습니다. 가입·보상·테스트 결제·실시간 동기화의 통합 QA도 분리해 기록했습니다.'],
     ],
-    learning: '구현을 병렬화하자 병목이 리뷰와 명세 변경 전파로 옮겨갔습니다. 이 경험을 바탕으로 계약 원본 참조, 리뷰 역할 분담, 이슈별 재검증을 다음 작업에 적용할 원칙으로 정리했습니다.',
+    learning: '여러 기능을 동시에 개발하자 API가 한 번 바뀔 때마다 여러 이슈를 고쳐야 했습니다. 이후 YMS에서는 요청과 응답을 한 문서에만 쓰고 검증표에서 해당 항목을 연결했습니다.',
     implementation: [
       { label: '백엔드 · 그룹 가입과 제한 PR #45', url: creature + '/pull/45' },
       { label: '백엔드 · 결제 검증과 Webhook PR #71', url: creature + '/pull/71' },

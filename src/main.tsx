@@ -15,7 +15,7 @@ import './practice.css';
 
 interface OutlineItem { url: string; label: string; children?: OutlineItem[] }
 
-// Home은 팀 프로젝트만 보여 주고, 목차와 인쇄에는 개인 프로젝트도 포함한다.
+// 홈의 프로젝트 카드에는 팀 사례를, 목록과 인쇄에는 개인 프로젝트까지 표시한다.
 const personalProjects = [
   { ...yms, cover: ymsCover, menuTitle: 'YMS · 개인' },
   { ...bootstrapper, cover: setupCaptures[0], menuTitle: bootstrapper.title + ' · 개인' },
@@ -89,7 +89,7 @@ function SiteOutline({ pathname }: { pathname: string }) {
 /** 공통 탐색과 페이지 이동 시 문서 제목 및 본문 포커스를 관리한다. */
 function Layout() {
   const [theme, setTheme] = useState(readTheme);
-  const { pathname, hash, key } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
   const sectionVisit = hash && key;
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -111,7 +111,7 @@ function Layout() {
     if (initial) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [pathname, hash, sectionVisit]);
+  }, [pathname, search, hash, sectionVisit]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -178,7 +178,8 @@ function Home() {
       <h1>{profile.headline.map((line, index) => <span key={line}>{index === 0 ? '' : ' '}{line}</span>)}</h1>
       <p className="lead">{profile.introduction}</p>
       <div className="identity-actions">
-        <Link className="primary-link" to="/productivity">제가 설계한 개발 방식</Link>
+        <Link className="primary-link" to="/experiences?area=professional">현업 자동화 사례</Link>
+        <Link to="/productivity">개발 방식</Link>
         <Link to="/career">경력과 역할</Link>
       </div>
       <div className="identity-portrait">
@@ -186,26 +187,26 @@ function Home() {
       </div>
     </header>
     <section className="section identity-practice">
-      <h2>팀이 같은 기준에서 시작하고, 함께 검증하도록</h2>
+      <h2>반복을 줄이려고 만든 도구들</h2>
       <PracticePrinciples />
     </section>
     <section className="section">
-      <h2>개발 방식이 발전해 온 과정</h2>
+      <h2>일하는 방식을 바꾼 순간들</h2>
       <ol className="practice-history">{practiceHistory.map((item) => <li key={item.label}>
         <p className="eyebrow">{item.label}</p><h3><Link to={item.path}>{item.heading}</Link></h3><p>{item.detail}</p>
       </li>)}</ol>
     </section>
     <section className="section"><h2>팀 프로젝트에서 적용한 방식</h2>
-      <p>팀장을 맡은 프로젝트에서 설계 문서가 잘 정리돼 있다는 피드백을 여러 차례 받았습니다. 권한, 화면, API의 기준을 어떻게 합의하고 개발과 리뷰에 적용했는지 각 프로젝트에 담았습니다.</p>
+      <p>스터디룸에서는 팀원들이 자주 묻던 작업 순서와 규칙을 Wiki에 남겼습니다. 공동 육성에서는 그 Wiki와 작업 보드를 준비하는 일도 자동화했습니다. 두 팀을 이끌면서 설계 문서가 잘 정리돼 있다는 피드백을 여러 차례 받았습니다.</p>
       <div className="project-exhibits">{projects.map((project) => <ProjectTeaser key={project.id} project={project} />)}</div>
     </section>
   </>;
 }
 
-/** 개발 방식에서 줄이고자 한 비용을 공통 원칙으로 정리한다. */
-function PracticePrinciples() {
+/** 화면에서는 자동화 사례로 바로 이동하고, 인쇄본에서는 하단의 대표 사례 링크를 사용한다. */
+function PracticePrinciples({ linked = true }: { linked?: boolean }) {
   return <dl className="practice-principles">{practicePrinciples.map((item) => <div key={item.title}>
-    <dt>{item.title}</dt><dd>{item.description}</dd>
+    <dt>{linked ? <Link to={item.path}>{item.title}</Link> : item.title}</dt><dd>{item.description}</dd>
   </div>)}</dl>;
 }
 
@@ -223,8 +224,8 @@ function ProjectTeaser({ project }: { project: Project }) {
     <div className="teaser-copy">
       <p className="eyebrow">{project.team}</p>
       <h2><Link to={'/projects/' + project.id}>{project.title}</Link></h2>
-      <p>{project.id === 'creature' ? '초기화부터 명세 변경과 리뷰까지 이어진 팀 개발' : '공동 설계, 이슈 분담, 교차 테스트로 연결한 팀 개발'}</p>
-      <p className="teaser-stack">{strap}</p>
+      <p>{strap}</p>
+      <p className="teaser-stack">{project.stack}</p>
     </div>
     <ProjectCover capture={cover} />
   </article>;
@@ -248,13 +249,23 @@ function DataTable({ headings, rows }: { headings: string[]; rows: TableRow[] })
   </table></div>;
 }
 
+/** 경력 페이지와 인쇄 요약에서 같은 기간과 직무를 보여준다. */
+function CareerSummary() {
+  return <div className="career-summary"><DataTable headings={['기간', '역할', '업무']} rows={career} /></div>;
+}
+
 /** 업무 흐름과 교육·자격을 경력 페이지에 제공한다. */
 function Career() {
-  return <Page title="개발과 사용자 경험을 함께 쌓아온 경력">
-    <DataTable headings={['기간', '역할', '업무']} rows={career} />
+  return <Page title="개발 경력 6년 6개월" lead="일본의 운송·창고 SaaS에서 반복되는 입력 검증을 공통 기능으로 만들었습니다. 영상 제작과 채널 운영을 거쳐 Java와 Spring Boot로 웹 서비스를 개발했습니다.">
+    <CareerSummary />
     <section className="section">
       <h2>일본 IT 기업 · 시스템 엔지니어</h2>
-      <p>PHP, JavaScript, PostgreSQL을 기반으로 제조업 사내 시스템과 운송·창고 SaaS의 개발과 유지보수를 담당했습니다.</p>
+      <p>PHP, JavaScript, PostgreSQL로 제조업 사내 시스템과 운송·창고 SaaS를 개발하고 유지보수했습니다.</p>
+      <ul className="links">
+        <li><Link to="/experiences/metadata-core">메타테이블 설계와 협력사 도구</Link></li>
+        <li><Link to="/experiences/tenant-boundary">고객사별 조회 조건</Link></li>
+        <li><Link to="/experiences/lunch-order">주문 집계와 발송 자동화</Link></li>
+      </ul>
       <DataTable headings={['경력 단계', '업무와 역할']} rows={careerStages} />
       {careerChapters.map(({ title, rows }) => <div className="career-chapter" key={title}>
         <h3>{title}</h3><DataTable headings={['업무', '수행 내용']} rows={rows} />
@@ -274,7 +285,7 @@ function Career() {
       <p><Link to="/projects/yms">YMS의 권한 설계와 정산 과정 보기</Link></p>
     </section>
     <section className="section"><h2>학력·교육·자격</h2><p>동아대학교 컴퓨터공학과 학사 · 2014년 졸업</p>
-      <p>공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026년 7월부터 수강 중</p>
+      <p>공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026년 7월 입과</p>
       <ul>{credentials.map((item) => <li key={item}>{item}</li>)}</ul>
     </section>
   </Page>;
@@ -282,8 +293,13 @@ function Career() {
 
 /** 활용 맥락별 기술을 표시한다. */
 function Skills() {
-  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="주로 사용하는 기술과 자료를 참고해 구현한 기술을 구분하고, 프로젝트에서 해결한 문제를 함께 정리했습니다.">
+  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="일본에서는 PHP와 PostgreSQL로 업무 시스템을 개발했습니다. 스터디룸에서는 Java와 JDBC로 동시 예약을 제어했고, YMS에서는 Spring Boot와 MySQL로 정산을 처리했습니다.">
     <DataTable headings={['활용 맥락', '기술']} rows={skills} />
+    <ul className="links">
+      <li><Link to="/experiences/metadata-core">FuelPHP와 Laravel에서 입력 규칙을 공유한 방법</Link></li>
+      <li><Link to="/projects/study-room/cases/reservation">JDBC로 동시 예약을 제어한 방법</Link></li>
+      <li><Link to="/projects/bootstrapper">PowerShell로 GitHub 설정을 자동화한 방법</Link></li>
+    </ul>
     <section className="section">
       <h2>개인 프로젝트 적용 경험 · YMS</h2>
       <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills} />
@@ -295,7 +311,7 @@ function Skills() {
   </Page></article>;
 }
 
-/** 작업의 시작, 명세, 리뷰를 연결해 생산성을 높인 실제 과정과 다음 개선 방향을 보여준다. */
+/** 저장소 준비부터 구현과 리뷰까지 팀의 작업 방식이 바뀐 과정을 보여준다. */
 function Productivity() {
   const { topic } = useParams();
   const selected = productivityTopics.find((item) => item.id === topic);
@@ -310,15 +326,15 @@ function Productivity() {
   }, [selected]);
   if (topic && !selected) return <NotFound recovery="/productivity" label="개발 생산성으로" />;
 
-  return <Page title="개발 생산성" lead="팀이 무엇을 만들어야 하는지 빨리 이해하고, 같은 기준에서 구현하고, 결과를 믿고 통합할 수 있도록 개발 과정을 설계합니다.">
+  return <Page title="개발 생산성" lead="반복되는 설정은 도구에 맡기고, 팀이 결정한 규칙은 한곳에 기록합니다. 구현과 자동 검사에는 AI를 활용하고, 업무 규칙과 실제 동작이 맞는지는 개발자가 검토합니다.">
     <PracticePrinciples />
     <nav className="section-jump" aria-label="개발 생산성 목차">
       {productivityTopics.map((item) => <Link key={item.id} to={'/productivity/' + item.id} aria-current={topic === item.id ? 'location' : undefined}>{item.title}</Link>)}
     </nav>
     <section className="section">
-      <h2>공통화를 코드에서 팀 작업으로</h2>
-      <p>일본 실무에서 화면과 입력 검증에 중복되던 규칙을 메타데이터로 모았습니다. 다음 팀 프로젝트에서는 같은 문제를 작업 환경과 명세에서도 마주했습니다. 사람이 바뀌어도 규칙을 찾아 적용하고, 변경할 때 영향받는 작업을 확인할 수 있는 흐름을 만들기 시작했습니다.</p>
-      <p><Link to="/experiences/metadata-core">업무 화면 공통화 사례</Link></p>
+      <h2>합의한 규칙은 테스트로 남겼습니다</h2>
+      <p>스터디룸에서는 같은 방의 앞 예약이 끝나는 시각에 다음 예약을 허용하기로 정했습니다. 팀과 합의한 규칙이 실제로 적용되는지 확인할 수 있도록 연속 예약을 통합 테스트에 포함하고 결과를 공유했습니다.</p>
+      <Link to="/projects/study-room/cases/reservation">동시 예약과 연속 예약을 나눠 검사한 방법</Link>
     </section>
     <section className="section">
       <h2 id="bootstrapper" tabIndex={-1}>환경 초기화와 온보딩</h2>
@@ -352,7 +368,7 @@ function Productivity() {
         ['실행 계약 · common-foundation.yaml', '이번에 구현할 범위와 수용 기준', '합의한 결정이 구현 범위나 검증에 영향을 줄 때'],
         ['진행 상태 · protocol-state.yaml', '작업을 이어갈 지점과 실제 진행 내역', '이슈·PR·Git 이력과 대조해 진행을 확인할 때'],
       ]} />
-      <p>결정을 승인해도 해당 구현은 나중으로 미룰 수 있습니다. 그래서 결정의 상태와 구현 포함 여부를 따로 관리했습니다. 합의가 바뀌면 결정이 속한 설계 문서를 갱신하고, 영향받는 실행 계약과 확인 조건을 맞췄습니다.</p>
+      <p>설계에서 합의한 내용 중 이번 작업에 포함할 기능을 구분해 기록했습니다. 합의가 바뀌면 결정이 속한 설계 문서를 갱신하고, 영향받는 실행 계약과 확인 조건을 맞췄습니다.</p>
       <figure className="contract-example">
         <figcaption>공동 육성 실행 계약 발췌 · MySQL 환경의 구현 범위와 수용 기준</figcaption>
         <pre><code>{contractExample}</code></pre>
@@ -363,7 +379,7 @@ function Productivity() {
     </section>
     <section className="section">
       <h2 id="review-bottleneck" tabIndex={-1}>구현이 빨라진 뒤, 리뷰가 병목이 되다</h2>
-      <p>여러 구현이 동시에 끝날 때는 설계 변경의 영향과 각 PR의 맥락을 먼저 파악해야 했습니다. 팀 PR을 우선 검토하고 중단점과 다음 확인 항목을 남겼습니다. 다음 작업을 위한 개선 방향은 규칙의 원본을 참조하고, 리뷰를 나누고, 사람의 확인이 필요한 조건을 이슈에 적는 것입니다.</p>
+      <p>여러 기능이 동시에 완성되자 제 작업과 팀원들의 PR이 한꺼번에 리뷰를 기다렸습니다. 팀원의 다음 작업을 막는 PR부터 검토하고, 제 작업은 멈춘 지점과 다시 확인할 조건을 체크리스트에 남겼습니다.</p>
       <DecisionDiagram diagram={reviewDiagram} />
       <DataTable headings={['반복되는 문제', '작업 기준', '재개·검토 때 확인할 항목']} rows={practiceControls} />
       <Gallery items={[dossiers.creature.records[0]]} kind="records" />
@@ -552,7 +568,7 @@ const projectSections = [
   ['purpose', '기획과 서비스'],
   ['screens', '실제 기능 화면'],
   ['decisions', '기술적 판단'],
-  ['verification', '검증과 다음 개선'],
+  ['verification', '테스트 결과'],
 ];
 
 /** 동일한 본문 안에서 각 섹션을 스크롤하고 키보드 포커스를 옮긴다. */
@@ -649,7 +665,7 @@ function ProjectDetail() {
       </article>}
     </section>
     <section className="section">
-      <h2 id="verification" tabIndex={-1}>검증과 다음 개선</h2>
+      <h2 id="verification" tabIndex={-1}>테스트 결과</h2>
       <DataTable headings={['테스트 영역', '확인한 동작', project.id === 'study-room' ? '결과' : '원본']} rows={dossier.qa} />
       <EvidenceLinks items={dossier.qaLinks} />
       <p>{dossier.reflection}</p>
@@ -671,13 +687,14 @@ function ExperienceIndex() {
   const activeArea = new URLSearchParams(search).get('area');
   if (activeArea === 'productivity') return <Navigate replace to="/productivity" />;
   const selected = experiences.find((area) => area.id === activeArea);
-  return <Page title="경험 사례집" lead="업무 시스템 개발과 콘텐츠 운영에서 마주친 문제, 기술 선택과 실제 적용을 정리했습니다.">
+  return <Page title={selected ? selected.title : '경험 사례집'} lead={selected?.summary}>
     <nav className="section-jump" aria-label="경험 분류">
       <Link to="/experiences" aria-current={!selected ? 'page' : undefined}>전체</Link>
       {experiences.map((area) => <Link key={area.id} to={'/experiences?area=' + area.id} aria-current={selected === area ? 'page' : undefined}>{area.title}</Link>)}
     </nav>
     {(selected ? [selected] : experiences).map((area) => <section className="section" key={area.id}>
-      <h2>{area.title}</h2><p>{area.summary}</p><CaseList items={area.items} href={(item) => '/experiences/' + item.id} />
+      {!selected && <><h2>{area.title}</h2><p>{area.summary}</p></>}
+      <CaseList items={area.items} href={(item) => '/experiences/' + item.id} />
       {area.id === 'product-data' && <p><Link to="/projects/yms/cases/publication">YMS에서 여러 촬영분과 본편·쇼츠의 게시 이력을 연결한 방법</Link></p>}
     </section>)}
   </Page>;
@@ -754,13 +771,13 @@ function Print() {
   const examples: TableRow[] = [
     ...projects.flatMap((project) => getProjectCases(project.id).slice(0, 1).map((item): TableRow =>
       [link(item.title, casePath(project.id, item.id)), item.summary])),
-    ...experiences.flatMap((group) => group.items.filter(({ id }) => id !== 'legacy').slice(0, 1).map((item): TableRow =>
-      [link(item.title, '/experiences/' + item.id), item.summary])),
+    ...experiences.map(({ items: [item] }): TableRow =>
+      [link(item.title, '/experiences/' + item.id), item.summary]),
   ];
   return <article className="print-summary"><Page title={profile.name + ' · ' + profile.role} lead={profile.introduction}>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
-    <section className="section"><h2>개발 방식</h2><PracticePrinciples /></section>
-    <section className="section"><h2>경력·자격</h2><DataTable headings={['기간', '역할', '업무']} rows={career} /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
+    <section className="section"><h2>반복을 줄인 사례</h2><PracticePrinciples linked={false} /></section>
+    <section className="section"><h2>경력·자격</h2><CareerSummary /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
     <section className="section"><h2>주요 역량</h2><DataTable headings={['활용 맥락', '기술']} rows={skills} /></section>
     <section className="section print-projects">
       <h2>프로젝트</h2>

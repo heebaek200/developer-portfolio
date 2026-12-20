@@ -45,7 +45,7 @@ const studyRooms: Capture = { key: 'study-rooms', label: '스터디룸 목록', 
 /** 실제 실행 기록에서 화면과 연결되는 설명 및 원본을 정의한다. */
 export const dossiers: Record<string, Dossier> = {
   creature: {
-    strap: '각자의 작은 실천으로 하나의 생명체를 키우다',
+    strap: 'GitHub 초기 설정을 자동화하고, 서버가 재시작해도 누락된 예약 작업을 복구하는 흐름을 설계했습니다.',
     cover: creatureHome,
     background: [
       '꾸준히 실천하기 어려운 일상 과제에 공동 목표를 더했습니다. 실명을 드러내지 않아도 일일·주간 퀘스트의 기여가 하나의 크리처 성장으로 쌓입니다.',
@@ -94,11 +94,11 @@ export const dossiers: Record<string, Dossier> = {
       { label: 'WebSocket QA-04', url: creatureRef + 'test-results/QA-04-websocket.md' },
       { label: '팀 발표 자료', url: 'https://heebaek200.github.io/shared-creature-game/presentation.html' },
     ],
-    reflection: '발표의 후속 방향으로 크리처 성장과 권한 차이를 더 직접적으로 보여주는 시연을 정리했습니다. 팀 운영에서는 리뷰 역할 분산을, 제품에서는 완전체 이후의 참여 동기를 개선 방향으로 잡았습니다.',
+    reflection: '팀 QA에서 부화 전 그룹의 퀘스트가 차단되는 문제가 드러났습니다. 저는 이슈 #135를 등록하고 그룹 상태와 기간 조건을 따로 검사하는 수정 PR #137을 제출했습니다.',
     featuredCase: 'scheduler',
   },
   'study-room': {
-    strap: '웹 프레임워크 없이 HTTP 요청부터 예약 확정까지',
+    strap: 'JDBC로 방을 잠그고 예약 시간을 다시 확인해 같은 방에 중복 예약이 생기지 않도록 했습니다.',
     cover: studyRooms,
     background: [
       '사용자가 원하는 공간과 시간을 찾아 예약하고, 관리자는 공간·예약·환불 요청을 한곳에서 관리할 수 있도록 만들었습니다.',
