@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ymsHeadline } from './yms';
 import './guides.css';
 
 const roles = [
   {
     id: 'backend', title: 'Java 백엔드',
     cases: [
-      ['YMS · 정산 확정', '/projects/yms/cases/settlement', 'Spring Boot와 JPA로 정산 대상을 잠그고, 미리 본 금액과 작업 내역이 그대로인지 다시 확인합니다.'],
+      ['YMS · 정산 확정', '/projects/yms/cases/settlement', '검토한 금액이 바뀌면 정산을 멈추도록 기준을 정하고, 두 관리자가 같은 작업을 이중으로 정산하지 못하게 했습니다.'],
       ['스터디룸 · 동시 예약', '/projects/study-room/cases/reservation', 'JDBC로 같은 방의 예약 요청을 순서대로 처리했습니다. 같은 시간에 들어온 8건 중 1건만 예약됐습니다.'],
     ],
   },
@@ -20,6 +21,7 @@ const roles = [
   {
     id: 'productivity', title: '개발 생산성·팀 리딩',
     cases: [
+      ['YMS · ' + ymsHeadline, '/projects/yms', '개인 프로젝트에서 먼저 연습한 작업 절차를 두 팀에 적용하고, 여러 이슈에 복사하던 명세를 한 곳에서 관리하도록 바꿨습니다.'],
       ['GitHub Project Bootstrapper · 초기 설정 자동화', '/projects/bootstrapper', '새 프로젝트마다 반복하던 저장소 보호 규칙, Wiki, 작업 보드 설정을 두 단계로 묶었습니다.'],
       ['다 같이 키우는 생명체 · 팀 개발과 리뷰', '/projects/creature#process', '4인 팀의 팀장으로서 리뷰가 몰리면 팀원 PR을 먼저 검토하고, 제 작업을 재개할 지점은 체크리스트에 남겼습니다.'],
     ],
@@ -53,7 +55,7 @@ const highlights: Record<string, string[][]> = {
   bootstrapper: [['GitHub 설정 자동화 범위', '#setup'], ['Codex 코드 리뷰와 보기 교체 순서', '#review']],
 };
 
-/** 긴 프로젝트 페이지에서도 첫 화면에서 구체적인 기술 판단으로 바로 이동한다. */
+/** 프로젝트 본문에서 기술 사례와 검토 근거로 바로 이동한다. */
 export function CaseShortcuts({ project }: { project: string }) {
   return <nav className="guide-links" aria-label="대표 기술 사례">
     <strong>대표 기술 사례</strong>

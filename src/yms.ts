@@ -10,6 +10,22 @@ const verification = design + '구현%20및%20검증%20명세.md?plain=1';
 const browserTest = repository + '/pull/115';
 const videoTest = repository + '/issues/96#issuecomment-7869993871';
 
+/** 홈과 프로젝트 목록에서 팀에 적용한 개발 경험을 같은 제목으로 소개한다. */
+export const ymsHeadline = '혼자 쓰던 개발 방식을 팀에 가져갔더니';
+
+/** 사이트 목차, 첫 화면과 인쇄 요약에서 같은 세 가지 판단을 같은 순서로 보여 준다. */
+export const ymsDecisions = [
+  { id: 'motivation', label: '영상 제작 6년을 개발로 잇다',
+    question: '왜 영상 제작을 주제로 골랐나',
+    answer: '약 6년간 채널을 운영하고 외주 편집을 하며 매일 저녁 마감표를 다시 썼습니다. 개발로 돌아와 그 일을 자동화했습니다.' },
+  { id: 'design', label: '실무형 서비스로 재설계',
+    question: '왜 설계를 다시 짰나',
+    answer: '학습용 프로젝트를 실제 배포할 서비스로 키우면서, 한 사람이 여러 팀에서 일할 수 있도록 장부와 권한을 팀별로 나눴습니다.' },
+  { id: 'approach', label: '이슈 주도와 명세 주도',
+    question: '왜 개발 방식을 나눴나',
+    answer: '프론트엔드에서는 화면을 따라가며 빠진 조건을 이슈로 정리했습니다. 백엔드에서는 여러 기능이 같은 규칙을 따르도록 명세부터 썼습니다.' },
+];
+
 /** 목록과 인쇄에 공통으로 표시하는 개인 프로젝트의 역할과 배포 시점. */
 export const yms: Project = {
   id: 'yms',
@@ -17,11 +33,12 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '편집자로 일할 때는 이번 달에 받을 돈이, 채널을 운영할 때는 다음 편에 쓸 예산이 궁금했습니다. 매일 정리하던 작업 기록 하나로 두 질문에 답하고 싶었습니다.',
-  contribution: '마감표를 매일 다시 쓰던 경험에서 출발해 작업 기록을 일정·정산·제작비에 연결했습니다. EC2 배포와 DB 복원까지 확인했습니다.',
+  summary: '영상 제작 6년의 경험으로 요구사항을 정하고, 여러 팀이 함께 쓸 수 있게 설계를 다시 짰습니다. 혼자 실험한 개발 방식을 두 팀에 적용하면서 반복되는 준비 작업을 자동화했습니다.',
+  contribution: '이슈 작성과 리뷰 절차를 두 팀에 적용했습니다. 팀에서 겪은 명세 중복을 줄이려고 YMS에서는 API 변경을 한 문서에서 관리했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '프로젝트 그룹 생성 규칙', url: design + '요구사항.md#req-04-01-선택적-프로젝트-그룹-생성' },
+    { label: '초기 설계 이전과 개편', url: repository + '/issues/29#issuecomment-5759017425' },
     { label: '설계 문서 목록', url: source + 'docs/index.md' },
     { label: '멤버와 권한 규칙', url: design + '요구사항.md#req-02-04-멤버-관리' },
   ],
@@ -36,7 +53,7 @@ export const ymsSync: Evidence[] = [
   { label: '두 요청과 단독 요청 회귀 테스트', url: tests + 'youtube/service/YoutubeSyncServiceTest.java#L83-L138' },
 ];
 
-/** 기술마다 구현과 검증 자료를 짝지어 두고, 인쇄 요약에는 적용한 작업만 싣는다. */
+/** 기술별 활용 범위를 구현과 검증 자료에 연결한다. */
 export const ymsSkills: SkillExample[] = [
   ['React · TypeScript · Vite', '제작팀을 바꾸면 이전 팀의 늦은 응답을 무시하고, 다른 탭의 계정 변경도 화면에 반영했습니다.', [
     { label: '이전 요청 무시', url: frontend + 'src/contexts/WorkspaceContext.tsx#L60-L124' },
@@ -64,9 +81,8 @@ export const ymsSkills: SkillExample[] = [
 ];
 
 export const ymsSections = [
+  ['wireframes', '화면 설계'],
   ['screens', '제작 경험과 화면'],
-  ['design', '팀별 권한'],
-  ['process', '개발 방식'],
   ['decisions', '설계 사례'],
   ['verification', '배포와 검증'],
 ];
@@ -121,11 +137,20 @@ export const ymsCaptures = {
   ],
 };
 
+export const ymsTeamEvidence: Evidence[] = [
+  { label: 'YMS 검수 이슈', url: repository + '/issues/18' },
+  { label: '재검수까지 확인한 PR', url: repository + '/pull/67' },
+  { label: '스터디룸 팀 Wiki', url: 'https://github.com/heebaek200/study_room_reservation/wiki' },
+  { label: 'YMS 공통 API', url: repository + '/pull/41' },
+  { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
+];
+
 export const ymsProcess: Evidence[] = [
   { label: '화면에서 찾은 인계 문제', url: repository + '/issues/17#issuecomment-6287953250' },
   { label: '백엔드 리뷰와 회귀 테스트', url: repository + '/issues/82#issuecomment-7756758351' },
-  { label: 'YMS 공통 API', url: repository + '/pull/41' },
-  { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
+  { label: '인계 조건을 정한 이슈', url: repository + '/issues/17#issuecomment-6288118006' },
+  { label: '인계 화면을 연결한 PR', url: repository + '/pull/66' },
+  { label: '백엔드 구현 범위', url: repository + '/issues/82' },
   { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
   { label: '계약을 참조하는 검증표', url: verification + '#L114' },
 ];

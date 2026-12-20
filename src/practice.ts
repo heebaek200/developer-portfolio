@@ -1,5 +1,6 @@
 import type { Capture, Diagram } from './casebook';
 import type { Evidence } from './content';
+import { ymsHeadline } from './yms';
 
 const creature = 'https://github.com/heebaek200/shared-creature-game';
 const study = 'https://github.com/heebaek200/study_room_reservation';
@@ -15,7 +16,7 @@ export const practicePrinciples = [
 export const practiceHistory = [
   { label: '일본 실무', heading: '새 조회를 만들 때마다 고객사 조건을 넣어야 했습니다', detail: '기존 제품에서는 조건이 빠지지 않았는지 기능마다 확인했습니다. Laravel에서는 팀과 함께 공통 조회 계층이 조건을 자동으로 붙이도록 했습니다.', path: '/experiences/tenant-boundary' },
   { label: '영상 제작·콘텐츠 운영', heading: '긴 영상에서 편집할 장면을 찾는 순서를 바꿨습니다', detail: '공개 Python 도구로 채팅 반응이 몰린 구간을 먼저 찾았습니다. 실제 장면과 앞뒤 맥락을 보고 어떤 장면을 쓸지는 직접 골랐습니다.', path: '/experiences/production-discovery' },
-  { label: '개발 복귀 · 개인 프로젝트 YMS', heading: '작업 기록 하나로 편집비와 영상 제작비를 계산합니다', detail: '편집자에게는 받을 돈이고 채널 운영자에게는 제작비입니다. 검수를 마친 작업 한 건이 편집자 정산과 영상별 비용에 함께 반영되도록 설계했습니다.', path: '/projects/yms' },
+  { label: '개인 프로젝트 YMS에서 두 팀으로', heading: ymsHeadline, detail: 'YMS에서 모의 응답으로 화면을 연결하다가 빠뜨린 요구사항을 발견했습니다. 같은 방식을 공동 육성 팀에 적용하자 서버가 완성되기 전에도 팀원들이 화면을 만들 수 있었습니다.', path: '/projects/yms' },
 ];
 
 export const productivityTopics = [
