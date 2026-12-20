@@ -35,7 +35,12 @@ const study = 'https://github.com/heebaek200/study_room_reservation';
 export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
-  headline: ['두 번 하기 싫은 일에', '가장 공을 들입니다.'],
+  headline: [
+    '개발자 개인의 구현 능력에 머무르지 않고,',
+    '함께 일하는 개발자들의 생산성과',
+    '소프트웨어를 사용하는 사람들의 업무 방식까지',
+    '개선해 온 풀스택 개발자.',
+  ],
   career: '일본 업무 시스템 개발 6년 6개월',
   design: '팀원 모두가 같은 시스템을 떠올릴 수 있도록 함께 설계합니다.',
   github: 'https://github.com/heebaek200',
