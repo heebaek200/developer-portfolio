@@ -9,7 +9,7 @@ import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
 import { bootstrapper, bootstrapperArchitecture, bootstrapperDecisions, bootstrapperNotes, bootstrapperProof, bootstrapperReview, bootstrapperSteps } from './bootstrapper';
 import { contractCaptures, contractExample, projectDesigns, workflowProof } from './design-evidence';
-import { designQuestion, practiceHistory, practicePrinciples, productivityTopics, projectProcesses, protocols, reviewDiagram, reviewQuestion, setupCaptures, workChanges } from './practice';
+import { practiceHistory, practicePrinciples, productivityTopics, projectProcesses, protocols, reviewDiagram, setupCaptures, workChanges } from './practice';
 import { CaseShortcuts, FieldRuleExample, RoleGuide } from './guides';
 import './styles.css';
 import './practice.css';
@@ -370,20 +370,33 @@ function Productivity() {
       <p className="lead"><strong>팀원 모두가 같은 시스템을 떠올릴 수 있도록 함께 설계합니다.</strong> 한 화면을 보며 사용자의 일을 처음부터 끝까지 따라갑니다. 각자 맡은 기능이 어디서 이어지는지, 업무 규칙이 바뀌면 어떤 화면과 데이터가 함께 달라지는지 정합니다.</p>
       <p>설계에서 정한 규칙은 구현을 맡기고 검토하는 기준으로도 씁니다. AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각하고, 그 상황을 재현해 설계대로 동작하는지 확인합니다.</p>
     </header>
+    <section className="section workflow-overview">
+      <h2>팀이 함께 설계하고 각자 구현하는 방법</h2>
+      <nav className="workflow-map" aria-label="세 가지 개발 프로토콜">
+        {protocols.map(({ id, title, goal }) => <Link key={id} to={'/productivity/' + id} aria-current={topic === id ? 'location' : undefined}>
+          <strong>{title}</strong><span>{goal}</span>
+        </Link>)}
+      </nav>
+    </section>
     <section className="section design-trace">
-      <h2 id="design" tabIndex={-1}>{designQuestion}</h2>
-      <p>유튜브 제작 관리 서비스 YMS에서는 <a href={ymsRequirements}>요구사항 66개 항목</a>을 정리해 <Link to="/projects/yms#wireframes">화면 13종</Link>과 API, 데이터 구조를 설계했습니다. 그중 한 가지가 제작팀을 떠날 때 프로젝트를 누가 이어받을지 정하는 일이었습니다.</p>
-      <p>탈퇴 버튼을 누를 때는 맡은 프로젝트가 없어도, 확인을 누르는 순간에는 생길 수 있습니다. <strong>서버가 탈퇴를 처리하기 직전에 소유권을 다시 확인하도록 했습니다.</strong></p>
+      <h2 id="design" tabIndex={-1}>YMS를 여러 제작팀이 함께 쓰려면 무엇부터 바꿔야 할까?</h2>
+      <p>저는 제 채널을 운영하면서 다른 팀의 편집도 맡았습니다. 처음에는 채널과 수익 설정을 개인 프로필에 뒀습니다. 그러자 한 사람이 여러 팀에서 서로 다른 역할로 일하는 상황을 담기 어려웠습니다.</p>
+      <p><strong>사람을 중심에 두던 설계를 제작팀 중심으로 바꿨습니다.</strong> 한 사람이 여러 팀에 속해도 각 팀의 작업과 장부가 섞이지 않도록 권한과 데이터 구조를 정했습니다.</p>
+      <p>유튜브 제작 관리 업무를 <a href={ymsRequirements}>요구사항 66개 항목</a>으로 정리하고 <Link to="/projects/yms#wireframes">화면 13종</Link>을 설계했습니다. 각 역할에 허용한 동작이 화면과 서버에서 일치하도록 <Link to="/projects/yms#design">API와 검증 기준까지 연결했습니다.</Link></p>
+      <h3>팀원이 떠나도 진행 중인 작업은 이어져야 합니다</h3>
+      <p>탈퇴 확인창을 연 사이에 새로 맡은 프로젝트가 생길 수 있습니다. 서버가 탈퇴를 처리하기 직전에 소유권을 다시 확인하도록 했습니다.</p>
       <ol className="design-trail">
         {ymsDesignTrail.map(({ label, url, decision }) => <li key={url}>
           <a href={url}>{label}</a><span>{decision}</span>
         </li>)}
       </ol>
-      <p className="design-feedback">교육 과정에서 강사님이 가장 놀라워한 점도 설계의 범위였습니다. 화면에서 시작한 질문이 두 요청이 겹치는 순간의 처리 순서까지 이어졌습니다.</p>
+      <p className="design-feedback">교육 과정에서 강사님이 가장 놀라워한 점은 설계의 범위였습니다. 사용자가 실제로 일하는 방식에서 출발해 화면과 서버가 같은 규칙을 따르는지 검증하는 과정까지 설계했습니다.</p>
       <p><Link to="/projects/yms#approach">YMS에서 화면과 서버의 개발 방식을 달리한 이유</Link></p>
     </section>
     <section className="section review-example">
-      <h2 id="review-bottleneck" tabIndex={-1}>{reviewQuestion}</h2>
+      <h2 id="review-bottleneck" tabIndex={-1}>AI에 구현을 맡기기 전에 검토 기준부터 정합니다</h2>
+      <p>먼저 바꿀 동작과 그대로 지켜야 할 동작을 구분합니다. AI가 작성한 코드를 읽을 때는 작업이 중간에 멈췄을 때 사용자의 데이터가 어떤 상태로 남을지 살피고, 실패할 수 있는 조건을 직접 재현합니다.</p>
+      <h3>자동화가 실패해도 팀은 계속 일할 수 있어야 합니다</h3>
       <p>팀의 GitHub 작업 보드를 자동으로 설정하려고 AI에 구현을 맡겼습니다. 실행해 보니 기존 보기를 지우는 요청이 실패했습니다. AI가 실제 API 응답에 없는 <code>deletedViewId</code>를 사용했습니다.</p>
       <p><strong>필드만 고치면 다음번엔 삭제가 성공합니다. 그다음 새 보기 생성이 실패하면 어떨까요?</strong> 팀이 쓰던 보기는 이미 사라진 뒤입니다.</p>
       <p>그래서 순서를 바꿨습니다. 새 보기 세 개를 모두 만들고 GitHub에서 실제로 조회한 뒤에만 기존 보기를 지우도록 했습니다.</p>
@@ -394,12 +407,6 @@ function Productivity() {
       <ol className="work-changes">{workChanges.map(([label, problem, action, path]) =>
         <li key={path}><Link to={path}>{label}</Link><span>{problem} <strong>{action}</strong></span></li>
       )}</ol>
-      <h3>팀과 함께 설계하고 구현을 맡기는 세 가지 절차</h3>
-      <nav className="workflow-map" aria-label="세 가지 개발 프로토콜">
-        {protocols.map(({ id, title, goal }) => <Link key={id} to={'/productivity/' + id} aria-current={topic === id ? 'location' : undefined}>
-          <strong>{title}</strong><span>{goal}</span>
-        </Link>)}
-      </nav>
     </section>
     <section className="section">
       <h2 id={planning.id} tabIndex={-1}>{planning.title}</h2>
