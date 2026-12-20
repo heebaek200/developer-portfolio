@@ -33,8 +33,8 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '영상 제작 6년의 경험을 바탕으로 요구사항 66개 항목을 정리하고 화면 12개를 설계했습니다. 첫 팀에선 작업 순서를 문서로 남겼고, 다음 팀에선 협업 환경 설정까지 자동화했습니다.',
-  contribution: 'YMS에서 먼저 시도한 이슈와 리뷰 절차를 두 팀에 적용했습니다. 첫 팀에서 반복하던 협업 환경 설정을 다음 팀에서는 자동화했습니다.',
+  summary: '일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 제작자로 일했습니다. 매일 다시 쓰던 마감표를 자동화하려고 YMS를 시작했습니다.',
+  contribution: 'YMS의 이슈 관리와 리뷰 방식을 스터디룸 팀에 도입하고 공동 육성 팀에서는 Wiki와 작업 보드 설정까지 자동화했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '프로젝트 그룹 생성 규칙', url: design + '요구사항.md#req-04-01-선택적-프로젝트-그룹-생성' },
@@ -161,12 +161,14 @@ export const ymsDesignTrail = [
     decision: '멤버 제외와 소유권 이전을 동시에 요청해도 팀을 떠난 사람이 소유자로 남지 않는지 확인했습니다.' },
 ];
 
+export const backendAssignment = { label: '백엔드 구현 범위', url: repository + '/issues/82' };
+
 export const ymsProcess: Evidence[] = [
   { label: '화면에서 찾은 인계 문제', url: repository + '/issues/17#issuecomment-6287953250' },
   { label: '백엔드 리뷰와 회귀 테스트', url: repository + '/issues/82#issuecomment-7756758351' },
   { label: '인계 조건을 정한 이슈', url: repository + '/issues/17#issuecomment-6288118006' },
   { label: '인계 화면을 연결한 PR', url: repository + '/pull/66' },
-  { label: '백엔드 구현 범위', url: repository + '/issues/82' },
+  backendAssignment,
   { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
   { label: '계약을 참조하는 검증표', url: verification + '#L114' },
 ];
@@ -188,12 +190,16 @@ export const ymsResults = [
     result: '실제 공개 영상을 등록해 지표를 동기화하고 게시물을 교체했다가 복원해 이전 지표와 이력이 남는 것을 확인했습니다.', evidence: { label: '공개 영상 검증', url: videoTest } },
 ];
 
-/** 각 업무 규칙에서 판단이 달라지는 지점과 실제 검증 환경을 사례별로 연결한다. */
-export const ymsCases: ProjectCase[] = [
+/** 개별 사례로 바로 들어와도 업무 규칙과 AI에 맡긴 서버 구현, 확인한 결과를 구분한다. */
+export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review']> })[] = [
   {
     id: 'schedule', title: '오늘 시작한 작업도 오늘 마감으로 보이면?', outlineTitle: '달력과 오늘 마감',
     summary: '저녁마다 다음 날 할 일을 추리던 수고를 덜려고 만든 일정표입니다. 시작일만 있는 편집까지 마감으로 잡히면 급한 일을 다시 골라내야 합니다.',
-    role: '일정 조회 규칙 설계 · 개인 일정과 검수 현황 연동',
+    role: '달력에 표시할 일정과 오늘 마감으로 볼 작업을 구분했습니다.',
+    review: {
+      delegation: '일정 조회와 마감 목록을 반환하는 서버 코드',
+      check: '시작일만 오늘인 작업도 마감 목록에 섞이지 않을까?',
+    },
     diagram: { title: '같은 날짜를 달력과 마감 목록에서 읽는 방법', kind: 'comparison', columns: [
       { label: '오늘 시작 · 마감일 없음', steps: ['달력에 시작일 표시', '오늘 마감에서 제외'] },
       { label: '오늘 마감 · 검수 중', steps: ['달력에 작업 표시', '오늘 마감에 유지'] },
@@ -214,7 +220,11 @@ export const ymsCases: ProjectCase[] = [
   {
     id: 'budget', title: '조회수가 오르면 다음 편의 예산도 늘려도 될까?', outlineTitle: '시청자 반응과 제작 손익',
     summary: '다음에 편집할 장면을 고를 때는 시청자 반응을 봤습니다. 그 장면에 며칠을 더 써도 될지 판단하려면 지난 편에 얼마를 쓰고 벌었는지 알아야 했습니다.',
-    role: 'YouTube 지표 연동 · 제작비와 수익 집계 기준 설계',
+    role: '조회수와 실제 수익을 분리하고 제작비를 한 번만 반영하도록 정했습니다.',
+    review: {
+      delegation: 'YouTube 지표 동기화와 재무 집계 서버 코드',
+      check: 'YouTube 조회 한도를 넘으면 정산 금액도 사라질까?',
+    },
     diagram: { title: '다음 한 편을 결정하는 두 가지 기준', kind: 'comparison', columns: [
       { label: '어떤 소재를 다룰까?', steps: ['게시물별 조회수·좋아요·댓글 확인', '다음 편에 쓸 소재 판단'] },
       { label: '얼마까지 쓸 수 있을까?', steps: ['협찬·제휴 등 장부에 기록한 수익 집계', '직접 비용과 검수 완료 작업비 차감', '영상 한 편과 시리즈 전체의 손익 비교'] },
@@ -236,7 +246,11 @@ export const ymsCases: ProjectCase[] = [
   {
     id: 'ownership', title: '프로젝트 소유자가 제작팀을 떠나면?', outlineTitle: '탈퇴 전 소유권 인계',
     summary: '마친 영상이라도 수정 요청이 오면 다시 열어야 합니다. 보관 중인 프로젝트를 누가 이어받을지 탈퇴 전에 정하도록 했습니다.',
-    role: '제작팀 권한 설계 · Mock 화면 검토 · 서버 인계 조건 정의',
+    role: '모의 화면에서 인계 절차가 빠진 것을 찾아 보관 프로젝트까지 인계 대상으로 정했습니다.',
+    review: {
+      delegation: '탈퇴와 멤버 제외 직전에 소유권을 다시 확인하는 서버 코드',
+      check: '소유권 이전과 멤버 제외가 겹쳐도 프로젝트를 관리할 사람이 남을까?',
+    },
     diagram: { title: '인계 안내부터 탈퇴 요청까지', kind: 'timeline', columns: [
       { label: '멤버 목록', steps: ['보관 중인 프로젝트도 조회', '소유한 프로젝트로 이동'] },
       { label: '프로젝트별 인계', steps: ['다른 활성 EDIT 참여자 선택', '소유권 이전 후 탈퇴 요청'] },
@@ -258,7 +272,11 @@ export const ymsCases: ProjectCase[] = [
   {
     id: 'settlement', title: '11월 편집비를 12월에 지급하면?', outlineTitle: '제작비와 지급일',
     summary: '운영자는 다음 편을 기획할 때 지난 편의 제작비를 알아야 합니다. 편집자는 이번 달에 실제로 받은 금액을 확인해야 합니다.',
-    role: '재무 집계 기준 · 정산 확정 트랜잭션 설계와 검토',
+    role: '작업·완료 시각·금액이 초안과 다르면 정산을 멈추도록 정했습니다.',
+    review: {
+      delegation: '정산 대상을 잠그고 확정하는 트랜잭션과 지급 처리 코드',
+      check: '정산 확정과 지급 완료를 다시 요청하면 지급 내역이 두 건이 될까?',
+    },
     diagram: { title: '한 작업의 비용과 지급 이력', kind: 'states', columns: [], transitions: [
       { from: '검수 중', trigger: '11월에 검수 승인', to: '완료 · 11월 제작비 반영' },
       { from: '정산 초안', trigger: '대상 작업·완료 시각·지급액 중 하나라도 변경', to: '확정 보류 · 재계산 요청' },
@@ -282,7 +300,11 @@ export const ymsCases: ProjectCase[] = [
   {
     id: 'publication', title: '원본 17개로 두 편을 만들면 무엇을 한 건으로 셀까?', outlineTitle: '촬영과 완성본의 관계',
     summary: '한 번 촬영해 본편과 쇼츠를 만들고, 여러 촬영분을 모아 한 편으로도 냅니다. 영상 주소 하나로는 어느 작업이 어디에 쓰였는지 알기 어려웠습니다.',
-    role: '영상 데이터 모델 설계 · YouTube 공개 지표 연동과 배포 환경 검증',
+    role: '촬영 프로젝트와 완성본, 게시 이력을 각각 기록하도록 데이터 구조를 나눴습니다.',
+    review: {
+      delegation: '게시물 교체와 YouTube 공개 지표 동기화 서버 코드',
+      check: '게시물을 교체했다가 복원하면 이전 조회 기록도 남을까?',
+    },
     diagram: { title: '촬영부터 수정본 게시까지', kind: 'timeline', columns: [
       { label: '제작 프로젝트', steps: ['촬영 A와 B에 각각 작업과 비용 기록'] },
       { label: '완성 콘텐츠', steps: ['본편에 A와 B를 연결', '쇼츠에도 A를 연결'] },

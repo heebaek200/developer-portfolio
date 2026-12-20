@@ -12,13 +12,16 @@
 }
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
-/* 대표작은 첫 화면에서 바로 읽히도록 본문과 시연 화면에 고른 폭을 배분한다. */
-.project-teaser.project-yms { background: #592d33; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+/* 대표작은 제목과 팀에 도입한 내용을 먼저 읽도록 본문에 더 넓은 폭을 준다. */
+.project-teaser.project-yms { background: #592d33; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
 .project-teaser h2 { margin-block: .15rem .6rem; font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.35; text-wrap: balance; }
-.project-yms h2 { font-size: clamp(1.5rem, 2.4vw, 1.95rem); letter-spacing: -.035em; }
+.project-yms h2 { max-width: 13em; font-size: min(7.65cqw, 1.95rem); letter-spacing: -.035em; text-wrap: wrap; }
 .project-teaser.project-yms .eyebrow, .project-teaser .teaser-design { color: #ffdbc0; }
 .project-teaser .teaser-design { display: inline-block; margin-top: .55rem; font-weight: 650; font-size: .9rem; }
-.hero + .project-exhibits { margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+.hero + .project-exhibits { margin-top: clamp(1rem, 2vw, 1.75rem); }
+.project-yms .teaser-copy { container-type: inline-size; padding: clamp(1.1rem, 2.2vw, 2rem); }
+.project-yms .teaser-copy .eyebrow { margin-top: 0; }
+.project-yms .teaser-copy strong { color: #ffdbc0; }
 .project-exhibits + .guide-links { margin-top: 2rem; }
 main .project-exhibits .project-teaser.project-yms { animation: none; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }

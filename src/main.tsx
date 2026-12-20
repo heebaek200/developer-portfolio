@@ -3,13 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
-import { yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
+import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
 import { bootstrapper, bootstrapperArchitecture, bootstrapperDecisions, bootstrapperNotes, bootstrapperProof, bootstrapperReview, bootstrapperSteps } from './bootstrapper';
 import { contractCaptures, contractExample, projectDesigns, workflowProof } from './design-evidence';
-import { practiceHistory, practicePrinciples, productivityTopics, projectProcesses, protocols, reviewDiagram, setupCaptures } from './practice';
+import { designQuestion, practiceHistory, practicePrinciples, productivityTopics, projectProcesses, protocols, reviewDiagram, reviewQuestion, setupCaptures, workChanges } from './practice';
 import { CaseShortcuts, FieldRuleExample, RoleGuide } from './guides';
 import './styles.css';
 import './practice.css';
@@ -184,14 +184,15 @@ function EvidenceLinks({ items, children }: { items: Evidence[]; children?: Reac
 function Home() {
   return <>
     <header className="hero identity-hero">
-      <p className="eyebrow">{profile.name} · {profile.role}</p>
+      <p className="eyebrow">{profile.name} · {profile.role} <Link to="/career">{profile.career}</Link></p>
       <h1>{profile.headline.map((line, index) => <span key={line}>{index === 0 ? '' : ' '}{line}</span>)}</h1>
-      <p className="lead">{profile.introduction} <strong>{profile.design}</strong> {profile.review}</p>
-      <div className="identity-actions">
-        <Link className="primary-link" to="/productivity">설계와 AI 활용</Link>
+      <p className="lead">{profile.introduction} <strong>{profile.followUp}</strong>{' '}
         <Link to="/experiences?area=professional">현업 자동화 사례</Link>
-        <Link to="/career">경력과 역할</Link>
-      </div>
+      </p>
+      <nav className="identity-actions" aria-label="설계와 AI 활용">
+        <Link to="/productivity/design"><strong>{profile.design}</strong><span>{designQuestion}</span></Link>
+        <Link to="/productivity/review-bottleneck"><strong>{profile.review}</strong><span>{reviewQuestion}</span></Link>
+      </nav>
       <div className="identity-portrait">
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
       </div>
@@ -232,12 +233,16 @@ function ProjectCards({ featuredOnly = false }: { featuredOnly?: boolean }) {
       const flagship = project.id === yms.id;
       return <article className={'project-teaser project-' + project.id} key={project.id}>
         <div className="teaser-copy">
-          <p className="eyebrow">{flagship ? '대표작 · 개인 프로젝트' : project.team}</p>
+          <p className="eyebrow">{flagship ? '대표작 · 개인 프로젝트 · 유튜브 제작 관리' : project.team}</p>
           <h2><Link to={'/projects/' + project.id}>{flagship ? 'YMS · ' + ymsHeadline : project.title}</Link></h2>
-          <p>{project.summary}</p>
-          {flagship
-            ? <Link className="teaser-design" to="/productivity/design">요구사항부터 검증까지 설계 사례 보기</Link>
-            : <p className="teaser-stack">{project.stack}</p>}
+          {flagship ? <>
+            <p>스터디룸 팀에 이슈 선택부터 리뷰까지 시연했습니다. <strong>공동 육성 팀에선 Wiki와 작업 보드 설정까지 자동화했습니다.</strong></p>
+            <p>{project.summary}</p>
+            <Link className="teaser-design" to="/projects/yms#wireframes">요구사항 66개 항목을 바탕으로 설계한 화면 12개 보기</Link>
+          </> : <>
+            <p>{project.summary}</p>
+            <p className="teaser-stack">{project.stack}</p>
+          </>}
         </div>
         <ProjectCover capture={project.cover} priority={flagship} />
       </article>;
@@ -316,8 +321,8 @@ function SkillTable({ rows }: { rows: SkillExample[] }) {
 
 /** 활용 맥락별 기술을 표시한다. */
 function Skills() {
-  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="YMS에서는 Spring Boot와 MySQL로 정산을 처리했습니다. 팀 프로젝트에서는 Java와 JDBC로 동시 예약을 제어했고, 일본 실무에서는 PHP와 PostgreSQL로 업무 시스템을 개발했습니다.">
-    <DataTable headings={['활용 맥락', '기술']} rows={skills} />
+  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="스터디룸에서는 Java와 JDBC로 동시 예약을 직접 제어했습니다. YMS에서는 제가 정산 확정 조건과 트랜잭션 범위를 정하고, AI가 작성한 Spring Boot 코드를 검토했습니다.">
+    <DataTable headings={['맡은 일', '적용 경험과 기술']} rows={skills} />
     <section className="section">
       <h2>대표작 YMS · 개인 프로젝트</h2>
       <SkillTable rows={ymsSkills} />
@@ -357,24 +362,38 @@ function Productivity() {
   return <article className="design-practice">
     <header className="page-heading">
       <h1>설계와 AI 활용</h1>
-      <p className="lead"><strong>AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각합니다.</strong> 팀과 함께 업무 규칙을 정하고 AI에 맡길 범위를 좁힙니다. 구현이 끝나면 코드를 읽고, 빠뜨리기 쉬운 예외를 직접 재현합니다.</p>
+      <p className="lead"><strong>AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각합니다.</strong> 구현을 맡기기 전에 예외 상황을 정하고, 코드와 실제 동작을 그 조건에 맞춰 확인합니다.</p>
     </header>
-    <nav className="workflow-map" aria-label="세 가지 개발 프로토콜">
-      {protocols.map(({ id, title, goal }) => <Link key={id} to={'/productivity/' + id} aria-current={topic === id ? 'location' : undefined}>
-        <strong>{title}</strong><span>{goal}</span>
-      </Link>)}
-    </nav>
     <section className="section design-trace">
-      <h2 id="design" tabIndex={-1}>요구사항 하나를 어디까지 설계할까?</h2>
-      <p>교육 과정에서 강사님이 가장 놀라워한 건 설계의 범위였습니다. YMS에서는 <a href={ymsRequirements}>요구사항 66개 항목</a>을 정리하고 <Link to="/projects/yms#wireframes">화면 12개</Link>를 설계했습니다. 화면에서 정한 규칙을 API와 데이터 구조, 검증 항목까지 연결했습니다.</p>
-      <h3>프로젝트 소유자가 제작팀을 떠나면 누가 이어받을까?</h3>
-      <p>마친 영상도 수정 요청이 오면 다시 열어야 합니다. 그래서 소유자가 제작팀을 떠나기 전에 보관한 프로젝트까지 다른 사람에게 넘기도록 했습니다. 이 규칙을 다섯 문서에 걸쳐 구체화했습니다.</p>
+      <h2 id="design" tabIndex={-1}>{designQuestion}</h2>
+      <p>유튜브 제작 관리 서비스 YMS에서 <a href={ymsRequirements}>요구사항 66개 항목</a>을 <Link to="/projects/yms#wireframes">화면 12개</Link>와 API, 데이터 구조로 옮겼습니다. 그중 한 가지가 제작팀을 떠날 때 프로젝트를 누가 이어받을지 정하는 일이었습니다.</p>
+      <p>탈퇴 버튼을 누를 때는 맡은 프로젝트가 없어도, 확인을 누르는 순간에는 생길 수 있습니다. <strong>서버가 탈퇴를 처리하기 직전에 소유권을 다시 확인하도록 했습니다.</strong></p>
       <ol className="design-trail">
         {ymsDesignTrail.map(({ label, url, decision }) => <li key={url}>
           <a href={url}>{label}</a><span>{decision}</span>
         </li>)}
       </ol>
+      <p className="design-feedback">교육 과정에서 강사님이 가장 놀라워한 점도 설계의 범위였습니다. 화면에서 시작한 질문이 두 요청이 겹치는 순간의 처리 순서까지 이어졌습니다.</p>
       <p><Link to="/projects/yms#approach">YMS에서 화면과 서버의 개발 방식을 달리한 이유</Link></p>
+    </section>
+    <section className="section review-example">
+      <h2 id="review-bottleneck" tabIndex={-1}>{reviewQuestion}</h2>
+      <p>팀의 GitHub 작업 보드를 자동으로 설정하려고 AI에 구현을 맡겼습니다. 실행해 보니 기존 보기를 지우는 요청이 실패했습니다. AI가 실제 API 응답에 없는 <code>deletedViewId</code>를 사용했습니다.</p>
+      <p><strong>필드만 고치면 다음번엔 삭제가 성공합니다. 그다음 새 보기 생성이 실패하면 어떨까요?</strong> 팀이 쓰던 보기는 이미 사라진 뒤입니다.</p>
+      <p>그래서 순서를 바꿨습니다. 새 보기 세 개를 모두 만들고 GitHub에서 실제로 조회한 뒤에만 기존 보기를 지우도록 했습니다.</p>
+      <Link to="/projects/bootstrapper#review">수정한 코드와 GitHub에서 확인한 결과</Link>
+    </section>
+    <section className="section">
+      <h2 id="evolution" tabIndex={-1}>프로젝트가 바뀔 때마다 무엇을 가져갔나</h2>
+      <ol className="work-changes">{workChanges.map(([label, problem, action, path]) =>
+        <li key={path}><Link to={path}>{label}</Link><span>{problem} <strong>{action}</strong></span></li>
+      )}</ol>
+      <h3>팀과 함께 설계하고 구현을 맡기는 세 가지 절차</h3>
+      <nav className="workflow-map" aria-label="세 가지 개발 프로토콜">
+        {protocols.map(({ id, title, goal }) => <Link key={id} to={'/productivity/' + id} aria-current={topic === id ? 'location' : undefined}>
+          <strong>{title}</strong><span>{goal}</span>
+        </Link>)}
+      </nav>
     </section>
     <section className="section">
       <h2 id={planning.id} tabIndex={-1}>{planning.title}</h2>
@@ -421,11 +440,8 @@ function Productivity() {
       </details>
     </section>
     <section className="section">
-      <h2 id="review-bottleneck" tabIndex={-1}>AI 코드 검토와 팀 리뷰</h2>
-      <h3>새 작업 보드를 만드는 도중 실패하면 기존 보드는 어떻게 될까?</h3>
-      <p>Codex가 작성한 GitHub 설정 도구를 실행하니 실제 API에 없는 응답 필드 때문에 삭제 요청이 실패했습니다. 필드를 고쳐도 기존 보기를 먼저 지우면 새 보기 생성에 실패했을 때 팀이 쓰던 보드를 잃을 수 있었습니다.</p>
-      <p>새 보기 세 개를 모두 만들고 실제로 조회한 다음에만 기존 보기를 지우도록 순서를 바꿨습니다. 수정 후 GitHub에서 삭제 결과까지 확인했습니다. <Link to="/projects/bootstrapper#review">수정한 코드와 확인 과정 보기</Link></p>
-      <h3>병렬로 개발하니 이번에는 리뷰가 밀렸습니다</h3>
+      <h2 id="team-review" tabIndex={-1}>병렬로 개발하니 이번에는 리뷰가 밀렸습니다</h2>
+      <p>공동 육성 팀에서는 제 작업을 멈추고 팀원의 다음 작업을 막는 변경부터 살폈습니다. <Link to="/projects/creature/cases/season-header">시즌 타이머 오류를 발견해 수정을 요청하고 다시 리뷰한 과정</Link></p>
       <DecisionDiagram diagram={reviewDiagram} />
       <Gallery items={[dossiers.creature.records[0]]} kind="records" />
       <EvidenceLinks items={workflowProof.review} />
@@ -513,10 +529,10 @@ function YmsProductionStory() {
 function YmsOpening() {
   return <>
     <header className="page-heading yms-opening">
-      <p className="eyebrow">대표작 YMS · 개인 프로젝트 → 두 팀의 협업</p>
+      <p className="eyebrow">대표작 YMS · 개인 프로젝트 · 유튜브 제작 관리</p>
       <h1 id="process" tabIndex={-1}>{ymsHeadline}</h1>
-      <p className="lead">스터디룸 팀에서 반복하던 설명을 Wiki에 남겼습니다.<br />
-        다음 팀에서는 <strong>Wiki와 작업 보드를 만드는 일까지 자동화했습니다.</strong></p>
+      <p className="lead">YMS 보드로 이슈 선택부터 리뷰 요청까지 시연하고 스터디룸 팀 Wiki에 순서를 남겼습니다.<br />
+        공동 육성 팀에서는 <strong>Wiki와 작업 보드를 만드는 일까지 자동화했습니다.</strong></p>
     </header>
     <nav className="yms-decisions" aria-label="YMS 개발 과정">
       {ymsDecisions.map(({ id, label, answer }) =>
@@ -527,12 +543,12 @@ function YmsOpening() {
     </nav>
     <section className="section yms-transfer">
       <h2>제가 옆에서 설명하지 않아도 다음 일을 시작할 수 있을까?</h2>
-      <p>팀에 제안할 작업 방식을 8월부터 YMS에서 먼저 써 봤습니다. 혼자서도 이슈에 완료 조건을 적고, 제 코드를 병합하기 전에 그 조건을 다시 확인했습니다. 예를 들어 편집본을 반려할 수 있어도 수정본을 다시 검수할 수 없다면 그 이슈는 끝난 게 아닙니다.</p>
+      <p>8월부터 YMS에서 팀에 제안할 작업 방식을 먼저 써 봤습니다. 혼자서도 이슈에 완료 조건을 적고, 제 코드를 병합하기 전에 그 조건을 다시 확인했습니다. 예를 들어 편집본을 반려할 수 있어도 수정본을 다시 검수할 수 없다면 그 이슈는 끝난 게 아닙니다.</p>
       <ol className="process-steps">
-        <li><h3>9월 · 첫 이슈를 어디서 맡나요?</h3>
+        <li><h3>9월 · 스터디룸 팀에서 “첫 이슈를 어디서 맡나요?”</h3>
           <p>제가 이슈를 쓰고 직접 구현할 때는 나오지 않던 질문입니다. 채팅에 쓴 답은 금방 묻혔습니다. YMS 보드로 이슈 선택부터 PR 제출까지 시연하고, 순서를 팀 Wiki에 남겼습니다. 팀원들은 보드에서 각자의 진행 상황을 확인했고, 리뷰에서는 요구사항과 서로의 작업이 충돌하는 부분을 살폈습니다.</p>
           <Link to="/projects/study-room#process">스터디룸에서 역할을 나누고 교차 테스트한 과정</Link></li>
-        <li><h3>11월 · 서버가 완성될 때까지 무엇을 하면 되나요?</h3>
+        <li><h3>11월 · 공동 육성 팀에서 “서버가 완성될 때까지 무엇을 하면 되나요?”</h3>
           <p>다음 팀에서도 같은 준비가 필요해 <Link to="/projects/bootstrapper">저장소와 Wiki, 작업 보드 설정을 자동화하는 도구</Link>를 설계하고 팀에 적용했습니다. 이번에는 일을 맡고도 앞 작업을 기다리는 문제가 남았습니다.</p>
           <p>YMS에서 화면을 먼저 시험할 때 썼던 공통 API 클라이언트와 모의 응답(Mock)을 팀에 공유했습니다. 실제 서버에 연결하는 예제도 함께 제공해 화면과 서버를 동시에 개발할 수 있었습니다.</p>
           <Link to="/projects/creature#process">공동 육성에서 병렬로 개발하고 밀린 리뷰를 처리한 과정</Link></li>
@@ -832,7 +848,11 @@ function ProjectCaseDetail() {
   return <article className={'case-' + project.id}>
     <p className="breadcrumb"><Link to={'/projects/' + project.id}>{project.title}</Link> / {project.id === yms.id ? '기술적 판단' : '트러블슈팅'}</p>
     <Page title={item.title} lead={item.summary}>
-      <p className="meta">{item.role}</p>
+      {item.review ? <dl className="case-review">
+        <div><dt>제가 정한 규칙</dt><dd>{item.role}</dd></div>
+        <div><dt><a href={backendAssignment.url}>AI에 맡긴 구현</a></dt><dd>{item.review.delegation}</dd></div>
+        <div><dt>직접 검토한 조건</dt><dd>{item.review.check}</dd></div>
+      </dl> : <p className="meta">{item.role}</p>}
       <DecisionDiagram diagram={item.diagram} />
       <CaseNarrative item={item} />
       <CaseDepth item={item} />
@@ -885,14 +905,18 @@ function Print() {
     ...experiences.map(({ items: [item] }): TableRow =>
       [link(item.title, '/experiences/' + item.id), item.summary]),
   ];
-  return <article className="print-summary"><Page title={profile.name + ' · ' + profile.role} lead={[profile.introduction, profile.design, profile.review].join(' ')}>
+  return <article className="print-summary">
+    <header className="page-heading">
+      <p className="eyebrow">{profile.name} · {profile.role} · {profile.career}</p>
+      <h1>{profile.headline.join(' ')}</h1>
+    </header>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
     <section className="section"><h2>설계와 AI 활용</h2>
-      <p>영상 제작 현장에서 반복하던 일을 자동화하려고 개발로 돌아왔습니다. YMS의 요구사항을 66개 항목으로 정리하고 화면 12개를 설계했습니다. AI에 백엔드 구현을 맡긴 뒤 소유권 인계와 팀원 제외가 동시에 일어나도 인계가 누락되지 않는지 확인했습니다.</p>
+      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 제작 현장에서 일했습니다. 매일 마감표를 다시 쓰는 일을 자동화하려고 개발로 돌아왔습니다. 유튜브 제작 관리 서비스 YMS의 요구사항 66개 항목을 정리해 화면 12개와 API, DB를 설계했습니다. AI에 서버 구현을 맡기고, 소유권 인계와 팀원 제외가 겹쳐도 소유자가 남는지 확인했습니다.</p>
     </section>
     <section className="section"><h2>반복을 줄인 사례</h2><PracticePrinciples linked={false} /></section>
     <section className="section"><h2>경력·자격</h2><CareerSummary /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
-    <section className="section"><h2>주요 역량</h2><DataTable headings={['활용 맥락', '기술']} rows={skills} /></section>
+    <section className="section"><h2>주요 역량</h2><DataTable headings={['맡은 일', '적용 경험과 기술']} rows={skills} /></section>
     <section className="section print-projects">
       <h2>프로젝트</h2>
       <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
@@ -906,7 +930,7 @@ function Print() {
       <div><dt>기술 블로그</dt><dd><a href={profile.blog}>{profile.blog}</a></dd></div>
       <div><dt>GitHub</dt><dd><a href={profile.github}>{profile.github}</a></dd></div>
     </dl>
-  </Page></article>;
+  </article>;
 }
 
 /** 주소로 접근할 수 없는 페이지에서 관련 목록으로 돌아갈 경로를 제공한다. */

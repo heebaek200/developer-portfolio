@@ -46,6 +46,8 @@ main:focus { outline: none; }
   grid-template-columns: clamp(12.5rem, 20vw, 17rem) minmax(0, 1fr);
   column-gap: clamp(1.75rem, 4vw, 4rem);
 }
+/* 홈에서는 소개와 대표작의 제목을 첫 화면에 함께 둔다. */
+.site-layout:has(.identity-hero) { --page-top: clamp(1rem, 3.2vw, 3rem); }
 main { max-width: 58rem; min-width: 0; padding-block: var(--page-top); min-height: 60vh; }
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; border-top: 1px solid var(--line); padding-block: 1.1rem 2rem; }
 .site-footer .theme-toggle { margin-inline-start: auto; min-height: 44px; }
@@ -68,6 +70,13 @@ main { max-width: 58rem; min-width: 0; padding-block: var(--page-top); min-heigh
 .site-outline [data-current-branch="true"] > a,
 .site-outline nav > ul > li > a[aria-current="page"] { color: var(--accent); }
 .site-outline a[aria-current="page"] { color: var(--accent); background: var(--surface); font-weight: 750; }
+
+/* 노트북에서는 설계와 프로젝트 목차를 함께 훑을 수 있게 링크 여백을 줄인다. */
+@media screen and (min-width: 53.01rem) and (max-height: 52rem) {
+  .site-outline a { padding-block: .09rem; }
+  .site-outline li > ul { margin-block: .05rem .25rem; }
+  .site-outline li li { line-height: 1.5; }
+}
 
 /* 제목의 위계와 큰 여백으로 홈과 상세의 읽기 순서를 드러낸다. */
 h1, h2 { margin: 0; line-height: 1.25; }
@@ -129,7 +138,8 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
   .hero > :nth-child(even), .page-heading > :nth-child(even) { --enter-x: var(--from-right); }
   .hero h1 { animation-delay: 75ms; }
   .hero .lead, .page-heading .lead { animation-delay: 145ms; }
-  .hero .identity-actions { animation-delay: 215ms; }
+  .hero.identity-hero > * { animation-duration: 300ms; animation-delay: 0ms; }
+  .hero.identity-hero .identity-actions { animation: none; }
 
   @media (max-width: 53rem) {
     .site-layout { --slide-distance: clamp(1rem, 6vw, 2.75rem); }
@@ -186,7 +196,9 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
 
   /* 첫 장에 경력과 역량, 다음 장에 구현 사례와 실제 링크를 모은다. */
   .print-summary { font-size: 10pt; line-height: 1.38; }
-  .print-summary .page-heading { padding-top: 0; }
+  .print-summary .page-heading { padding-top: 0; margin-bottom: .55rem; }
+  .print-summary h1 { font-size: 20pt; }
+  .print-summary .section > p { margin-block: .5rem; }
   .print-summary .lead { font-size: 10.5pt; }
   .print-summary .practice-principles { margin-top: .5rem; }
   .print-summary .practice-principles > div { padding-block: .23rem; }

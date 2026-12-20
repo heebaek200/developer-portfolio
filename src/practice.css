@@ -3,9 +3,20 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: clamp(1rem, 3vw, 2.35rem);
+  container-type: inline-size;
 }
 .identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1 / -1; }
-.identity-hero .eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
+.identity-hero .eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1rem;
+  word-break: keep-all;
+}
+.identity-hero .eyebrow a { font-weight: 550; color: var(--muted); font-size: .94rem; }
+.identity-hero .lead a { display: inline-block; font-size: .9rem; font-weight: 650; }
 .identity-portrait {
   grid-column: 2;
   grid-row: 1;
@@ -25,37 +36,45 @@
 }
 .identity-hero h1 span { display: block; }
 .identity-hero .lead { max-width: 45rem; }
+@media (min-width: 54rem) and (max-width: 67.99rem) {
+  .hero.identity-hero > h1 { grid-column: 1; font-size: 3.7vw; }
+  .identity-portrait { grid-row: 1 / span 2; }
+}
 @media (min-width: 68rem) {
-  .identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1; }
-  .identity-portrait { grid-row: 1 / span 4; width: clamp(8.75rem, 12vw, 10rem); padding: .4rem; }
+  .identity-hero > :is(h1, .lead) { grid-column: 1; }
+  .identity-portrait { grid-row: 1 / span 3; width: clamp(8.75rem, 12vw, 10rem); padding: .4rem; }
   .identity-hero h1 { font-size: clamp(2.65rem, 3.65vw, 3.15rem); }
 }
-.identity-actions {
-  display: flex;
-  flex-wrap: wrap;
+/* 판단과 실제 질문을 한 줄로 묶어 상세의 해당 답으로 바로 보낸다. */
+.identity-actions { border-block: 1px solid var(--line); margin-top: 1.5rem; }
+.identity-actions a {
+  display: grid;
+  grid-template-columns: minmax(16rem, 35%) 1fr auto;
   align-items: center;
-  gap: .8rem 1.4rem;
-  margin-top: 1.85rem;
-}
-.primary-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: .55rem 1.15rem;
-  border-radius: .4rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
+  gap: .25rem 1rem;
+  padding: .85rem .2rem;
   text-decoration: none;
+  word-break: keep-all;
 }
-.primary-link:hover { text-decoration: underline; }
-
-/* 작은 화면에서도 제목 두 줄과 주요 탐색 링크를 함께 읽을 수 있게 한다. */
+.identity-actions a + a { border-top: 1px solid var(--line); }
+.identity-actions a::after { content: '→'; font-size: 1.25rem; line-height: 1; }
+.identity-actions strong { font-size: clamp(1rem, 1.35vw, 1.12rem); letter-spacing: -.035em; }
+.identity-actions span { color: var(--ink); }
+.identity-actions a:is(:hover, :focus-visible) span { text-decoration: underline; }
+@media (max-width: 60rem) {
+  .identity-actions a { grid-template-columns: 1fr auto; padding-block: .7rem; }
+  .identity-actions span { grid-column: 1; font-size: .94rem; }
+  .identity-actions a::after { grid-column: 2; grid-row: 1 / span 2; }
+}
 @media (max-width: 32rem) {
-  .identity-hero h1 { font-size: clamp(1.4rem, 7.05vw, 2.15rem); }
-  .identity-actions { gap: .5rem; margin-top: 1.35rem; font-size: clamp(.875rem, 3.9vw, 1rem); }
-  .identity-actions .primary-link { padding-inline: .55rem; }
-  .identity-actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .identity-hero { row-gap: .5rem; }
+  .identity-hero h1 { font-size: min(7.4cqw, 2.15rem); }
+  .identity-hero .lead { margin-top: .15rem; font-size: .96rem; }
+  .identity-portrait { width: 4rem; }
+  .identity-actions a { gap: .1rem .4rem; }
+  .identity-actions span { text-wrap: balance; }
+  .identity-hero .eyebrow a { font-size: .85rem; }
+  .identity-actions { margin-top: .65rem; }
 }
 .identity-practice {
   padding: clamp(1.2rem, 4vw, 2.5rem);
@@ -143,6 +162,28 @@
 .design-trail { list-style: none; margin: 1.5rem 0; padding: .35rem 1.15rem; background: var(--surface); border-left: 3px solid var(--accent); }
 .design-trail li { grid-template-columns: 7.5rem minmax(0, 1fr); padding-block: .75rem; }
 .design-trail a { font-weight: 700; }
+/* 같은 순서로 제시한 사례의 배경, 결정과 기여를 좁은 화면에서는 세로로 읽는다. */
+.design-feedback { color: var(--muted); font-size: .95rem; }
+.design-practice :is(.design-trace, .review-example) { margin-block: 2rem; }
+.design-practice .review-example { padding-top: 2rem; }
+.design-practice :is(h2, h3)[id] { scroll-margin-top: 1rem; }
+.work-changes { list-style: none; padding: 0; margin-block: 1.5rem 2.5rem; }
+.case-review { background: var(--surface); border-inline-start: 3px solid var(--accent); padding: .25rem 1.25rem; }
+.work-changes li, .case-review > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: .25rem 1rem;
+  padding-block: .75rem;
+}
+.work-changes li + li, .case-review > div + div { border-top: 1px solid var(--line); }
+.work-changes a, .case-review dt { font-weight: 700; }
+.work-changes span { color: var(--muted); }
+.work-changes strong { display: block; color: var(--ink); font-weight: 600; }
+.case-review dd { margin: 0; }
+@media (max-width: 43rem) {
+  .work-changes li, .case-review > div { grid-template-columns: 1fr; }
+  .case-review { padding-inline: 1rem; }
+}
 .protocol-notes summary { cursor: pointer; color: var(--accent); font-weight: 650; padding-block: .65rem; }
 .case-expansion { margin-block: 1.6rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); }
 .case-expansion :is(h2, h3) { margin: 0 0 .65rem; }

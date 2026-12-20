@@ -50,7 +50,7 @@ export function RoleGuide() {
 
 const highlights: Record<string, string[][]> = {
   'study-room': [['예약 8건이 동시에 들어오면?', '/cases/reservation'], ['예약자와 환불 권한 확인', '/cases/reservation-ownership']],
-  creature: [['서버 재시작 후 작업 복구', '/cases/scheduler'], ['사진 삭제 실패와 재시도', '/cases/photo-retention']],
+  creature: [['팀 설계에서 중복 규칙을 걷어낸 과정', '/cases/contract'], ['팀원 코드에서 발견한 시즌 갱신 오류', '/cases/season-header'], ['서버 재시작 후 작업 복구', '/cases/scheduler']],
   yms: [['정산 확정과 중복 방지', '/cases/settlement'], ['AI 코드 리뷰와 권한 회귀 테스트', '#review']],
   bootstrapper: [['GitHub 설정 자동화 범위', '#setup'], ['Codex 코드 리뷰와 보기 교체 순서', '#review']],
 };
