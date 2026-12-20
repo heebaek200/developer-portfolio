@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
-import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
+import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamChange, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -180,18 +180,23 @@ function EvidenceLinks({ items, children }: { items: Evidence[]; children?: Reac
   </ul>;
 }
 
+/** 자동화와 설계를 홈과 인쇄본의 동일한 두 문장으로 소개한다. */
+function IdentityHeadline() {
+  return <h1>{profile.headline.map(({ subject, action }, index) =>
+    <span key={action}>{index > 0 && ' '}{subject} <em>{action}</em>합니다.</span>
+  )}</h1>;
+}
+
 /** 홈에서 개발자의 관점과 그 관점이 발전한 과정부터 소개한다. */
 function Home() {
   return <>
     <header className="hero identity-hero">
       <p className="eyebrow">{profile.name} · {profile.role} <Link to="/career">{profile.career}</Link></p>
-      <h1>{profile.headline.map((line, index) => <span key={line}>{index === 0 ? '' : ' '}{line}</span>)}</h1>
-      <p className="lead">{profile.introduction} <strong>{profile.followUp}</strong>{' '}
-        <Link to="/experiences?area=professional">현업 자동화 사례</Link>
-      </p>
-      <nav className="identity-actions" aria-label="설계와 AI 활용">
-        <Link to="/productivity/design"><strong>{profile.design}</strong><span>{designQuestion}</span></Link>
-        <Link to="/productivity/review-bottleneck"><strong>{profile.review}</strong><span>{reviewQuestion}</span></Link>
+      <IdentityHeadline />
+      <nav className="identity-actions" aria-label="개발할 때 중요하게 생각하는 것">
+        <Link to="/experiences?area=professional"><strong>반복을 줄이는 방식</strong><span>{profile.automation}</span></Link>
+        <Link to="/productivity"><strong>팀과 함께하는 설계</strong><span>{profile.design}</span></Link>
+        <Link to="/productivity/review-bottleneck"><strong>AI를 쓰는 원칙</strong><span>{profile.review}</span></Link>
       </nav>
       <div className="identity-portrait">
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
@@ -200,11 +205,11 @@ function Home() {
     <ProjectCards featuredOnly />
     <RoleGuide />
     <section className="section identity-practice">
-      <h2>반복을 줄이려고 만든 도구들</h2>
+      <h2>반복 업무를 줄인 범위</h2>
       <PracticePrinciples />
     </section>
     <section className="section">
-      <h2>일하는 방식을 바꾼 순간들</h2>
+      <h2>일하는 방식을 바꾼 질문들</h2>
       <ol className="practice-history">{practiceHistory.map((item) => <li key={item.label}>
         <p className="eyebrow">{item.label}</p><h3><Link to={item.path}>{item.heading}</Link></h3><p>{item.detail}</p>
       </li>)}</ol>
@@ -236,9 +241,9 @@ function ProjectCards({ featuredOnly = false }: { featuredOnly?: boolean }) {
           <p className="eyebrow">{flagship ? '대표작 · 개인 프로젝트 · 유튜브 제작 관리' : project.team}</p>
           <h2><Link to={'/projects/' + project.id}>{flagship ? 'YMS · ' + ymsHeadline : project.title}</Link></h2>
           {flagship ? <>
-            <p>스터디룸 팀에 이슈 선택부터 리뷰까지 시연했습니다. <strong>공동 육성 팀에선 Wiki와 작업 보드 설정까지 자동화했습니다.</strong></p>
+            <p>{ymsTeamChange.study} <strong>{ymsTeamChange.creature}</strong></p>
             <p>{project.summary}</p>
-            <Link className="teaser-design" to="/projects/yms#wireframes">요구사항 66개 항목을 바탕으로 설계한 화면 12개 보기</Link>
+            <Link className="teaser-design" to="/projects/yms#design">실무에서 쓰려면 왜 설계부터 다시 해야 했을까?</Link>
           </> : <>
             <p>{project.summary}</p>
             <p className="teaser-stack">{project.stack}</p>
@@ -362,11 +367,12 @@ function Productivity() {
   return <article className="design-practice">
     <header className="page-heading">
       <h1>설계와 AI 활용</h1>
-      <p className="lead"><strong>AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각합니다.</strong> 구현을 맡기기 전에 예외 상황을 정하고, 코드와 실제 동작을 그 조건에 맞춰 확인합니다.</p>
+      <p className="lead"><strong>팀원 모두가 같은 시스템을 떠올릴 수 있도록 함께 설계합니다.</strong> 한 화면을 보며 사용자의 일을 처음부터 끝까지 따라갑니다. 각자 맡은 기능이 어디서 이어지는지, 업무 규칙이 바뀌면 어떤 화면과 데이터가 함께 달라지는지 정합니다.</p>
+      <p>설계에서 정한 규칙은 구현을 맡기고 검토하는 기준으로도 씁니다. AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각하고, 그 상황을 재현해 설계대로 동작하는지 확인합니다.</p>
     </header>
     <section className="section design-trace">
       <h2 id="design" tabIndex={-1}>{designQuestion}</h2>
-      <p>유튜브 제작 관리 서비스 YMS에서 <a href={ymsRequirements}>요구사항 66개 항목</a>을 <Link to="/projects/yms#wireframes">화면 12개</Link>와 API, 데이터 구조로 옮겼습니다. 그중 한 가지가 제작팀을 떠날 때 프로젝트를 누가 이어받을지 정하는 일이었습니다.</p>
+      <p>유튜브 제작 관리 서비스 YMS에서는 <a href={ymsRequirements}>요구사항 66개 항목</a>을 정리해 <Link to="/projects/yms#wireframes">화면 13종</Link>과 API, 데이터 구조를 설계했습니다. 그중 한 가지가 제작팀을 떠날 때 프로젝트를 누가 이어받을지 정하는 일이었습니다.</p>
       <p>탈퇴 버튼을 누를 때는 맡은 프로젝트가 없어도, 확인을 누르는 순간에는 생길 수 있습니다. <strong>서버가 탈퇴를 처리하기 직전에 소유권을 다시 확인하도록 했습니다.</strong></p>
       <ol className="design-trail">
         {ymsDesignTrail.map(({ label, url, decision }) => <li key={url}>
@@ -468,7 +474,7 @@ function YmsWireframes() {
   const current = ymsWireframes.find((screen) => screen.key === selected) ?? ymsWireframes[0];
   return <section className="section yms-wireframes">
     <h2 id="wireframes" tabIndex={-1}>화면 와이어프레임</h2>
-    <p>구현에 앞서 작업 상태와 팀원 권한에 따라 어떤 버튼을 보여 줄지 HTML로 설계했습니다.</p>
+    <p>사용자의 권한과 작업 상태에 따라 어떤 동작을 허용할지 화면 13종으로 설계했습니다. 제작팀 정산과 내 정산은 한 파일에 담아 와이어프레임은 총 12장입니다.</p>
     <div className="wireframe-select">
       <label>설계 화면
         <select value={current.key} onChange={(event) => setSelected(event.target.value)}>
@@ -531,8 +537,7 @@ function YmsOpening() {
     <header className="page-heading yms-opening">
       <p className="eyebrow">대표작 YMS · 개인 프로젝트 · 유튜브 제작 관리</p>
       <h1 id="process" tabIndex={-1}>{ymsHeadline}</h1>
-      <p className="lead">YMS 보드로 이슈 선택부터 리뷰 요청까지 시연하고 스터디룸 팀 Wiki에 순서를 남겼습니다.<br />
-        공동 육성 팀에서는 <strong>Wiki와 작업 보드를 만드는 일까지 자동화했습니다.</strong></p>
+      <p className="lead">{ymsTeamChange.study} <strong>{ymsTeamChange.creature}</strong></p>
     </header>
     <nav className="yms-decisions" aria-label="YMS 개발 과정">
       {ymsDecisions.map(({ id, label, answer }) =>
@@ -598,7 +603,7 @@ function YmsDetail() {
     <section className="section">
       <h2 id="design" tabIndex={-1}>실무형 서비스로 확장하려고 설계를 다시 짰습니다</h2>
       <p>처음에는 새 기술을 익히는 게 목표였습니다. 혼자 쓸 때는 채널과 수익 설정을 개인 프로필에 두면 충분했습니다. 강사의 조언으로 실제 배포를 목표로 바꾸고 나니 이 설계로는 제가 일했던 방식조차 담기 어려웠습니다. <strong>제 채널을 운영하는 제가 편집만 맡은 다른 팀의 장부까지 볼 수 있어야 할까요?</strong></p>
-      <p>블로그에 썼던 초기 설계를 저장소로 옮기면서, 한 사람이 여러 팀에 참여하는 상황을 기준으로 요구사항과 화면 12개, 데이터베이스와 API 명세를 다시 작성했습니다. 채널과 장부는 제작팀에 귀속시키고 직무는 담당자 검색에만 썼습니다.</p>
+      <p>블로그에 썼던 초기 설계를 저장소로 옮기면서, 한 사람이 여러 팀에 참여하는 상황을 기준으로 요구사항과 화면 설계, 데이터베이스와 API 명세를 다시 작성했습니다. 채널과 장부는 제작팀에 귀속시키고 직무는 담당자 검색에만 썼습니다.</p>
       <EvidenceLinks items={yms.evidence}>
         <li><Link to="#wireframes">화면 와이어프레임</Link></li>
       </EvidenceLinks>
@@ -908,13 +913,13 @@ function Print() {
   return <article className="print-summary">
     <header className="page-heading">
       <p className="eyebrow">{profile.name} · {profile.role} · {profile.career}</p>
-      <h1>{profile.headline.join(' ')}</h1>
+      <IdentityHeadline />
     </header>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
     <section className="section"><h2>설계와 AI 활용</h2>
-      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 제작 현장에서 일했습니다. 매일 마감표를 다시 쓰는 일을 자동화하려고 개발로 돌아왔습니다. 유튜브 제작 관리 서비스 YMS의 요구사항 66개 항목을 정리해 화면 12개와 API, DB를 설계했습니다. AI에 서버 구현을 맡기고, 소유권 인계와 팀원 제외가 겹쳐도 소유자가 남는지 확인했습니다.</p>
+      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할에서 반복하던 일을 줄이고 싶어 개발로 돌아왔습니다. YMS에서는 제작부터 정산까지 업무 흐름을 직접 설계했습니다. {profile.review}</p>
     </section>
-    <section className="section"><h2>반복을 줄인 사례</h2><PracticePrinciples linked={false} /></section>
+    <section className="section"><h2>반복 업무를 줄인 범위</h2><PracticePrinciples linked={false} /></section>
     <section className="section"><h2>경력·자격</h2><CareerSummary /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
     <section className="section"><h2>주요 역량</h2><DataTable headings={['맡은 일', '적용 경험과 기술']} rows={skills} /></section>
     <section className="section print-projects">

@@ -81,7 +81,7 @@ main { max-width: 58rem; min-width: 0; padding-block: var(--page-top); min-heigh
 /* 제목의 위계와 큰 여백으로 홈과 상세의 읽기 순서를 드러낸다. */
 h1, h2 { margin: 0; line-height: 1.25; }
 h1 { margin-block: .2em .3em; font-size: clamp(2rem, 5.2vw, 4rem); letter-spacing: -.055em; word-break: keep-all; overflow-wrap: anywhere; }
-.hero h1 { max-width: 19ch; font-family: "Nanum Myeongjo", "Batang", Georgia, serif; }
+.hero h1 { font-family: "Nanum Myeongjo", "Batang", Georgia, serif; }
 h2 { font-size: clamp(1.3rem, 2.2vw, 1.9rem); }
 .lead { max-width: 46rem; margin-block: .7rem 0; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.2rem); word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
 .eyebrow { color: var(--accent); font-weight: 700; margin-block: 0 .35rem; }
@@ -137,7 +137,7 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
   .hero > *, .page-heading > * { animation: slide-fade-in 620ms var(--enter-ease) both; }
   .hero > :nth-child(even), .page-heading > :nth-child(even) { --enter-x: var(--from-right); }
   .hero h1 { animation-delay: 75ms; }
-  .hero .lead, .page-heading .lead { animation-delay: 145ms; }
+  .page-heading .lead { animation-delay: 145ms; }
   .hero.identity-hero > * { animation-duration: 300ms; animation-delay: 0ms; }
   .hero.identity-hero .identity-actions { animation: none; }
 
