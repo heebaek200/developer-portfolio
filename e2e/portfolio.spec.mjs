@@ -317,10 +317,13 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
   await expect(main.locator('.workflow-map strong')).toHaveText([
     '프로젝트 초기 설계 프로토콜', '기반 고속 구현 프로토콜', '이슈 기반 구현 프로토콜',
   ]);
-  await expect(main.locator('.design-trace')).toContainText(/요구사항 66개 항목.*화면 13종/);
+  await expect(main.getByRole('heading', { level: 2 }).first()).toHaveText('팀이 함께 설계하고 각자 구현하는 방법');
+  await expect(main.locator('.workflow-map')).toBeInViewport();
+  await expect(main.locator('.design-trace h3')).not.toBeInViewport();
+  await expect(main.locator('.design-trace')).toContainText(/여러 제작팀.*제작팀 중심.*권한과 데이터 구조.*요구사항 66개 항목.*화면 13종/);
   await expect(main.locator('.design-trace')).toContainText(/탈퇴 확인창.*서버.*검증 기록.*강사님/);
   await expect(main.locator('.review-example')).toContainText(/deletedViewId.*실패.*세 개.*조회/);
-  await expect(main.locator('.design-practice')).toContainText(/검증 기록.*deletedViewId.*일본 실무.*YMS 초기.*스터디룸.*공동 육성.*YMS 백엔드.*프로젝트 초기 설계 프로토콜/);
+  await expect(main.locator('.design-practice')).toContainText(/프로젝트 초기 설계 프로토콜.*검증 기록.*deletedViewId.*일본 실무.*YMS 초기.*스터디룸.*공동 육성.*YMS 백엔드/);
   await expect(main.locator('.work-changes a')).toHaveCount(5);
   await expect(main.locator('.design-trail a')).toHaveText(['요구사항', '화면 설계', 'API 명세', '데이터 설계', '검증 기록']);
   await expect(main).toContainText('공동 육성 프로젝트를 마친 뒤');
@@ -375,7 +378,7 @@ test('첫 화면에서 자동화와 전체 설계를 같은 크기로 읽고 개
   }
   for (const [label, path, heading] of [
     ['팀과 함께하는 설계', '/productivity', '설계와 AI 활용'],
-    ['AI를 쓰는 원칙', '/productivity/review-bottleneck', '새 보드 설정'],
+    ['AI를 쓰는 원칙', '/productivity/review-bottleneck', 'AI에 구현을 맡기기 전에 검토 기준'],
   ]) {
     await page.goto('/');
     await page.locator('.identity-actions a').filter({ hasText: label }).click();

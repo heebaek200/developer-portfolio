@@ -25,10 +25,6 @@ export const protocols = [
   { id: 'issue-development', title: '이슈 기반 구현 프로토콜', goal: '이슈마다 완료 조건을 정하고 AI가 작성한 코드와 실제 동작을 대조합니다.' },
 ];
 
-/** 개발 원칙을 실제로 적용한 상세 사례의 제목. */
-export const designQuestion = '탈퇴 확인창을 연 사이 프로젝트를 넘겨받으면?';
-export const reviewQuestion = '새 보드 설정에 실패해도 기존 보드는 남을까?';
-
 export const productivityTopics = [
   { id: 'design', title: '요구사항부터 검증까지' },
   { id: 'review-bottleneck', title: 'AI 코드 검토와 실패 대응' },
@@ -40,10 +36,10 @@ export const productivityTopics = [
 
 /** 앞 작업에서 드러난 문제를 다음 작업에서 어떻게 다뤘는지 실제 사례로 연결한다. */
 export const workChanges = [
-  ['일본 실무', '검증 코드를 공통화했더니 설정용 SQL을 매번 작성했습니다.', '협력사가 입력 규칙을 직접 바꾸는 편집기를 만들었습니다.', '/experiences/metadata-core'],
-  ['YMS 초기', '편집본을 반려한 뒤 수정본을 다시 검수할 수 있어야 작업이 끝납니다.', '혼자 개발할 때도 이슈에 완료 조건을 적고 병합 전에 대조했습니다.', '/projects/yms#process'],
-  ['스터디룸', '팀원에게 이슈를 맡는 순서부터 매번 설명했습니다.', 'YMS 보드로 시연하고 이슈 선택부터 PR 제출까지 Wiki에 남겼습니다.', '/projects/study-room#process'],
-  ['공동 육성', '팀을 꾸릴 때마다 Wiki와 보드를 만들고, 화면 개발자는 서버를 기다렸습니다.', '초기 설정을 자동화하고 모의 응답으로 화면과 서버 작업을 나눴습니다.', '/projects/creature#process'],
+  ['일본 실무', '화면마다 검증 코드를 다시 짜는 일을 줄이자 이번에는 규칙을 설정하는 일이 반복됐습니다.', '화면과 서버가 같은 규칙을 쓰게 하고 협력사도 직접 설정할 수 있도록 했습니다.', '/experiences/metadata-core'],
+  ['YMS 초기', '혼자 쓰던 작업 방식을 다음 팀에서도 쓸 수 있는지 알아보고 싶었습니다.', '혼자 개발할 때부터 이슈에 완료 조건을 적고 병합 전에 대조했습니다.', '/projects/yms#process'],
+  ['스터디룸', '제가 곁에 없을 때도 팀원이 다음 작업을 시작할 수 있어야 했습니다.', 'YMS에서 쓰던 방식을 시연하고 작업 분담부터 리뷰까지 팀의 절차로 남겼습니다.', '/projects/study-room#process'],
+  ['공동 육성', '새 팀에서도 같은 준비가 반복됐고 화면 개발자는 서버 구현을 기다렸습니다.', '협업 환경 구성을 자동화하고 화면과 서버를 동시에 개발할 수 있도록 공통 기반을 준비했습니다.', '/projects/creature#process'],
   ['YMS 백엔드', '팀에서 API를 바꿀 때마다 이슈에 복사한 명세도 찾아 고쳤습니다.', 'API 명세를 한곳에 두고 구현과 검증에 같은 조항을 연결했습니다.', '/projects/yms#approach'],
 ];
 
