@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const homeHeadline = '두 번 하기 싫은 일에 가장 공을 들입니다.';
+const homeHeadline = '개발자 개인의 구현 능력에 머무르지 않고, 함께 일하는 개발자들의 생산성과 소프트웨어를 사용하는 사람들의 업무 방식까지 개선해 온 풀스택 개발자.';
 
 test('홈에서 상세를 탐색하고 새로고침과 잘못된 ID를 처리한다', async ({ page }) => {
   const errors = [];
@@ -361,7 +361,7 @@ test('홈 상단은 이름과 직무, 한 문장과 원본 비율의 증명사�
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', '풀스택 웹 개발자 이희백. ' + homeHeadline);
 });
 
-test('첫 문장은 두 줄로 읽히며 대표작 YMS와 여백으로 구분된다', async ({ page }) => {
+test('첫 문장은 화면 폭에 맞춰 줄을 나누고 대표작 YMS와 여백으로 구분된다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [[1280, 720], [1440, 900], [1024, 768], [768, 1024], [390, 844], [360, 740], [320, 568]]) {
     await page.setViewportSize({ width, height });
@@ -369,9 +369,9 @@ test('첫 문장은 두 줄로 읽히며 대표작 YMS와 여백으로 구분된
     const hero = page.locator('.identity-hero');
     const yms = page.locator('.project-yms');
     await expect(hero).toBeInViewport({ ratio: 1 });
-    await expect(hero.locator('h1 span')).toHaveText(['두 번 하기 싫은 일에', '가장 공을 들입니다.']);
+    await expect(hero.locator('h1')).toHaveText(homeHeadline, { useInnerText: true });
     expect(await hero.locator('h1').evaluate((el) =>
-      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))), width + 'px 대표 문장 줄 수').toBe(2);
+      Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))), width + 'px 대표 문장 줄 수').toBe(width <= 576 ? 6 : 4);
     const intro = await hero.boundingBox();
     const card = await yms.boundingBox();
     expect(card.y - intro.y - intro.height, width + 'px 상단과 대표작의 간격').toBeGreaterThanOrEqual(48);
