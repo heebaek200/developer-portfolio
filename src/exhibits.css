@@ -157,6 +157,9 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
 [data-gallery^="design"] .exhibit-trigger { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
 [data-gallery^="design"] .exhibit-trigger img { width: auto; max-width: 100%; aspect-ratio: auto; }
 [data-gallery="setup"] .exhibit-trigger img { aspect-ratio: auto; }
+/* 목록과 표는 촬영 배율이 달라 본문 글자 크기와 한 화면에서 읽을 수 있는 높이에 맞춘다. */
+[data-capture="creature-design-index"] { max-width: 39rem; }
+[data-capture="study-database"] { max-width: 46rem; }
 [data-capture="creature-ai-contract"] { max-width: 37rem; }
 [data-capture="bootstrapper-design-notes"] { max-width: 46rem; }
 [data-capture="workflow-files"] .exhibit-trigger { max-width: min(100%, 15rem); }
@@ -210,6 +213,11 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 .exhibit-viewport:focus-visible { outline-offset: -2px; }
 .exhibit-dialog[data-zoomable] .exhibit-viewport img { width: auto; max-width: none; max-height: none; }
 [data-capture="workflow-files"] .exhibit-dialog { max-width: min(96vw, 31rem); }
+/* 파일 목록이 원본 크기로 모두 보이는 경우에는 배율 전환과 이동 안내가 필요 없다. */
+@media (min-width: 23rem) and (min-height: 36rem) {
+  [data-capture="workflow-files"] .exhibit-tools button[type="button"],
+  [data-capture="workflow-files"] .exhibit-viewport + .exhibit-description::before { display: none; }
+}
 .exhibit-dialog[data-zoomable] .exhibit-viewport[data-fit] img { width: auto; min-width: 0; max-width: 100%; max-height: min(60dvh, max(8rem, 94dvh - 12rem)); }
 .exhibit-description { margin: .6rem 0 0; font-size: .875rem; }
 @media (max-width: 40rem) {
