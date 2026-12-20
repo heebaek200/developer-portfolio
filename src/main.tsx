@@ -180,18 +180,12 @@ function EvidenceLinks({ items, children }: { items: Evidence[]; children?: Reac
   </ul>;
 }
 
-/** 홈에서 개발자의 관점과 그 관점이 발전한 과정부터 소개한다. */
+/** 첫 문장과 인물만 상단에 두고 프로젝트와 경험은 본문에서 이어 간다. */
 function Home() {
   return <>
     <header className="hero identity-hero">
       <p className="eyebrow">{profile.name} · {profile.role}</p>
       <h1>{profile.headline.map((line, index) => <span key={line}>{index === 0 ? '' : ' '}{line}</span>)}</h1>
-      <p className="lead">{profile.introduction} <strong>{profile.design}</strong></p>
-      <div className="identity-actions">
-        <Link className="primary-link" to="/productivity">설계와 AI 활용</Link>
-        <Link to="/experiences?area=professional">현업 자동화 사례</Link>
-        <Link to="/career">경력과 역할</Link>
-      </div>
       <div className="identity-portrait">
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
       </div>

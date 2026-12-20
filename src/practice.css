@@ -1,63 +1,41 @@
-/* 홈은 개발자의 정체성, 작업 원칙, 적용 근거 순으로 읽힌다. */
+/* 한 문장의 전반부와 결론을 한 줄씩 읽도록 본문 폭에 맞춰 크기를 조절한다. */
 .identity-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: clamp(1rem, 3vw, 2.35rem);
+  align-content: center;
+  gap: clamp(.85rem, 1.5vw, 1.25rem) clamp(1rem, 3vw, 2.35rem);
+  min-height: clamp(18rem, 46svh, 31rem);
+  container-type: inline-size;
 }
-.identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1 / -1; }
-.identity-hero .eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
+.identity-hero .eyebrow { margin: 0; align-self: center; }
+.identity-hero h1 {
+  grid-column: 1;
+  margin: 0;
+  font-size: min(7.9cqw, 4.5rem);
+  line-height: 1.28;
+}
+.identity-hero h1 span { display: block; }
+.identity-hero h1 span + span { color: var(--accent); }
 .identity-portrait {
   grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-  justify-self: end;
-  width: clamp(4.6rem, 12vw, 6.5rem);
-  padding: .25rem;
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: min(19cqw, 10.5rem);
+  padding: .4rem;
   border: 1px solid var(--line);
   border-radius: .5rem;
   background: var(--surface);
 }
 .identity-portrait img { display: block; width: 100%; height: auto; border-radius: .25rem; }
-.identity-hero h1 {
-  max-width: 16em;
-  font-size: clamp(2.15rem, 4.3vw, 3.85rem);
-  text-wrap: balance;
-}
-.identity-hero h1 span { display: block; }
-.identity-hero .lead { max-width: 45rem; }
-.identity-hero .lead strong { display: block; }
-@media (min-width: 68rem) {
-  .identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1; }
-  .identity-portrait { grid-row: 1 / span 4; width: clamp(8.75rem, 12vw, 10rem); padding: .4rem; }
-  .identity-hero h1 { font-size: clamp(2.65rem, 3.65vw, 3.15rem); }
-}
-.identity-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .8rem 1.4rem;
-  margin-top: 1.85rem;
-}
-.primary-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: .55rem 1.15rem;
-  border-radius: .4rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
-  text-decoration: none;
-}
-.primary-link:hover { text-decoration: underline; }
 
-/* 작은 화면에서도 제목 두 줄과 주요 탐색 링크를 함께 읽을 수 있게 한다. */
-@media (max-width: 32rem) {
-  .identity-hero h1 { font-size: clamp(1.3rem, 6.55vw, 2.15rem); }
-  .identity-actions { gap: .5rem; margin-top: 1.35rem; font-size: clamp(.875rem, 3.9vw, 1rem); }
-  .identity-actions .primary-link { padding-inline: .55rem; }
-  .identity-actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* 좁은 화면에서는 사진을 이름 옆으로 옮겨 문장에 전체 폭을 쓴다. */
+@media (max-width: 36rem) {
+  .identity-hero { min-height: clamp(15rem, 36svh, 21rem); }
+  .identity-hero h1 { grid-column: 1 / -1; font-size: 10.5cqw; }
+  .identity-portrait { grid-row: 1; width: clamp(4rem, 22cqw, 6rem); padding: .25rem; }
 }
+
+/* 홈 본문에서 작업 방식과 그 변화를 함께 소개한다. */
 .identity-practice {
   padding: clamp(1.2rem, 4vw, 2.5rem);
   background: var(--surface);
@@ -125,7 +103,7 @@
 /* 설계와 AI 활용을 한 눈에 살펴보고 각 프로토콜과 실제 설계 원문으로 이동한다. */
 .design-practice { word-break: keep-all; overflow-wrap: anywhere; }
 .design-practice .lead { max-width: 47rem; }
-.identity-hero .lead strong, .design-practice .lead strong { color: var(--ink); }
+.design-practice .lead strong { color: var(--ink); }
 .design-practice .section h2, .design-practice .section h3 { text-wrap: balance; }
 .design-practice .section > h3 { margin: 1.5rem 0 .5rem; }
 .design-practice .workflow-overview { border-top: 0; padding-top: 0; margin-block: 2rem; }
@@ -190,7 +168,6 @@
 }
 
 @media print {
-  .identity-actions { display: none; }
   .identity-practice, .process-lesson { background: none; }
   .practice-principles > div { break-inside: avoid; }
 }

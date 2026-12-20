@@ -18,7 +18,8 @@
 .project-yms h2 { max-width: 13em; font-size: min(7.65cqw, 1.95rem); letter-spacing: -.035em; text-wrap: wrap; }
 .project-teaser.project-yms .eyebrow, .project-teaser .teaser-design { color: #ffdbc0; }
 .project-teaser .teaser-design { display: inline-block; margin-top: .55rem; font-weight: 650; font-size: .9rem; }
-.hero + .project-exhibits { margin-top: clamp(1rem, 2vw, 1.75rem); }
+/* 홈에서만 첫 문장과 대표작 사이에 충분한 여백을 둔다. */
+.hero + .project-exhibits { margin-top: clamp(3.5rem, 7svh, 5rem); }
 .project-yms .teaser-copy { container-type: inline-size; padding: clamp(1.1rem, 2.2vw, 2rem); }
 .project-yms .teaser-copy .eyebrow { margin-top: 0; }
 .project-yms .teaser-copy strong { color: #ffdbc0; }
