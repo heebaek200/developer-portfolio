@@ -748,8 +748,9 @@ function LegacyCase() {
 
 /** 화면과 같은 콘텐츠 데이터로 인쇄 가능한 요약을 제공한다. */
 function Print() {
-  // PDF를 내려받아 열어도 각 항목이 실제 배포 사이트로 이어져야 한다.
-  const link = (label: string, path: string): Evidence => ({ label, url: profile.portfolio + '#' + path });
+  // Chrome이 같은 문서의 해시를 PDF 내부 이동으로 처리하므로 다른 진입 주소로 연결한다.
+  const entry = window.location.pathname.endsWith('/index.html') ? '' : 'index.html';
+  const link = (label: string, path: string): Evidence => ({ label, url: profile.portfolio + entry + '#' + path });
   const examples: TableRow[] = [
     ...projects.flatMap((project) => getProjectCases(project.id).slice(0, 1).map((item): TableRow =>
       [link(item.title, casePath(project.id, item.id)), item.summary])),

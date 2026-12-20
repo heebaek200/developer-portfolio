@@ -77,13 +77,31 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   const summary = page.locator('.print-summary');
   const root = 'https://heebaek200.github.io/developer-portfolio/';
   for (const path of ['creature', 'study-room', 'yms', 'bootstrapper']) {
-    await expect(summary.locator('a[href="' + root + '#/projects/' + path + '"]')).toHaveCount(1);
+    await expect(summary.locator('a[href="' + root + 'index.html#/projects/' + path + '"]')).toHaveCount(1);
   }
   await expect(summary.locator('a[href*="/cases/"], a[href*="/experiences/"]')).toHaveCount(4);
   await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
   await expect(summary.locator('a[href="https://heebaek.tistory.com/"]')).toBeVisible();
   await expect(summary).toContainText('Flyway');
   expect((await page.pdf({ preferCSSPageSize: true })).subarray(0, 4).toString()).toBe('%PDF');
+});
+
+test('배포 주소에서 출력한 PDF가 프로젝트·사례·프로필의 외부 링크를 유지한다', async ({ page }) => {
+  const root = 'https://heebaek200.github.io/developer-portfolio/';
+  // 주소는 GitHub Pages와 같게 두고 로컬 빌드 산출물만 로드한다.
+  await page.route(root + '**', async (route) => {
+    const path = route.request().url().slice(root.length);
+    await route.fulfill({ response: await page.request.get('/' + path) });
+  });
+  for (const entry of ['', 'index.html']) {
+    await page.goto(root + entry + '#/print');
+    const links = page.locator('.print-summary a');
+    await expect(links).toHaveCount(11);
+    const expected = await links.evaluateAll((anchors) => anchors.map((a) => a.href));
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    const urls = new Set([...pdf.toString('latin1').matchAll(/\/URI\s*\(([^)]+)\)/g)].map((match) => match[1]));
+    expect(urls).toEqual(new Set(expected));
+  }
 });
 
 test('시연 영상이 실패해도 원본과 본문을 표시한다', async ({ page }) => {
