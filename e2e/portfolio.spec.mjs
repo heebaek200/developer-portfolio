@@ -74,6 +74,15 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   await expect(page.getByRole('heading', { name: '프로젝트', exact: true })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'GitHub Project Bootstrapper' })).toContainText('개인 프로젝트');
   await expect(page.getByRole('row').filter({ hasText: 'YMS' })).toContainText('개인 프로젝트');
+  const summary = page.locator('.print-summary');
+  const root = 'https://heebaek200.github.io/developer-portfolio/';
+  for (const path of ['creature', 'study-room', 'yms', 'bootstrapper']) {
+    await expect(summary.locator('a[href="' + root + '#/projects/' + path + '"]')).toHaveCount(1);
+  }
+  await expect(summary.locator('a[href*="/cases/"], a[href*="/experiences/"]')).toHaveCount(4);
+  await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
+  await expect(summary.locator('a[href="https://heebaek.tistory.com/"]')).toBeVisible();
+  await expect(summary).toContainText('Flyway');
   expect((await page.pdf({ preferCSSPageSize: true })).subarray(0, 4).toString()).toBe('%PDF');
 });
 
@@ -138,11 +147,83 @@ test('프로젝트에 귀속된 모든 기술 사례가 자체 도식과 근거�
       await expect(page.locator('.decision-diagram')).toBeVisible();
       await expect(page.getByText('적용과 결과', { exact: true })).toBeVisible();
       await expect(page.locator('.links a').first()).toBeVisible();
+      await page.getByRole('link', { name: '프로젝트의 기술 사례 목록' }).click();
+      await expect(page.locator('#decisions')).toBeFocused();
+      await expect(links.first()).toBeInViewport();
     }
   }
   await page.goto('/#/experiences?area=product-data');
   await expect(page.getByRole('heading', { name: '제품·데이터' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '현업 개발' })).toHaveCount(0);
+});
+
+test('팀과 개인의 기여를 실제 PR과 확인한 동작에 연결한다', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.goto('/#/projects/study-room/cases/reservation-ownership');
+  for (const [pr, description] of [['43', '환불 내역 조회'], ['40', '승인·거절'], ['42', '팀원 · 예약 취소'], ['51', '팀원 · 취소 화면']]) {
+    await expect(main.locator('a[href$="/pull/' + pr + '"]')).toContainText(description);
+  }
+  await page.goto('/#/projects/study-room/cases/reservation');
+  await expect(main).toContainText(/ChatGPT.*직접 구현.*테스트 작성은 AI.*GitHub Pages/);
+  await page.goto('/#/projects/creature');
+  await expect(main).toContainText('2026.10.30–11.23');
+  await expect(main).toContainText(/Webhook과 스케줄러.*Codex/);
+  await expect(main).not.toContainText('직접 구현한 백엔드');
+  await expect(main.getByRole('row').filter({ hasText: 'QA-04' })).toContainText(/30초.*HTTP 200/);
+  await page.goto('/#/projects/creature/cases/websocket');
+  await expect(main.locator('.case-detail')).toContainText(/30초 동기화 중.*30초 간격.*HTTP 200/);
+  await expect(main.locator('a[href*="QA-04-websocket.md"]')).toBeVisible();
+  await page.goto('/#/projects/creature/cases/photo-retention');
+  await expect(main.locator('.case-detail')).toContainText(/100건.*200건.*100건.*재시도/);
+  await page.goto('/#/projects/creature/cases/contract');
+  await expect(main).toContainText(/초안.*필수 항목.*중복/);
+});
+
+test('경력의 담당 범위와 YMS 적용 근거를 기술 표와 통합 검증에서 확인한다', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.goto('/#/career');
+  await expect(main.getByRole('row').filter({ hasText: '사내 모바일 앱' })).toContainText(/기존 Android.*신청.*취소/);
+  await expect(main.getByRole('row').filter({ hasText: '공유 테이블' })).toContainText(/Laravel.*팀과 함께/);
+  await main.getByRole('link', { name: /YMS의 권한 설계/ }).click();
+  await expect(page).toHaveURL(/#\/projects\/yms$/);
+  await page.goto('/#/skills');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: '기술 블로그' })).toHaveAttribute('href', 'https://heebaek.tistory.com/');
+  for (const text of ['React', '트랜잭션', 'STOMP', 'Google OIDC', 'Flyway']) {
+    await expect(main.locator('section')).toContainText(text);
+  }
+  await main.getByRole('link', { name: /YMS 배포/ }).click();
+  await expect(main.locator('#verification')).toBeFocused();
+  const row = main.getByRole('row').filter({ hasText: '로컬 · 접근 권한 변경' });
+  await expect(row).toContainText(/EDIT → VIEW → 참여 종료.*403.*목록/);
+  await expect(row.getByRole('link')).toHaveAttribute('href', /yms-project\/pull\/115$/);
+});
+
+test('모바일에서 팀 설계·로드맵·GUI·실행 계약을 확대하고 캡션과 포커스를 유지한다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [route, label] of [
+    ['projects/creature', '계정·그룹 운영 ERD'], ['projects/creature', '작업 칸반'],
+    ['projects/study-room', '스터디룸 Wiki 설계 문서 목록'], ['projects/study-room', '스터디룸 GitHub Projects 로드맵'],
+    ['projects/study-room', '예약 신청'], ['projects/bootstrapper', '저장소 준비 화면'], ['productivity', '공동 육성 실행 계약 발췌'],
+  ]) {
+    await page.goto('/#/' + route);
+    const trigger = page.getByRole('button', { name: label + ' 이미지 확대', exact: true });
+    const figure = page.locator('figure').filter({ has: trigger });
+    const small = await trigger.locator('img').evaluate((i) => i.clientWidth);
+    const caption = await figure.locator('figcaption span').last().innerText();
+    await trigger.click();
+    const dialog = page.getByRole('dialog');
+    const viewport = dialog.getByRole('region');
+    await dialog.getByRole('img').evaluate((i) => i.decode());
+    await expect(dialog).toContainText(caption);
+    expect(await viewport.evaluate((el) => el.scrollWidth)).toBeGreaterThan(small * 2);
+    await dialog.getByRole('button', { name: '전체 보기' }).click();
+    expect(await viewport.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await dialog.getByRole('button', { name: '확대 보기' }).click();
+    expect(await viewport.evaluate((el) => { el.scrollLeft = 140; return el.scrollLeft; })).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
 });
 
 test('공동 육성에서 리뷰, QA 후속, 팀원 구현의 역할을 구분한다', async ({ page }) => {
@@ -458,9 +539,11 @@ test('공개 페이지와 인쇄 요약에 내부 보고용 문구가 남아 있
     await page.goto(path);
     await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(main).not.toContainText(internalWording);
-    if (!path.endsWith('/experiences/legacy')) await expect(main).not.toContainText(/약 30초|약 90%/);
-    const detailLinks = await main.locator('a').evaluateAll((anchors) => anchors.map((link) => link.getAttribute('href')).filter((href) =>
-      href?.startsWith('#/experiences/') || href?.includes('/cases/'),
+    // WebSocket의 폴링 주기와 CSV 처리 시간은 서로 다른 지표다.
+    if (!path.endsWith('/experiences/legacy')) await expect(main).not.toContainText(/약 30초(?! 간격)|약 90%/);
+    // PDF의 절대 주소와 사이트의 상대 주소에서 같은 화면 경로를 읽는다.
+    const detailLinks = await main.locator('a').evaluateAll((anchors) => anchors.map((link) => link.hash).filter((hash) =>
+      hash.startsWith('#/experiences/') || hash.startsWith('#/projects/') && hash.includes('/cases/'),
     ));
     for (const link of detailLinks) paths.add('/' + link);
   }

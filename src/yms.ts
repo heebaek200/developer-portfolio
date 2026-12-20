@@ -18,12 +18,22 @@ export const yms: Project = {
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
   summary: '영상 제작팀이 작업을 배정하고 검수하면, 완료한 작업을 편집자별 정산과 영상별 제작비에 함께 반영합니다.',
+  contribution: '검수한 작업비를 작업자 정산과 영상별 제작비에 연결했습니다. EC2에 배포하고 별도 DB에서 백업 복원을 확인했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '설계 문서 목록', url: source + 'docs/index.md' },
     { label: '멤버와 권한 규칙', url: design + '요구사항.md#req-02-04-멤버-관리' },
   ],
 };
+
+/** 기술 숙련도와 별개로 개인 프로젝트에서 실제로 사용한 범위를 설명한다. */
+export const ymsSkills = [
+  ['React · TypeScript · Vite', '제작팀을 바꾸면 이전 팀의 화면 상태와 늦게 도착한 응답을 버리도록 했습니다.'],
+  ['Spring Boot · JPA · MySQL', '정산 대상을 잠그고 금액을 다시 확인한 뒤 하나의 트랜잭션에서 확정했습니다. 작업별 고유 제약으로 중복 정산을 막았습니다.'],
+  ['WebSocket · STOMP', '채팅 재접속 후 구독이 준비되면 REST로 대화 이력을 다시 읽어 누락된 메시지를 채웠습니다.'],
+  ['YouTube Data API · Google OIDC', '게시물별 공개 지표를 동기화하고, 기존 이메일 계정에 Google 로그인을 연결했습니다.'],
+  ['GitHub Actions · GHCR · Docker Compose · AWS EC2', '웹과 API 이미지를 함께 배포했습니다. MySQL 백업을 별도 DB에 복원해 Flyway 이력과 서비스 기동을 확인했습니다.'],
+];
 
 export const ymsSections = [
   ['design', '설계와 권한'],
@@ -89,6 +99,7 @@ export const ymsOperations: Evidence[] = [
 
 export const ymsResults = [
   { environment: '로컬 · 통합 검증', result: 'Spring Boot와 MySQL을 연결하고 메일·YouTube는 모의 응답을 썼습니다. 두 브라우저 세션에서 대화를 복구하고 새 메시지를 받았습니다. 정산 확정과 지급 완료를 재요청한 뒤에도 개인 지급 내역은 한 건이었습니다.', evidence: { label: '통합 테스트', url: browserTest } },
+  { environment: '로컬 · 접근 권한 변경', result: '프로젝트 편집 권한을 조회로 바꾼 뒤 참여를 종료했습니다. 열어 둔 상세 화면으로 돌아오자 서버가 접근을 거부했고(403), 영상이 사라지며 목록으로 이동했습니다.', evidence: { label: 'EDIT → VIEW → 참여 종료', url: browserTest } },
   { environment: 'EC2 · 백업과 복원', release: { label: '8119b19', url: repository + '/actions/runs/49935953273' },
     result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: { label: '복원 기록', url: repository + '/issues/90#issuecomment-7801658086' } },
   { environment: 'EC2 · 제작팀 협업', release: { label: 'bba51a9', url: repository + '/actions/runs/50473889028' },

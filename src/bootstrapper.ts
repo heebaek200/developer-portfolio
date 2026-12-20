@@ -11,6 +11,7 @@ export const bootstrapper = {
   team: '개인 프로젝트 · 기획·설계·검증',
   stack: 'Windows PowerShell 5.1 · WPF · GitHub CLI',
   summary: '저장소, Wiki, Projects와 팀원 권한을 같은 기준으로 준비하는 Windows GUI 도구입니다.',
+  contribution: '저장소와 협업 환경을 두 단계로 설정하는 도구를 설계했습니다. Codex가 작성한 코드를 실제 GitHub 환경에서 검증했습니다.',
 };
 
 export const bootstrapperSteps = [

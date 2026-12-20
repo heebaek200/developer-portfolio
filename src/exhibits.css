@@ -116,12 +116,10 @@
 [data-gallery="design-index"] { grid-template-columns: minmax(0, 1fr); }
 [data-gallery="design"] { grid-template-columns: minmax(0, 1fr); }
 [data-gallery^="design"] .exhibit-trigger img, [data-gallery="setup"] .exhibit-trigger img { aspect-ratio: auto; }
-.exhibit-dialog[data-document] { width: min(94vw, 76rem); overflow: auto; }
-.exhibit-dialog[data-document] header { position: sticky; top: 0; padding-block: .35rem; background: var(--paper); }
-.exhibit-dialog[data-document] img { width: 100%; max-height: none; }
 
-/* 포커스를 받는 순간 진입 애니메이션이 풀리면 누른 링크 밖에서 클릭이 끝날 수 있다. */
-.yms-detail .section :is(.links, .case-list > li, .exhibit, .yms-verification .table-scroll) { animation: none; }
+/* 포커스가 이동할 때도 사례 링크와 확대 버튼의 위치를 유지한다. */
+main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
+.yms-detail .section :is(.links, .yms-verification .table-scroll) { animation: none; }
 
 /* YMS 설계 원본을 고를 때 미리보기 높이를 유지해 뒤쪽 사례의 위치가 바뀌지 않게 한다. */
 .wireframe-select, .wireframe-select label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
@@ -138,7 +136,7 @@
 .yms-wireframes .exhibit-trigger img { aspect-ratio: 1200 / 989; }
 .yms-verification code { white-space: nowrap; font-size: 1em; }
 @media print {
-  .wireframe-select label, .case-yms .case-return { display: none; }
+  .wireframe-select label, .case-return { display: none; }
   .yms-detail .process-steps li { break-inside: avoid; }
 }
 
@@ -157,12 +155,12 @@
 .exhibit-tools button { font-size: .875rem; min-height: 44px; padding: .35rem .65rem; }
 .exhibit-viewport { min-height: 8rem; overflow: auto; overscroll-behavior: contain; background: var(--surface); }
 .exhibit-viewport:focus-visible { outline-offset: -2px; }
-.exhibit-dialog[data-zoomable] .exhibit-viewport img { width: 100%; min-width: 56rem; max-width: none; max-height: none; }
-.exhibit-dialog[data-zoomable] .exhibit-viewport[data-fit] img { width: auto; min-width: 0; max-width: 100%; max-height: min(60dvh, 94dvh - 12rem); }
+.exhibit-dialog[data-zoomable] .exhibit-viewport img { width: auto; min-width: max(100%, 56rem); max-width: none; max-height: none; }
+.exhibit-dialog[data-zoomable] .exhibit-viewport[data-fit] img { width: auto; min-width: 0; max-width: 100%; max-height: min(60dvh, max(8rem, 94dvh - 12rem)); }
 .exhibit-description { margin: .6rem 0 0; font-size: .875rem; }
 @media (max-width: 40rem) {
   .exhibit-dialog[data-zoomable] header { gap: .25rem; margin-bottom: .5rem; }
-  .exhibit-viewport:not([data-fit]) + .exhibit-description .exhibit-context::after { content: ' · 밀어서 이동'; }
+  .exhibit-viewport:not([data-fit]) + .exhibit-description::before { content: '밀어서 이동'; display: block; color: var(--muted); }
   .exhibit-dialog[data-zoomable] h2 { min-width: 0; flex: 1; line-height: 1.4; }
   .exhibit-tools button { padding-inline: .5rem; }
 }
@@ -217,7 +215,7 @@
 }
 
 @media print {
-  .section-jump, .exhibit-action, .exhibit-dialog, .growth-film video { display: none; }
+  .section-jump, .exhibit-action, .exhibit-dialog, .exhibit-dialog[data-zoomable][open], .growth-film video { display: none; }
   .exhibit, .decision-diagram, .runtime-chart { break-inside: avoid; }
 }
 /* 거래에서 현재 상태와 전이 후 상태를 구분한다. */
