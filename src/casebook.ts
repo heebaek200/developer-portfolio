@@ -61,7 +61,7 @@ const studyRooms: Capture = { key: 'study-rooms', label: '스터디룸 목록', 
 /** 실제 실행 기록에서 화면과 연결되는 설명 및 원본을 정의한다. */
 export const dossiers: Record<string, Dossier> = {
   creature: {
-    strap: '모두가 같은 화면을 보며 설계하고 공통 기반을 먼저 마련했습니다. 팀원들이 각자 맡은 기능을 동시에 개발하자, 다음 작업을 막는 리뷰부터 처리했습니다.',
+    strap: '스터디룸에서 손으로 준비한 협업 환경을 자동화했습니다. 화면과 서버를 동시에 개발하니 이번엔 리뷰가 밀렸습니다. 제 작업을 멈추고 팀원의 다음 일을 막는 코드부터 검토했습니다.',
     cover: creatureHome,
     background: [
       '꾸준히 실천하기 어려운 일상 과제에 공동 목표를 더했습니다. 실명을 드러내지 않아도 일일·주간 퀘스트의 기여가 하나의 크리처 성장으로 쌓입니다.',
@@ -114,7 +114,7 @@ export const dossiers: Record<string, Dossier> = {
     featuredCase: 'scheduler',
   },
   'study-room': {
-    strap: '세 사람이 예약·취소·환불을 나눠 맡았습니다. 권한과 상태 변화를 함께 설계하고, 서로 맡은 기능을 교차 테스트했습니다.',
+    strap: 'YMS에서 혼자 쓰던 방식을 처음 팀에 적용했습니다. 제가 옆에 없어도 다음 일을 고를 수 있게 세 사람이 예약부터 환불까지 함께 설계하고, 이슈마다 완료 조건을 적었습니다.',
     cover: studyRooms,
     background: [
       '사용자가 원하는 공간과 시간을 찾아 예약하고, 관리자는 공간·예약·환불 요청을 한곳에서 관리할 수 있도록 만들었습니다.',
@@ -195,6 +195,8 @@ const detailedCases: Record<string, Pick<ProjectCase, 'role' | 'diagram' | 'deta
     { label: '책임 분리', steps: ['고유 ID를 유지하고 문서마다 맡을 범위를 정리', '후속 작업에서 원본 링크로 참조하는 원칙 제안'] },
   ] }, details: [
     { heading: '변경 영향까지 팀에 전달', paragraphs: ['문서별 책임을 정하면서 기능 식별자를 유지했습니다. 명세가 바뀌는 이슈에서는 변경할 조건과 영향을 받는 구현 작업을 함께 짚었습니다. 운영 규칙과 화면이 다른 해석을 갖지 않도록 참조할 기준을 연결했습니다.'] },
+    { heading: '문서에서 없앤 중복이 이슈에 남았습니다', paragraphs: ['팀원이 여러 문서를 오가지 않도록 이슈마다 API 명세를 붙여 넣었습니다. 문서를 정리하고도 응답 하나가 바뀔 때마다 이슈를 일일이 고쳐야 했습니다. 다음에 YMS 백엔드를 설계할 때는 요청과 응답을 한 곳에서만 관리했습니다.'],
+      link: { label: 'YMS에서 구현과 검증이 같은 명세를 참조하는 방법', path: '/projects/yms#contract' } },
   ] },
   reservation: { role: '동시성 제어 직접 구현 · 팀 통합 결과 게시', diagram: { title: '같은 방을 예약하는 요청 A와 B', kind: 'lanes', columns: [
     { label: '요청 A', steps: ['같은 방의 행 잠금 획득', '겹치는 확정 예약 검사', '예약 저장 후 커밋'] },
@@ -203,6 +205,8 @@ const detailedCases: Record<string, Pick<ProjectCase, 'role' | 'diagram' | 'deta
     { heading: '잠금 방식의 선택과 테스트 분담', paragraphs: ['ChatGPT가 제안한 대안을 팀과 비교해 방을 기준으로 잠그기로 정했습니다. 저는 JDBC로 예약 생성 로직을 직접 구현하고 자동 테스트 작성은 AI에 맡겼습니다. 세 시나리오의 실행 결과를 팀이 확인할 수 있도록 Gradle 리포트를 GitHub Pages에 게시했습니다.'] },
     { heading: '예약이 아직 없을 때도 잠글 수 있는 행', paragraphs: ['겹치는 예약 행을 잠그는 방식은 첫 예약처럼 대상이 없을 때 같은 방의 요청을 직렬화하기 어렵습니다. 이미 존재하는 방 행을 먼저 잠그고 같은 JDBC 연결에서 확정 예약의 겹침 검사, 금액 계산, 저장을 수행했습니다.'] },
     { heading: '연속 시간은 허용하고 다른 방은 병렬로', paragraphs: ['기존 예약의 끝과 새 요청의 시작이 같은 경우는 겹침에서 제외했습니다. 방별로 잠금을 잡으므로 다른 방의 예약은 별도 트랜잭션으로 진행할 수 있습니다.'] },
+    { heading: '다음 팀에서도 같은 기준으로 검토하려면', paragraphs: ['스터디룸에서는 같은 방에 예약이 몰릴 때 거절할 요청과 허용할 요청을 나눠 팀에 공유했습니다. 공동 육성에서는 구현과 검증을 별도 이슈로 나누고, 팀원이 각자 구현한 기능을 합친 뒤 함께 확인할 조건을 정리했습니다.'],
+      link: { label: '공동 육성에서 작업 분담부터 통합 QA까지', path: '/projects/creature#process' } },
   ] },
 };
 

@@ -42,6 +42,7 @@
   border: 1px solid var(--line);
   border-radius: .6rem;
 }
+.identity-practice h2 { word-break: keep-all; text-wrap: balance; }
 .practice-principles { margin: 1.05rem 0 0; }
 .practice-principles > div {
   display: grid;
@@ -106,7 +107,7 @@
 .design-practice .lead strong { color: var(--ink); }
 .design-practice .section h2, .design-practice .section h3 { text-wrap: balance; }
 .design-practice .section > h3 { margin: 1.5rem 0 .5rem; }
-.design-practice .workflow-overview { border-top: 0; padding-top: 0; margin-block: 2rem; }
+.design-practice :is(.practice-evolution, .workflow-overview) { border-top: 0; padding-top: 0; margin-block: 2rem; }
 .design-practice .design-trace { border-top: 0; padding-top: 0; }
 .workflow-map { border-block: 1px solid var(--line); }
 .workflow-map a, .design-trail li {

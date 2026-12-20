@@ -7,9 +7,9 @@ const boot = 'https://github.com/heebaek200/github-project-bootstrapper';
 const bootImages = boot + '/blob/da748cf24a8363d89bd78d6cae20cbeb73e33cf3/docs/images/';
 
 export const practicePrinciples = [
-  { title: '제품 개발', description: '화면마다 같은 규칙을 다시 구현하지 않도록 한 번 정한 입력 규칙을 화면과 서버 검증에 함께 적용했습니다.', path: '/experiences/metadata-core' },
-  { title: '사용자의 업무', description: '담당자가 매일 주문을 모아 전달하던 일을 줄이려고 신청부터 집계, 발주까지 연결했습니다.', path: '/experiences/lunch-order' },
-  { title: '팀의 개발 준비', description: '팀을 꾸릴 때마다 반복하던 협업 환경 설정을 도구로 만들어 다음 프로젝트에서도 쓸 수 있게 했습니다.', path: '/projects/bootstrapper' },
+  { title: '동료 개발자', description: '검증 코드를 공통으로 묶자 설정을 바꿀 때마다 SQL을 써야 했습니다. 협력사도 직접 설정을 바꿀 수 있는 관리 화면을 만들었습니다.', path: '/experiences/metadata-core' },
+  { title: '주문 담당자', description: '직원들이 출근할 때 신청한 도시락을 매일 자동으로 집계해 업체에 주문표를 보냈습니다.', path: '/experiences/lunch-order' },
+  { title: '프로젝트 팀원', description: '팀을 꾸릴 때마다 반복하던 저장소와 작업 보드 설정을 두 단계로 자동화했습니다.', path: '/projects/bootstrapper' },
 ];
 
 export const practiceHistory = [
@@ -26,9 +26,9 @@ export const protocols = [
 ];
 
 export const productivityTopics = [
+  { id: 'evolution', title: '일하는 방식의 변화' },
   { id: 'design', title: '요구사항부터 검증까지' },
   { id: 'review-bottleneck', title: 'AI 코드 검토와 실패 대응' },
-  { id: 'evolution', title: '일하는 방식의 변화' },
   ...protocols,
   { id: 'team-review', title: '팀 리뷰의 우선순위' },
   { id: 'bootstrapper', title: '협업 환경 자동화' },
@@ -36,11 +36,12 @@ export const productivityTopics = [
 
 /** 앞 작업에서 드러난 문제를 다음 작업에서 어떻게 다뤘는지 실제 사례로 연결한다. */
 export const workChanges = [
-  ['일본 실무', '화면마다 검증 코드를 다시 짜는 일을 줄이자 이번에는 규칙을 설정하는 일이 반복됐습니다.', '화면과 서버가 같은 규칙을 쓰게 하고 협력사도 직접 설정할 수 있도록 했습니다.', '/experiences/metadata-core'],
-  ['YMS 초기', '혼자 쓰던 작업 방식을 다음 팀에서도 쓸 수 있는지 알아보고 싶었습니다.', '혼자 개발할 때부터 이슈에 완료 조건을 적고 병합 전에 대조했습니다.', '/projects/yms#process'],
-  ['스터디룸', '제가 곁에 없을 때도 팀원이 다음 작업을 시작할 수 있어야 했습니다.', 'YMS에서 쓰던 방식을 시연하고 작업 분담부터 리뷰까지 팀의 절차로 남겼습니다.', '/projects/study-room#process'],
-  ['공동 육성', '새 팀에서도 같은 준비가 반복됐고 화면 개발자는 서버 구현을 기다렸습니다.', '협업 환경 구성을 자동화하고 화면과 서버를 동시에 개발할 수 있도록 공통 기반을 준비했습니다.', '/projects/creature#process'],
-  ['YMS 백엔드', '팀에서 API를 바꿀 때마다 이슈에 복사한 명세도 찾아 고쳤습니다.', 'API 명세를 한곳에 두고 구현과 검증에 같은 조항을 연결했습니다.', '/projects/yms#approach'],
+  ['일본 실무', '검증 코드를 공통으로 만들자 이번에는 필드 설정이 반복됐습니다.', '협력사가 직접 설정을 고치고 다른 프로젝트에도 옮겨 쓸 수 있게 했습니다.', '/experiences/metadata-core'],
+  ['영상 제작', '긴 방송에서 편집할 장면을 찾는 데 시간이 들었습니다.', '채팅 분석 도구로 후보를 좁히고, 앞뒤 맥락을 보고 제가 장면을 골랐습니다.', '/experiences/production-discovery'],
+  ['YMS 초기', '팀에 제안할 개발 방식을 먼저 혼자 써 봤습니다.', '이슈에 완료 조건을 적고 제 코드를 합치기 전에 그 조건대로 동작하는지 확인했습니다.', '/projects/yms#process'],
+  ['스터디룸', '제가 옆에 없어도 팀원이 다음 일을 시작할 수 있어야 했습니다.', 'YMS 보드로 시연하고 작업 선택부터 리뷰까지 팀의 절차로 남겼습니다.', '/projects/study-room#process'],
+  ['공동 육성', '팀을 새로 꾸리면서 같은 준비를 또 해야 했습니다.', '환경 설정을 자동화하고 화면과 서버를 동시에 개발할 수 있게 공통 기반을 만들었습니다.', '/projects/creature#process'],
+  ['YMS 백엔드', '팀원을 위해 이슈에 복사해 둔 API 명세를 매번 찾아다니며 고쳤습니다.', '요청과 응답은 한 문서에만 쓰고 구현과 검증에 같은 조항을 연결했습니다.', '/projects/yms#contract'],
 ];
 
 export const setupCaptures: Capture[] = [
@@ -76,7 +77,7 @@ export const projectProcesses: Record<string, ProjectProcess> = {
       ['업무 분담·변경 전달', '기능과 검증을 별도 이슈로 나누고 칸반에서 담당과 상태를 공유했습니다. WebSocket 계약이 달라졌을 때는 프론트엔드 작업에 바뀐 계약과 관련 이슈를 연결했습니다(#60). 일일 리포트는 팀이 작업 맥락을 다시 읽는 데 사용했습니다.'],
       ['리뷰·검증·통합', '작업을 병렬로 진행하자 제 작업과 팀원 PR이 리뷰를 동시에 기다렸습니다. 팀원의 진행을 막지 않도록 팀 PR을 먼저 검토하고, 제가 멈춘 지점과 다음 확인 항목은 체크리스트에 적었습니다. 가입·보상·테스트 결제·실시간 동기화의 통합 QA도 분리해 기록했습니다.'],
     ],
-    learning: '같은 API 명세를 여러 이슈에 복사해 두니 응답이 바뀔 때마다 수정할 곳도 늘었습니다. 다음 작업부터는 명세 원문을 한 곳에 두고 이슈에서 참조하는 방식을 택했습니다.',
+    learning: '팀원이 이슈 하나만 읽고 시작할 수 있게 제가 API 명세를 복사해 뒀습니다. 응답이 바뀌자 복사한 곳마다 손을 봐야 했습니다. YMS로 돌아가서는 구현과 검증에 필요한 명세를 한 곳에서만 관리했습니다.',
     implementation: [
       { label: '백엔드 · 그룹 가입과 제한 PR #45', url: creature + '/pull/45' },
       { label: '백엔드 · 결제 검증과 Webhook PR #71', url: creature + '/pull/71' },
@@ -105,7 +106,7 @@ export const projectProcesses: Record<string, ProjectProcess> = {
       ['업무 단위와 연결점 구분', '인증, 예약 생성, 관리자 환불과 화면 연결을 이슈로 나눴습니다. 로드맵에서 담당과 일정을 보고, 공통 라우팅이나 화면처럼 앞선 구현과 맞물리는 항목을 추적했습니다.'],
       ['구현·리뷰·교차 테스트', '팀원이 요구사항과 PR 변경을 비교해 리뷰한 뒤 라우팅과 화면을 통합했습니다. 교차 테스트 이슈에서 회원·관리자 흐름을 나눠 살폈고, 예약 동시성 검증은 수치와 조건이 적힌 Gradle 리포트로 게시했습니다.'],
     ],
-    learning: '작은 이슈와 공통 완료 기준을 공유하면서 팀원이 후속 작업을 스스로 준비할 수 있었습니다. 이후 공동 육성에서는 이 경험을 바탕으로 초기 환경 구성과 설계 절차를 더 체계화했습니다.',
+    learning: '팀원들이 보드에서 다음 작업을 직접 고르기 시작했습니다. 그 보드와 Wiki를 준비하는 일은 여전히 제 몫이었습니다. 다음 팀을 꾸릴 때는 이 준비를 자동화했습니다.',
     implementation: [
       { label: '백엔드 · 예약 동시성 PR #33', url: study + '/pull/33' },
       { label: '화면 · 예약 신청 PR #34', url: study + '/pull/34' },
