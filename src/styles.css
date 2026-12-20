@@ -139,7 +139,6 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
   .hero h1 { animation-delay: 75ms; }
   .page-heading .lead { animation-delay: 145ms; }
   .hero.identity-hero > * { animation-duration: 300ms; animation-delay: 0ms; }
-  .hero.identity-hero .identity-actions { animation: none; }
 
   @media (max-width: 53rem) {
     .site-layout { --slide-distance: clamp(1rem, 6vw, 2.75rem); }
