@@ -7,7 +7,7 @@ const creature = 'https://github.com/heebaek200/shared-creature-game';
 const docs = creature + '/blob/main/docs/';
 const creatureContract: Capture = {
   key: 'creature-ai-contract', extension: 'png', label: '공동 육성 실행 계약 발췌',
-  caption: '프로젝트의 렌더링, 패키지, 프론트엔드 기반 구조를 실행 계약으로 기록했습니다.',
+  caption: '화면을 구성하는 방식과 폴더 구조를 팀에서 정하고, 페이지 이동 기능은 공통 기반을 마련할 때 구현하도록 AI에 맡겼습니다.',
 };
 
 interface DesignEvidence {
@@ -63,12 +63,12 @@ export const projectDesigns: Record<string, DesignEvidence> = {
   },
 };
 
-export const contractCaptures: Capture[] = [
-  creatureContract,
-  { key: 'workflow-files', extension: 'png', label: '개발 절차 문서 구성', caption: '공통 규칙과 설계·공통 기반·이슈 단위 절차를 Markdown으로 분리했습니다.' },
-  { key: 'workflow-contract', extension: 'png', label: 'AMALITE 설계 절차 발췌', caption: '팀이 읽는 설계 문서와 검토 기준을 정리하는 절차입니다.' },
-  { key: 'workflow-contract-2', extension: 'png', label: 'SPEAR 공통 기반 절차 발췌', caption: '포함하기로 확정한 항목을 기준으로 공통 기반을 구현하는 절차입니다.' },
-];
+export const contractCaptures = {
+  team: creatureContract,
+  files: { key: 'workflow-files', extension: 'png', label: '단계별로 정리한 개발 절차', caption: '위에서부터 초기 설계, 공통 규칙, 기반 구현, 이슈별 구현 문서입니다. 세 단계에서 함께 지킬 규칙은 한 곳에서 관리합니다.' },
+  design: { key: 'workflow-contract', extension: 'png', label: '프로젝트 초기 설계 프로토콜 발췌', caption: '기존 문서가 있으면 팀에서 정한 규칙을 먼저 읽고, 결정이 남은 부분만 질문하도록 했습니다.' },
+  foundation: { key: 'workflow-contract-2', extension: 'png', label: '기반 고속 구현 프로토콜 발췌', caption: '인증과 요청 처리도 팀에서 공통으로 쓰기로 한 범위만 구현하도록 정했습니다.' },
+} satisfies Record<string, Capture>;
 
 export const contractExample = `environment.mysql-profiles:
   status: included
@@ -81,10 +81,19 @@ export const contractExample = `environment.mysql-profiles:
     - H2 의존성과 설정을 사용하지 않는다.
   dependencies: []`;
 
-export const workflowProof = [
-  { label: '공동 육성 설계 PR #7', url: creature + '/pull/7' },
-  { label: '공통 기반 PR #10', url: creature + '/pull/10' },
-  { label: '설계 계약 개선 PR #46', url: creature + '/pull/46' },
-  { label: '시즌 타이머 리뷰 PR #95', url: creature + '/pull/95' },
-  { label: '퀘스트 QA 후속 PR #137', url: creature + '/pull/137' },
-];
+export const workflowProof = {
+  design: [
+    { label: '공동 육성 설계 PR #7', url: creature + '/pull/7' },
+    { label: '설계 문서 개선 PR #46', url: creature + '/pull/46' },
+  ],
+  foundation: [
+    { label: '공통 기반 PR #10', url: creature + '/pull/10' },
+    { label: '팀원용 구현 안내서', url: docs + 'implementation-guide.md' },
+  ],
+  review: [
+    { label: 'API 변경 이슈 #60', url: creature + '/issues/60' },
+    { label: '스케줄러 검토 PR #86', url: creature + '/pull/86' },
+    { label: '시즌 타이머 리뷰 PR #95', url: creature + '/pull/95' },
+    { label: '퀘스트 QA 후속 PR #137', url: creature + '/pull/137' },
+  ],
+};

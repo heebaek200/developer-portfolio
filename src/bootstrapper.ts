@@ -45,7 +45,6 @@ export const bootstrapperArchitecture: Diagram = {
 };
 
 export const bootstrapperNotes: Capture[] = [
-  { key: 'bootstrapper-source-list', extension: 'png', label: '초기 팀 개발 자료 목록', caption: '프로젝트 시작 절차, 개발 컨벤션과 설계 점검 항목을 따로 정리했습니다.' },
   { key: 'bootstrapper-design-notes', extension: 'png', label: '팀 개발 절차의 초기 메모', caption: '환경 준비부터 공동 설계, 공통 개발, 업무 분담까지 팀의 작업 순서를 기록했습니다.' },
 ];
 

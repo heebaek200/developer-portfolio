@@ -33,7 +33,7 @@ function Exhibit({ item }: { item: Capture }) {
     dialog.current?.showModal();
   }
 
-  return <figure className="exhibit">
+  return <figure className="exhibit" data-capture={item.key}>
     {failed
       ? <p className="exhibit-unavailable" role="status">캡처를 불러오지 못했습니다.</p>
       : <button type="button" className="exhibit-trigger" ref={trigger} onClick={show} aria-label={item.label + (item.motion ? ' 시연 보기' : ' 이미지 확대')}>

@@ -6,8 +6,9 @@ test('홈에서 상세를 탐색하고 새로고침과 잘못된 ID를 처리한
   await page.goto('/');
   const outline = page.getByRole('navigation', { name: '포트폴리오 구성' });
   await expect(outline.locator(':scope > ul > li')).toHaveCount(6);
-  await expect(page.locator('.project-teaser img')).toHaveCount(2);
-  const project = outline.getByRole('link', { name: '다 같이 키우는 생명체', exact: true });
+  await expect(page.locator('.project-teaser img')).toHaveCount(3);
+  await expect(page.locator('.project-teaser h2 a').first()).toHaveAttribute('href', '#/projects/yms');
+  const project = outline.getByRole('link', { name: '다 같이 키우는 생명체 팀 프로젝트', exact: true });
   await project.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('다 같이 키우는 생명체');
   await expect(project).toHaveAttribute('aria-current', 'page');
@@ -45,7 +46,7 @@ test('모바일 탐색을 펼쳐 사례로 이동하고 모션 감소 설정을 
   await expect(outline).toBeHidden();
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await outline.getByRole('link', { name: '스터디룸 예약 관리 시스템', exact: true }).click();
+  await outline.getByRole('link', { name: '스터디룸 예약 관리 시스템 팀 프로젝트', exact: true }).click();
   await expect(outline).toBeHidden();
   await toggle.click();
   await outline.getByRole('link', { name: '동시 예약 8건, 성공 1건' }).click();
@@ -79,7 +80,9 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   for (const path of ['creature', 'study-room', 'yms', 'bootstrapper']) {
     await expect(summary.locator('a[href="' + root + 'index.html#/projects/' + path + '"]')).toHaveCount(1);
   }
-  await expect(summary.locator('a[href*="/cases/"], a[href*="/experiences/"]')).toHaveCount(4);
+  await expect(summary.locator('a[href*="/cases/"], a[href*="/experiences/"]')).toHaveCount(5);
+  await expect(summary.locator('.print-projects tbody a').first()).toHaveAttribute('href', root + 'index.html#/projects/yms');
+  await expect(summary.locator('a[href*="/cases/"]').first()).toHaveAttribute('href', /yms\/cases\/ownership$/);
   await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
   await expect(summary.locator('a[href="https://heebaek.tistory.com/"]')).toBeVisible();
   await expect(summary).toContainText('혼자 쓰던 개발 방식을 팀에 가져갔더니');
@@ -98,7 +101,7 @@ test('배포 주소에서 출력한 PDF가 프로젝트·사례·프로필의 �
   for (const entry of ['', 'index.html']) {
     await page.goto(root + entry + '#/print');
     const links = page.locator('.print-summary a');
-    await expect(links).toHaveCount(11);
+    await expect(links).toHaveCount(12);
     const expected = await links.evaluateAll((anchors) => anchors.map((a) => a.href));
     const pdf = await page.pdf({ preferCSSPageSize: true });
     const urls = new Set([...pdf.toString('latin1').matchAll(/\/URI\s*\(([^)]+)\)/g)].map((match) => match[1]));
@@ -271,7 +274,7 @@ test('결제 전이와 스케줄러 검증의 근거를 개별 사례에서 제�
 test('홈에서 반복을 줄인 현업 사례를 읽고 필터를 바꾸면 페이지 제목도 바뀐다', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.locator('.hero')).toContainText(/6년 6개월.*입력 규칙.*자동화/);
+  await expect(main.locator('.hero')).toContainText(/6년 6개월.*입력 규칙.*설계.*AI.*확인/);
   await expect(main.locator('.identity-practice a')).toHaveCount(3);
   await main.getByRole('link', { name: '현업 자동화 사례' }).click();
   await expect(page).toHaveTitle('현업 개발 · 이희백');
@@ -298,18 +301,22 @@ test('홈에서 반복을 줄인 현업 사례를 읽고 필터를 바꾸면 페
   await expect(main.locator('a[href$="/experiences/metadata-core"]')).toBeVisible();
 });
 
-test('홈에서 개발 생산성을 탐색하고 자격증은 경력에 표시한다', async ({ page }) => {
+test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표시한다', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('반복되는 일을 보면, 자동화할 방법부터 찾습니다.');
   await expect(main).not.toContainText(/JLPT|완료 팀 프로젝트 \d+개|90%|CSV/);
   await expect(main.locator('.facts')).toHaveCount(0);
-  await main.getByRole('link', { name: '개발 방식', exact: true }).click();
+  await main.getByRole('link', { name: '설계와 AI 활용', exact: true }).click();
   await expect(page).toHaveURL(/#\/productivity$/);
-  await expect(main.getByRole('heading', { level: 1 })).toHaveText('개발 생산성');
-  await expect(main.getByRole('row').filter({ hasText: 'STEYR' })).toContainText('공동 육성 종료 후 정립');
-  await expect(main.locator('.workflow-decisions > li')).toHaveCount(4);
-  await expect(main.locator('.workflow-decisions')).toContainText('REST·GraphQL');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('설계와 AI 활용');
+  await expect(main.locator('.lead')).toContainText('AI가 작성한 코드가 어디서 틀릴 수 있을지');
+  await expect(main.locator('.workflow-map strong')).toHaveText([
+    '프로젝트 초기 설계 프로토콜', '기반 고속 구현 프로토콜', '이슈 기반 구현 프로토콜',
+  ]);
+  await expect(main.locator('.design-trace')).toContainText(/요구사항 66개 항목.*화면 12개/);
+  await expect(main.locator('.design-trail a')).toHaveText(['요구사항', '화면 설계', 'API 명세', '데이터 설계', '검증 기록']);
+  await expect(main).toContainText('공동 육성 프로젝트를 마친 뒤');
   await expect(main.getByRole('link', { name: 'GitHub Project Bootstrapper 개인 프로젝트 보기' })).toBeVisible();
   await page.goto('/#/career');
   await expect(main.getByRole('heading', { name: '업무 시스템과 복잡한 화면' })).toBeVisible();
@@ -334,7 +341,7 @@ test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링
     expect(dimensions.rendered).toBeCloseTo(dimensions.original, 2);
     expect(dimensions.pageWidth).toBe(width);
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(hero.getByRole('link', { name: '개발 방식', exact: true })).toBeVisible();
+    await expect(hero.getByRole('link', { name: '설계와 AI 활용', exact: true })).toBeVisible();
     await expect(hero.getByRole('link', { name: '경력과 역할' })).toBeVisible();
     const centers = await hero.getByRole('link').evaluateAll((links) => links.map((link) => {
       const rect = link.getBoundingClientRect();
@@ -347,7 +354,7 @@ test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링
 test('프로젝트 목록은 실제 제품 화면을 대표 이미지로 사용한다', async ({ page }) => {
   await page.goto('/#/projects');
   const covers = page.locator('.project-cover img');
-  const files = ['creature-growth.webp', 'study-rooms.webp', 'yms-tasks.png', 'bootstrapper-project.png'];
+  const files = ['yms-tasks.png', 'creature-growth.webp', 'study-rooms.webp', 'bootstrapper-project.png'];
   await expect(covers).toHaveCount(files.length);
   for (const [index, file] of files.entries()) {
     const cover = covers.nth(index);
@@ -382,22 +389,26 @@ test('두 팀 프로젝트는 설계 증빙을 먼저 보여주고 협업과 기
   }
 });
 
-test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 다섯 사례가 YMS로 돌아온다', async ({ page }) => {
+test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 사례가 YMS로 돌아온다', async ({ page }) => {
   const main = page.getByRole('main');
   const outline = page.getByRole('navigation', { name: '포트폴리오 구성' });
   await page.goto('/');
-  await expect(main.getByRole('link', { name: /YMS/ })).toHaveCount(0);
-  await outline.getByRole('link', { name: 'Projects', exact: true }).click();
-  const sections = main.locator('section');
-  // 개인 도구가 팀 프로젝트에 쓰였다는 설명은 목록의 분류와 무관하다.
-  const team = sections.filter({ has: page.getByRole('heading', { level: 2, name: '팀 프로젝트', exact: true }) });
-  const personal = sections.filter({ has: page.getByRole('heading', { level: 2, name: '개인 프로젝트', exact: true }) });
-  await expect(team.locator('article')).toHaveCount(2);
-  await expect(team.locator('.project-yms, .project-bootstrapper')).toHaveCount(0);
-  await expect(personal.locator('article')).toHaveCount(2);
-  await personal.getByRole('link', { name: /YMS/ }).click();
+  await expect(outline.locator('a:has(.project-category)')).toHaveText([
+    'YMS 개인 프로젝트', '다 같이 키우는 생명체 팀 프로젝트', '스터디룸 예약 관리 시스템 팀 프로젝트', 'GitHub Project Bootstrapper 개인 프로젝트',
+  ]);
+  const cards = main.locator('.project-teaser h2 a');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toHaveText('YMS · 혼자 쓰던 개발 방식을 팀에 가져갔더니');
+  await expect(main.locator('.project-yms')).toContainText(/요구사항 66개 항목.*화면 12개/);
+  await cards.first().click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
-  await expect(outline.getByRole('link', { name: 'YMS · 팀에 가져간 개발 방식' })).toHaveAttribute('aria-current', 'page');
+  await outline.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(main.locator('.project-teaser .eyebrow')).toHaveText([
+    '대표작 · 개인 프로젝트', '팀 프로젝트(4인) · 팀장 겸 개발자', '팀 프로젝트(3인) · 팀장 겸 개발자', '개인 프로젝트 · 기획·설계·검증',
+  ]);
+  await cards.first().click();
+  await expect(page).toHaveURL(/#\/projects\/yms$/);
+  await expect(outline.getByRole('link', { name: 'YMS 개인 프로젝트' })).toHaveAttribute('aria-current', 'page');
   await expect(main).toContainText('2026.07.22 기획 시작 · 2026.12 AWS EC2 배포');
   await expect(main).not.toContainText('완료 프로젝트');
   await expect(main.getByRole('link', { name: '설계 문서 목록' })).toHaveAttribute('href', /\/docs\/index\.md$/);
@@ -417,8 +428,9 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 다섯 사�
   await main.getByRole('link', { name: '프로젝트 목록' }).click();
   await expect(page).toHaveURL(/#\/projects$/);
   await page.goto('/#/productivity');
-  await main.getByRole('link', { name: 'YMS의 설계와 개발 과정 보기' }).click();
-  await expect(page).toHaveURL(/#\/projects\/yms$/);
+  await main.getByRole('link', { name: 'YMS에서 화면과 서버의 개발 방식을 달리한 이유' }).click();
+  await expect(page).toHaveURL('/#/projects/yms#approach');
+  await expect(main.locator('#approach')).toBeFocused();
 });
 
 for (const width of [1440, 360]) {
@@ -463,7 +475,7 @@ for (const width of [1440, 360]) {
 test('YMS에서 제작 경험과 실제 화면을 연결하고 두 역할과 시연 데이터를 구분한다', async ({ page }) => {
   await page.goto('/#/projects');
   await expect(page.locator('.project-yms')).toContainText(/팀에 가져갔더니.*영상 제작 6년.*설계.*자동화/);
-  await page.locator('.project-yms h3 a').click();
+  await page.locator('.project-yms h2 a').click();
   const main = page.locator('.yms-detail');
   await expect(main.locator('.lead')).toContainText(/스터디룸.*Wiki.*자동화/);
   const story = main.locator('.yms-scenario');
@@ -610,30 +622,53 @@ for (const [width, colorScheme, media] of [[1440, 'light', 'screen'], [390, 'dar
     }
   });
 }
+for (const width of [1440, 360]) {
+  test(`설계 문서와 작은 파일 목록을 원본보다 키우지 않는다 · ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#/productivity/issue-development');
+    await page.locator('.protocol-notes summary').click();
+    const list = page.locator('[data-capture="workflow-files"] .exhibit-trigger');
+    await list.locator('img').evaluate((image) => image.decode());
+    expect(await list.locator('img').evaluate((image) => image.clientWidth)).toBeLessThanOrEqual(240);
+    await list.click();
+    const original = page.getByRole('dialog').getByRole('img');
+    await original.evaluate((image) => image.decode());
+    expect(await original.evaluate((image) => image.clientWidth)).toBe(320);
+    await page.keyboard.press('Escape');
+    for (const image of await page.locator('[data-gallery^="design"] .exhibit-trigger img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img) => img.decode());
+      expect(await image.evaluate((img) => img.clientWidth > 0 && img.clientWidth <= img.naturalWidth)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
 
 test('Bootstrapper는 실제 두 GUI와 실행 범위를 제공하고 AI 실행 계약으로 연결한다', async ({ page }) => {
   await page.goto('/#/projects');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: '팀 프로젝트', exact: true })).toBeVisible();
-  await expect(main.getByRole('heading', { name: '개인 프로젝트', exact: true })).toBeVisible();
+  await expect(main.locator('.project-creature .eyebrow')).toContainText('팀 프로젝트');
+  await expect(main.locator('.project-bootstrapper .eyebrow')).toContainText('개인 프로젝트');
   await main.getByRole('link', { name: 'GitHub Project Bootstrapper', exact: true }).click();
   await expect(page).toHaveURL(/#\/projects\/bootstrapper$/);
   const screenshots = main.locator('[data-gallery="setup"] img');
   await expect(screenshots).toHaveCount(2);
   const notes = main.locator('[data-gallery="design"] img');
-  await expect(notes).toHaveCount(2);
+  await expect(notes).toHaveCount(1);
   for (const img of await screenshots.or(notes).all()) {
     await img.scrollIntoViewIfNeeded();
     await img.evaluate((image) => image.decode());
   }
   await expect(main.getByRole('row', { name: /Wiki Home 수동 생성/ })).toBeVisible();
   await expect(main).toContainText('공개 여부가 Public으로 바뀔 수 있습니다');
-  await main.getByRole('link', { name: '개발 생산성 · 팀 설계와 AI 실행 계약' }).click();
+  await main.getByRole('link', { name: '팀의 설계에서 AI에 맡길 범위를 정하는 방법' }).click();
   await expect(page).toHaveURL(/#\/productivity\/execution-contract$/);
-  await expect(main.getByRole('heading', { name: '팀 설계와 AI 실행 계약' })).toBeFocused();
-  await expect(main.locator('.workflow-map')).toContainText('계약 변경이 필요할 때');
+  await expect(main.getByRole('heading', { name: '기반 고속 구현 프로토콜' })).toBeFocused();
+  await expect(main.locator('.workflow-map')).toContainText(/팀원.*공통 코드/);
   await expect(main.locator('.contract-example code')).toContainText('environment.mysql-profiles');
   await expect(main.getByRole('link', { name: '공통 기반 PR #10' })).toHaveAttribute('href', 'https://github.com/heebaek200/shared-creature-game/pull/10');
+  await main.locator('.protocol-notes summary').click();
   const contracts = main.locator('[data-gallery="design"] img');
   await expect(contracts).toHaveCount(4);
   for (const img of await contracts.all()) {
@@ -648,7 +683,7 @@ test('이전 개발 생산성·About 주소는 새 정보 구조로 연결된다
   await expect(page).toHaveURL(/#\/productivity$/);
   await page.goto('/#/engineering/workflow');
   await expect(page).toHaveURL(/#\/productivity\/workflow$/);
-  await expect(page.getByRole('heading', { name: '명세를 팀의 작업 기준으로' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: '프로젝트 초기 설계 프로토콜' })).toBeFocused();
   await page.goto('/#/about');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'GitHub' })).toBeVisible();
@@ -661,7 +696,7 @@ test('개발 복귀 계기를 설명하고 직무별 대표 사례와 전체 프
   const roles = [
     ['backend', 'Java 백엔드', '/projects/yms/cases/settlement', '/projects/study-room/cases/reservation'],
     ['business', '업무 시스템', '/experiences/metadata-core', '/experiences/tenant-boundary'],
-    ['productivity', '개발 생산성·팀 리딩', '/projects/yms', '/projects/bootstrapper', '/projects/creature#process'],
+    ['productivity', '설계와 팀 리딩', '/projects/yms', '/projects/bootstrapper', '/projects/creature#process'],
   ];
   for (const [id, label, ...paths] of roles) {
     await page.goto('/');
@@ -768,7 +803,7 @@ test('기술별 구현 위치와 테스트 또는 실행 기록이 같은 행에
 test('공개 페이지와 인쇄 요약에 내부 보고용 문구가 남아 있지 않다', async ({ page }) => {
   const roots = ['', 'productivity', 'projects', 'projects/creature', 'projects/study-room', 'projects/yms', 'projects/bootstrapper', 'experiences', 'career', 'skills', 'print'];
   const paths = new Set(roots.map((root) => '/#/' + root));
-  const internalWording = /미검증|NOT RUN|재실행하지 않았|검증 결과에 포함되지|검증 범위 밖|확인하지 못했|별도로 측정하지|제시할 자료는 없|증빙 미확보|\(회고\)|\(사용자 진술\)|예정|(?:검증|확인|검토|보완)\s*필요|미확정|미확인|미정|추후|TBD|TODO|다음 개선|개선 방향|수강 중/i;
+  const internalWording = /AMALITE|AMAILTE|SPEAR|STEYR|개발 생산성|합의한 규칙은 테스트로 남겼습니다|개인 프로젝트에서 팀으로, 다시 YMS로|미검증|NOT RUN|재실행하지 않았|검증 결과에 포함되지|검증 범위 밖|확인하지 못했|별도로 측정하지|제시할 자료는 없|증빙 미확보|\(회고\)|\(사용자 진술\)|예정|(?:검증|확인|검토|보완)\s*필요|미확정|미확인|미정|추후|TBD|TODO|다음 개선|개선 방향|수강 중/i;
   const main = page.getByRole('main');
   for (const path of paths) {
     await page.goto(path);
