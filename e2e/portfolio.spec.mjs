@@ -227,7 +227,7 @@ test('모바일에서 팀 설계·로드맵·GUI·실행 계약을 확대하고 
   for (const [route, label] of [
     ['projects/creature', '계정·그룹 운영 ERD'], ['projects/creature', '작업 칸반'],
     ['projects/study-room', '스터디룸 Wiki 설계 문서 목록'], ['projects/study-room', '스터디룸 GitHub Projects 로드맵'],
-    ['projects/study-room', '예약 신청'], ['projects/bootstrapper', '저장소 준비 화면'], ['productivity', '공동 육성 실행 계약 발췌'],
+    ['projects/study-room', '예약 신청'], ['projects/bootstrapper', '저장소 준비 화면'], ['productivity', '공동 육성 팀에서 AI에 맡긴 화면 개발 범위'],
   ]) {
     await page.goto('/#/' + route);
     const trigger = page.getByRole('button', { name: label + ' 이미지 확대', exact: true });
@@ -376,6 +376,11 @@ test('두 팀 프로젝트는 설계 증빙을 먼저 보여주고 협업과 기
       await image.scrollIntoViewIfNeeded();
       await image.evaluate((img) => img.decode());
     }
+    const key = project === 'creature' ? 'creature-design-index' : 'study-database';
+    const preview = main.locator('[data-capture="' + key + '"] .exhibit-trigger img');
+    const height = await preview.evaluate((img) => img.clientHeight);
+    expect(height).toBeGreaterThan(0);
+    expect(height).toBeLessThanOrEqual(project === 'creature' ? 650 : 730);
     const trigger = main.getByRole('button', { name: alt + ' 이미지 확대' });
     await trigger.click();
     await expect(page.getByRole('dialog').getByRole('img', { name: alt })).toBeVisible();

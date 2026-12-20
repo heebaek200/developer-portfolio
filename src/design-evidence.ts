@@ -6,7 +6,7 @@ const wiki = study + '/wiki';
 const creature = 'https://github.com/heebaek200/shared-creature-game';
 const docs = creature + '/blob/main/docs/';
 const creatureContract: Capture = {
-  key: 'creature-ai-contract', extension: 'png', label: '공동 육성 실행 계약 발췌',
+  key: 'creature-ai-contract', extension: 'png', label: '공동 육성 팀에서 AI에 맡긴 화면 개발 범위',
   caption: '화면을 구성하는 방식과 폴더 구조를 팀에서 정하고, 페이지 이동 기능은 공통 기반을 마련할 때 구현하도록 AI에 맡겼습니다.',
 };
 
@@ -40,7 +40,7 @@ export const projectDesigns: Record<string, DesignEvidence> = {
   },
   creature: {
     intro: '설계 문서의 목차에 요구사항, 업무 규칙, 화면, API, 데이터베이스와 클래스 책임을 연결했습니다. 팀원은 구현 안내서에서 담당 기능의 계약을 찾고, AI는 같은 설계와 구조화된 실행 계약을 함께 참조했습니다.',
-    index: { key: 'creature-design-index', extension: 'png', label: '공동 육성 설계 문서 목록', caption: '팀 설계의 출발점입니다. 구현 안내서와 각 문서, 선행 기술 검증 자료를 한곳에서 찾을 수 있습니다.', source: docs + 'index.md' },
+    index: { key: 'creature-design-index', extension: 'png', label: '공동 육성 설계 문서 목록', caption: '팀원들이 구현 안내서와 설계 문서, 기술 검증 자료를 한곳에서 찾도록 정리했습니다.', source: docs + 'index.md' },
     documents: [
       { key: 'creature-database', extension: 'png', label: '계정·그룹 운영 ERD', caption: '회원과 그룹 소속의 관계 및 제약을 데이터 설계에서 확인합니다.', source: docs + 'database-design.md' },
       { key: 'creature-wireframes', extension: 'png', label: '크리처 홈 와이어프레임', caption: '공동 성장, 기여도, 퀘스트 진입의 화면 구성을 합의한 설계 시안입니다.', source: docs + 'design/wireframes/creature.html' },
