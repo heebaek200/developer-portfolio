@@ -22,10 +22,15 @@ export const bootstrapperSteps = [
   ['팀에서 마무리', '필요하면 Project 설정에서 기본 저장소를 직접 지정합니다. Discussions 카테고리와 첫 일일 리포트는 팀이 준비합니다.'],
 ];
 
+const script = repository + '/blob/da748cf24a8363d89bd78d6cae20cbeb73e33cf3/TeamProjectStarter.ps1';
+
+export const bootstrapperReview: Evidence[] = [
+  { label: 'GraphQL 삭제 응답 필드', url: script + '#L1059-L1067' },
+  { label: '새 보기 3개 확인과 교체 순서', url: script + '#L1130-L1165' },
+];
+
 export const bootstrapperDecisions = [
   ['UTF-8 JSON', 'Windows PowerShell 5.1에서 출력 인코딩과 JSON 해석이 어긋나는 문제를 확인했습니다. 필요한 값은 gh --jq로 추출하고 입출력 인코딩을 맞췄습니다.'],
-  ['GraphQL 응답 확인', '보기 삭제 응답에 가정했던 필드가 없었습니다. 반환 스키마를 확인해 projectV2View의 id를 받도록 바꾸고 삭제 결과를 확인했습니다.'],
-  ['Project 보기 교체 순서', '기존 보기를 먼저 삭제하면 신규 보기를 못 만들었을 때 작업 환경을 잃을 수 있습니다. 새 보기를 먼저 만들고 확인한 뒤 기존 보기를 제거하고 이름을 정리하도록 설계했습니다.'],
   ['활성 계정과 실행 기록', '실행할 계정은 gh에서 확인합니다. 인증값을 코드에 고정하지 않고 로컬 상태·실행 로그는 Git에서 제외합니다.'],
 ];
 

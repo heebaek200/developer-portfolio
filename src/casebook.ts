@@ -1,4 +1,4 @@
-import { cases as originalCases, type Case, type Evidence } from './content';
+import { cases as originalCases, type Case, type Evidence, type SkillExample } from './content';
 import { yms, ymsCases } from './yms';
 
 export interface Capture {
@@ -36,9 +36,25 @@ interface Dossier {
 
 const creature = 'https://github.com/heebaek200/shared-creature-game';
 const study = 'https://github.com/heebaek200/study_room_reservation';
-const creatureRef = creature + '/blob/871c5bea7ae36dac5b4626ec5247a7d0bb880b9a/docs/';
-const studyRef = study + '/blob/42b3d827d467a3c968c21945e8baf4eaa333a289/docs/images/';
+const creatureSource = creature + '/blob/871c5bea7ae36dac5b4626ec5247a7d0bb880b9a/';
+const studySource = study + '/blob/42b3d827d467a3c968c21945e8baf4eaa333a289/';
+const creatureRef = creatureSource + 'docs/';
+const studyRef = studySource + 'docs/images/';
 const report = 'https://heebaek200.github.io/study_room_reservation/com.studyroom.reservation.service.ReservationCreateServiceTest/index.html';
+
+/** 테스트 결과와 구현 파일을 프로젝트의 같은 버전에 연결한다. */
+export const teamSkills: SkillExample[] = [
+  ['Java · JDBC · MySQL', '스터디룸에서 방을 잠근 뒤 예약 시간이 겹치는지 확인하는 로직을 직접 구현했습니다. 테스트 작성은 AI에 맡기고 실행 결과를 팀에 공유했습니다.', [
+    { label: '방 잠금과 예약 저장', url: studySource + 'src/main/java/com/studyroom/reservation/service/ReservationCreateService.java#L48-L92' },
+    { label: '동시 예약 테스트 결과', url: report },
+  ]],
+  ['Spring Boot · 스케줄러', '공동 육성에서 사진 삭제가 반복해서 실패해도 새 작업이 밀리지 않도록 신규 대상과 재시도 대상을 번갈아 처리했습니다.', [
+    { label: '정리 대상 병합', url: creatureSource + 'src/main/java/com/team/sharedcreature/quest/application/PhotoSubmissionCleanupWork.java#L252-L265' },
+    { label: '반복 실패 100건과 후속 200건 테스트', url: creatureSource + 'src/test/java/com/team/sharedcreature/quest/application/PhotoSubmissionCleanupWorkTest.java#L409-L451' },
+    { label: '수정과 회귀 테스트 기록', url: creature + '/pull/86#issuecomment-6811204249' },
+  ]],
+];
+
 const creatureHome: Capture = { key: 'creature-growth', label: '공동 크리처 성장', caption: '퀘스트 보상이 경험치와 성장에 반영되는 모습', source: creatureRef + 'images/demos/07-creature-growth.gif', motion: true };
 const studyRooms: Capture = { key: 'study-rooms', label: '스터디룸 목록', caption: '수용 인원과 시간당 이용료 비교', source: studyRef + encodeURIComponent('2스터디룸 목록 화면.png') };
 

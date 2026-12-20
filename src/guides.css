@@ -1,0 +1,56 @@
+/* 직무와 기술 사례로 바로 이동하는 링크를 기존 목차와 구분한다. */
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.3rem;
+  color: var(--muted);
+  font-size: .94rem;
+  word-break: keep-all;
+}
+.guide-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.guide-links a[aria-current] { font-weight: 700; text-decoration-thickness: .15em; }
+.identity-hero + .guide-links { margin-top: 1.2rem; }
+.role-cases { padding-left: 1.2rem; border-left: .2rem solid var(--accent); }
+.role-cases div + div { margin-top: 1.2rem; }
+.role-cases dt { font-weight: 700; }
+.role-cases dt, .field-example h2, #review { word-break: keep-all; text-wrap: balance; overflow-wrap: anywhere; }
+.process-steps #review + p { margin-top: .8rem; }
+.role-cases dd { margin: .2rem 0 0; }
+#review { scroll-margin-top: 1.5rem; }
+
+/* 필드 정의, 입력 화면, 판정 결과를 한 흐름으로 읽는다. */
+.field-example {
+  margin-block: 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.field-example h2 { font-size: 1.3rem; }
+.field-config, .field-input { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.field-config { margin-bottom: 1.2rem; padding: .8rem; background: var(--surface); }
+.field-config label { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .4rem; }
+.field-config input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.field-config select, .field-input input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  padding: .5rem;
+  min-height: 2.75rem;
+}
+.field-input { gap: .5rem; margin-top: .4rem; }
+.field-input input { flex: 1; min-width: 0; }
+.field-input input[aria-invalid="true"] { border-color: var(--accent); }
+.field-example output { display: block; margin-block: .75rem; color: var(--muted); }
+.field-example output strong { color: var(--accent); }
+.field-example button { min-height: 2.75rem; }
+
+@media (max-width: 38rem) {
+  .guide-links { gap: .1rem .9rem; }
+  .guide-links strong, .field-config strong { width: 100%; }
+  .field-config { gap: .25rem .9rem; }
+}
+@media print {
+  .guide-links, .field-example button { display: none; }
+}

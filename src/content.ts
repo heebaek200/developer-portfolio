@@ -3,6 +3,9 @@ export interface Evidence {
   url: string;
 }
 
+/** 기술명과 적용 범위에 실제 구현과 검증 자료를 연결한다. */
+export type SkillExample = [name: string, usage: string, evidence: Evidence[]];
+
 export interface Case {
   id: string;
   title: string;
@@ -33,7 +36,7 @@ export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
   headline: ['반복되는 일을 보면,', '자동화할 방법부터 찾습니다.'],
-  introduction: '일본에서 6년 6개월간 PHP로 업무 시스템을 개발했습니다. 수십 개 화면에서 반복되던 입력 규칙을 한 번만 정의하고 화면과 서버가 함께 쓰도록 설계했습니다. Java와 Spring Boot로 진행한 팀 프로젝트에는 제가 설계한 GitHub 설정 자동화 도구를 적용했습니다.',
+  introduction: '일본에서 6년 6개월간 PHP로 업무 시스템을 개발하며 수십 개 화면의 입력 규칙을 한곳에 모았습니다. 영상 제작을 하면서 편집비 정산과 제작비 계산을 한 번에 처리하고 싶어 개발로 돌아왔습니다. Java와 Spring Boot를 쓴 팀 프로젝트에서는 제가 설계한 도구로 GitHub 설정을 자동화했습니다.',
   github: 'https://github.com/heebaek200',
   blog: 'https://heebaek.tistory.com/',
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',

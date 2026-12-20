@@ -1,5 +1,5 @@
 import type { Capture, ProjectCase } from './casebook';
-import type { Evidence, Project } from './content';
+import type { Evidence, Project, SkillExample } from './content';
 
 const repository = 'https://github.com/heebaek200/yms-project';
 // 시연 화면과 설계, 구현 코드를 같은 시점의 공개 자료에 연결한다.
@@ -26,13 +26,40 @@ export const yms: Project = {
   ],
 };
 
-/** 기술 숙련도와 별개로 개인 프로젝트에서 실제로 사용한 범위를 설명한다. */
-export const ymsSkills = [
-  ['React · TypeScript · Vite', '제작팀을 바꾸면 이전 팀의 화면 상태와 늦게 도착한 응답을 버리도록 했습니다.'],
-  ['Spring Boot · JPA · MySQL', '정산 대상을 잠그고 금액을 다시 확인한 뒤 하나의 트랜잭션에서 확정했습니다. 작업별 고유 제약으로 중복 정산을 막았습니다.'],
-  ['WebSocket · STOMP', '채팅 재접속 후 구독이 준비되면 REST로 대화 이력을 다시 읽어 누락된 메시지를 채웠습니다.'],
-  ['YouTube Data API · Google OIDC', '게시물별 공개 지표를 동기화하고, 기존 이메일 계정에 Google 로그인을 연결했습니다.'],
-  ['GitHub Actions · GHCR · Docker Compose · AWS EC2', '웹과 API 이미지를 함께 배포했습니다. MySQL 백업을 별도 DB에 복원해 Flyway 이력과 서비스 기동을 확인했습니다.'],
+const tests = source + 'yms-backend/src/test/java/com/yms/';
+const frontend = source + 'yms-frontend/';
+const restore = { label: '복원 기록', url: repository + '/issues/90#issuecomment-7801658086' };
+
+export const ymsSync: Evidence[] = [
+  { label: '조회 공유와 저장 권한 확인', url: services + 'youtube/service/YoutubeSyncService.java#L60-L184' },
+  { label: '두 요청과 단독 요청 회귀 테스트', url: tests + 'youtube/service/YoutubeSyncServiceTest.java#L83-L138' },
+];
+
+/** 기술마다 구현과 검증 자료를 짝지어 두고, 인쇄 요약에는 적용한 작업만 싣는다. */
+export const ymsSkills: SkillExample[] = [
+  ['React · TypeScript · Vite', '제작팀을 바꾸면 이전 팀의 늦은 응답을 무시하고, 다른 탭의 계정 변경도 화면에 반영했습니다.', [
+    { label: '이전 요청 무시', url: frontend + 'src/contexts/WorkspaceContext.tsx#L60-L124' },
+    { label: '두 탭 간 계정 전환 테스트', url: frontend + 'tests/browser/release.mjs#L219-L234' },
+  ]],
+  ['Spring Boot · JPA · MySQL', '정산 대상을 잠그고 금액을 다시 확인한 뒤 하나의 트랜잭션에서 확정했습니다. 작업별 고유 제약으로 중복 정산을 막았습니다.', [
+    { label: '정산 대상 잠금', url: services + 'settlement/service/SettlementWriteService.java#L133-L152' },
+    { label: '완료 시각 변경 테스트', url: tests + 'settlement/service/SettlementConfirmationTest.java#L65-L106' },
+  ]],
+  ['WebSocket · STOMP', '채팅 재접속 후 구독이 준비되면 REST로 대화 이력을 다시 읽어 누락된 메시지를 채웠습니다.', [
+    { label: '구독과 이력 복구', url: frontend + 'src/chat/chatSession.ts#L144-L168' },
+    { label: '재접속 모의 테스트', url: frontend + 'tests/chat.test.mjs#L249-L295' },
+  ]],
+  ['YouTube Data API · Google OIDC', '게시물별 공개 지표를 동기화하고, 기존 이메일 계정에 Google 로그인을 연결했습니다.', [
+    ...ymsSync,
+    { label: 'Google 계정 연결', url: services + 'auth/service/GoogleAuthService.java#L80-L109' },
+    { label: '로그인 통합 테스트', url: tests + 'auth/controller/GoogleAuthIntegrationTest.java#L177-L206' },
+    { label: '실제 계정 연결과 재로그인 기록', url: repository + '/issues/93#issuecomment-7836239587' },
+  ]],
+  ['GitHub Actions · GHCR · Docker Compose · AWS EC2', '웹과 API 이미지를 함께 배포했습니다. MySQL 백업을 별도 DB에 복원해 Flyway 이력과 서비스 기동을 확인했습니다.', [
+    { label: '빌드와 배포 절차', url: source + '.github/workflows/release.yml#L119-L163' },
+    { label: 'EC2 배포 실행', url: repository + '/actions/runs/50600456584' },
+    restore,
+  ]],
 ];
 
 export const ymsSections = [
@@ -101,7 +128,7 @@ export const ymsResults = [
   { environment: '로컬 · 통합 검증', result: 'Spring Boot와 MySQL을 연결하고 메일·YouTube는 모의 응답을 썼습니다. 두 브라우저 세션에서 대화를 복구하고 새 메시지를 받았습니다. 정산 확정과 지급 완료를 재요청한 뒤에도 개인 지급 내역은 한 건이었습니다.', evidence: { label: '통합 테스트', url: browserTest } },
   { environment: '로컬 · 접근 권한 변경', result: '프로젝트 편집 권한을 조회로 바꾼 뒤 참여를 종료했습니다. 열어 둔 상세 화면으로 돌아오자 서버가 접근을 거부했고(403), 영상이 사라지며 목록으로 이동했습니다.', evidence: { label: 'EDIT → VIEW → 참여 종료', url: browserTest } },
   { environment: 'EC2 · 백업과 복원', release: { label: '8119b19', url: repository + '/actions/runs/49935953273' },
-    result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: { label: '복원 기록', url: repository + '/issues/90#issuecomment-7801658086' } },
+    result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: restore },
   { environment: 'EC2 · 제작팀 협업', release: { label: 'bba51a9', url: repository + '/actions/runs/50473889028' },
     result: '두 계정으로 초대와 수락을 진행하고, 한 계정이 배정한 작업을 다른 계정에서 확인했습니다.', evidence: { label: '두 계정 시연', url: repository + '/issues/94#issuecomment-7865330459' } },
   { environment: 'EC2 · YouTube 연동', release: { label: '10fbecb', url: repository + '/actions/runs/50505331176' },

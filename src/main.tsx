@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project } from './content';
-import { dossiers, getProjectCases, type Capture } from './casebook';
-import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsWireframeIndex, ymsWireframes } from './yms';
+import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project, type SkillExample } from './content';
+import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
+import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
-import { bootstrapper, bootstrapperArchitecture, bootstrapperDecisions, bootstrapperNotes, bootstrapperProof, bootstrapperSteps } from './bootstrapper';
+import { bootstrapper, bootstrapperArchitecture, bootstrapperDecisions, bootstrapperNotes, bootstrapperProof, bootstrapperReview, bootstrapperSteps } from './bootstrapper';
 import { contractCaptures, contractExample, projectDesigns, workflowProof } from './design-evidence';
 import { practiceControls, practiceEvidence, practiceHistory, practicePrinciples, productivityTopics, projectProcesses, reviewDiagram, setupCaptures, workflowDecisions, workflowRows } from './practice';
+import { CaseShortcuts, FieldRuleExample, RoleGuide } from './guides';
 import './styles.css';
 import './practice.css';
 
@@ -186,6 +187,7 @@ function Home() {
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
       </div>
     </header>
+    <RoleGuide />
     <section className="section identity-practice">
       <h2>반복을 줄이려고 만든 도구들</h2>
       <PracticePrinciples />
@@ -231,18 +233,21 @@ function ProjectTeaser({ project }: { project: Project }) {
   </article>;
 }
 
-type TableRow = (string | Evidence)[];
+type TableValue = string | Evidence | { label: string; evidence: Evidence[] };
+type TableRow = TableValue[];
 
 /** 연결할 근거가 있는 표 항목만 링크로 만든다. */
-function tableCell(value: string | Evidence) {
-  return typeof value === 'string' ? value : <a href={value.url}>{value.label}</a>;
+function tableCell(value: TableValue) {
+  if (typeof value === 'string') return value;
+  if ('evidence' in value) return <>{value.label}<EvidenceLinks items={value.evidence} /></>;
+  return <a href={value.url}>{value.label}</a>;
 }
 
 /** 인쇄본에서는 첫 열의 제목을 통해 해당 프로젝트나 사례로 이동할 수 있다. */
 function DataTable({ headings, rows }: { headings: string[]; rows: TableRow[] }) {
   return <div className="table-scroll"><table>
     <thead><tr>{headings.map((heading) => <th scope="col" key={heading}>{heading}</th>)}</tr></thead>
-    <tbody>{rows.map(([first, ...rest]) => <tr key={typeof first === 'string' ? first : first.url}>
+    <tbody>{rows.map(([first, ...rest]) => <tr key={typeof first === 'string' ? first : first.label}>
       <th scope="row">{tableCell(first)}</th>
       {rest.map((cell, index) => <td key={headings[index + 1]}>{tableCell(cell)}</td>)}
     </tr>)}</tbody>
@@ -256,7 +261,7 @@ function CareerSummary() {
 
 /** 업무 흐름과 교육·자격을 경력 페이지에 제공한다. */
 function Career() {
-  return <Page title="개발 경력 6년 6개월" lead="일본의 운송·창고 SaaS에서 반복되는 입력 검증을 공통 기능으로 만들었습니다. 영상 제작과 채널 운영을 거쳐 Java와 Spring Boot로 웹 서비스를 개발했습니다.">
+  return <Page title="개발 경력 6년 6개월" lead="일본에서 업무 시스템을 개발한 뒤, 약 6년간 영상 편집과 채널 운영을 병행했습니다. 편집자로서 받을 돈을 계산할 때도, 운영자로서 영상 한 편의 제작비를 따질 때도 같은 작업 기록을 다시 찾았습니다. 한 번 기록하면 두 금액을 모두 알 수 있는 서비스를 직접 만들고 싶어 개발로 돌아왔습니다.">
     <CareerSummary />
     <section className="section">
       <h2>일본 IT 기업 · 시스템 엔지니어</h2>
@@ -280,7 +285,7 @@ function Career() {
     </section>
     <section className="section">
       <h2>영상 제작 경험을 웹 서비스로</h2>
-      <p>편집자로서는 검수를 마친 작업이 정산에 포함됐는지, 채널 운영자로서는 영상 한 편을 만드는 데 얼마가 들었는지 알고 싶었습니다. 두 질문에 같은 작업 기록으로 답하도록 YMS를 설계했습니다.</p>
+      <p>풀스택 교육 과정에서 Java와 Spring Boot를 익히며 YMS를 만들었습니다. 검수를 마친 작업을 편집자별 정산과 영상별 제작비에 함께 반영하고, 정산을 확정할 때 금액과 작업 내역을 다시 대조하도록 설계했습니다.</p>
       <p>일본에서 <Link to="/experiences/tenant-boundary">고객사별로 데이터를 구분했던 경험</Link>을 살려 제작팀의 장부를 볼 권한과 프로젝트를 편집할 권한을 나눴습니다. 시청자 반응은 게시물별로, 손익은 제작 장부에서 확인할 수 있게 했습니다.</p>
       <p><Link to="/projects/yms">YMS의 권한 설계와 정산 과정 보기</Link></p>
     </section>
@@ -291,21 +296,31 @@ function Career() {
   </Page>;
 }
 
+/** 같은 행에서 기술을 적용한 사례와 이를 확인할 코드와 검증 기록을 연결한다. */
+function SkillTable({ rows }: { rows: SkillExample[] }) {
+  return <DataTable headings={['기술', '적용한 작업과 검증 자료']}
+    rows={rows.map(([name, label, evidence]) => [name, { label, evidence }])} />;
+}
+
 /** 활용 맥락별 기술을 표시한다. */
 function Skills() {
   return <article className="skills-detail"><Page title="기술과 활용 범위" lead="일본에서는 PHP와 PostgreSQL로 업무 시스템을 개발했습니다. 스터디룸에서는 Java와 JDBC로 동시 예약을 제어했고, YMS에서는 Spring Boot와 MySQL로 정산을 처리했습니다.">
     <DataTable headings={['활용 맥락', '기술']} rows={skills} />
+    <h2>현업과 프로젝트의 구현 사례</h2>
     <ul className="links">
-      <li><Link to="/experiences/metadata-core">FuelPHP와 Laravel에서 입력 규칙을 공유한 방법</Link></li>
-      <li><Link to="/projects/study-room/cases/reservation">JDBC로 동시 예약을 제어한 방법</Link></li>
-      <li><Link to="/projects/bootstrapper">PowerShell로 GitHub 설정을 자동화한 방법</Link></li>
+      <li><Link to="/experiences/metadata-core">PHP · 입력 검증 자동화 체험</Link></li>
+      <li><Link to="/experiences/tenant-boundary">Laravel · 고객사별 조회 조건</Link></li>
+      <li><Link to="/projects/study-room/cases/reservation">JDBC · 잠금 방식 선택</Link></li>
+      <li><Link to="/projects/creature/cases/photo-retention">Spring · 사진 정리와 재시도</Link></li>
     </ul>
+    <SkillTable rows={[...teamSkills, ['PowerShell · GitHub CLI', 'GitHub Project Bootstrapper의 설정 순서를 설계하고 Codex가 작성한 코드를 실제 GitHub 프로젝트에서 검증했습니다.', bootstrapperReview]]} />
+    <p><Link to="/projects/bootstrapper#review">PowerShell로 GitHub 설정을 자동화한 방법</Link></p>
     <section className="section">
       <h2>개인 프로젝트 적용 경험 · YMS</h2>
-      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills} />
+      <SkillTable rows={ymsSkills} />
       <ul className="links">
+        <li><Link to="/projects/yms#review">YMS의 AI 구현 검토와 회귀 테스트</Link></li>
         <li><Link to="/projects/yms#verification">YMS 배포와 환경별 검증 기록 보기</Link></li>
-        <li><a href="https://github.com/heebaek200/yms-project/issues/93#issuecomment-7836239587">Google 계정 연결과 재로그인 기록</a></li>
       </ul>
     </section>
   </Page></article>;
@@ -416,6 +431,7 @@ function WorkflowMap() {
 /** 팀과 개인 프로젝트를 구분하고 각 상세 경로로 연결한다. */
 function Projects() {
   return <Page title="프로젝트" lead="팀에서 설계와 검증을 이끈 두 프로젝트, 영상 제작 경험으로 만든 협업 서비스와 개발 환경을 준비하는 도구를 소개합니다.">
+    <RoleGuide />
     <section className="section">
       <h2>팀 프로젝트</h2>
       <div className="project-exhibits">{projects.map((project) => <ProjectTeaser key={project.id} project={project} />)}</div>
@@ -459,6 +475,7 @@ function YmsDetail() {
   return <article className="yms-detail"><Page title={yms.title} lead="지난달에 검수를 마친 편집비가 이번 정산에 들어갔을까? 영상을 한 편 더 만들면 얼마가 들까?">
     <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
     <p>약 6년간 채널 운영과 프리랜서 편집을 병행하며 두 질문을 자주 했습니다. YMS(YouTube Management System)에서는 검수를 마친 한 건의 작업으로 편집자의 정산액과 운영자의 제작비를 함께 계산합니다.</p>
+    <CaseShortcuts project={yms.id} />
     <ProjectSections sections={ymsSections} />
     <section className="section">
       <h2 id="design" tabIndex={-1}>한 사람, 두 제작팀, 서로 다른 권한</h2>
@@ -484,9 +501,11 @@ function YmsDetail() {
         <li><h3>백엔드 · 구현과 리뷰에서 같은 명세 참조</h3>
           <p>팀에서 응답 필드 하나를 바꿀 때마다 여러 이슈를 고쳤습니다. 이후 YMS에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
           <p>탈퇴와 멤버 제외 시 소유권을 다시 확인할 시점, 예외 처리와 트랜잭션 범위를 정했습니다. 이 명세를 바탕으로 AI에 백엔드 구현을 한 번에 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤에는 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p></li>
-        <li><h3>회귀 테스트 · YouTube 응답을 기다리던 중 권한이 바뀐다면</h3>
-          <p>같은 게시물의 지표를 두 사람이 동시에 요청하면 진행 중인 YouTube 조회를 공유하도록 설계했습니다. 리뷰 과정에서 첫 요청자가 응답을 기다리다 권한을 잃을 수 있어, 저장 직전에 각 요청자의 권한을 다시 확인하도록 보완했습니다.</p>
-          <p>서버 회귀 테스트로 첫 요청자의 권한이 사라지는 상황을 재현했습니다. 외부 조회는 한 번만 이뤄졌고, 권한이 있는 두 번째 요청자가 그 결과를 저장했습니다.</p></li>
+        <li><h3 id="review" tabIndex={-1}>AI 코드 리뷰 · YouTube 조회 도중 권한이 바뀐다면?</h3>
+          <p>같은 게시물의 지표를 두 사람이 요청하면 YouTube 조회는 한 번이면 충분합니다. 그런데 첫 요청자가 권한을 잃었다고 조회 결과까지 버리면, 여전히 권한이 있는 두 번째 요청자도 작업을 마칠 수 없습니다.</p>
+          <p>저는 두 사람이 조회 결과만 공유하고, 저장 직전에 각자의 권한을 다시 확인하도록 기준을 정했습니다. 이 기준으로 AI에 구현 보완과 테스트 추가를 요청했습니다.</p>
+          <p>서버 회귀 테스트에서 첫 요청자의 권한을 회수했습니다. 외부 조회는 한 번이었고, 뒤늦게 합류한 두 번째 요청자가 결과를 저장했습니다. 요청자가 한 명뿐일 때는 권한을 잃으면 아무것도 저장되지 않았습니다.</p>
+          <EvidenceLinks items={ymsSync} /></li>
       </ol>
       <EvidenceLinks items={ymsProcess} />
     </section>
@@ -534,6 +553,7 @@ function YmsDetail() {
 function BootstrapperDetail() {
   return <Page title={bootstrapper.title} lead={bootstrapper.summary}>
     <ul className="project-facts"><li>{bootstrapper.team}</li><li>{bootstrapper.period}</li><li>{bootstrapper.stack}</li></ul>
+    <CaseShortcuts project={bootstrapper.id} />
     <section className="section">
       <h2>협업의 출발점을 도구로 만들다</h2>
       <p>팀 프로젝트를 시작할 때마다 저장소, 보호 규칙, Wiki, Projects와 팀원 권한을 따로 설정했습니다. 터미널에 익숙하지 않은 팀원도 같은 환경에서 출발할 수 있도록 반복 설정을 두 단계의 Windows GUI에 담았습니다.</p>
@@ -541,13 +561,17 @@ function BootstrapperDetail() {
       <Gallery items={setupCaptures} kind="setup" />
     </section>
     <section className="section">
-      <h2>두 번의 실행과 사람이 맡는 설정</h2>
+      <h2 id="setup" tabIndex={-1}>두 번의 실행과 사람이 맡는 설정</h2>
       <DataTable headings={['순서', '자동화 범위와 사용자 작업']} rows={bootstrapperSteps} />
       <DecisionDiagram diagram={bootstrapperArchitecture} />
       <p className="process-lesson">개인 계정의 새 프로젝트를 준비하는 도구입니다. 같은 대상을 다시 구성하면 Wiki 문서, 라벨, Project 보기·상태·연결 저장소가 교체될 수 있고 대상 저장소의 공개 여부가 Public으로 바뀔 수 있습니다.</p>
     </section>
     <section className="section">
-      <h2>실행 결과를 확인하며 바꾼 설계</h2>
+      <h2 id="review" tabIndex={-1}>Codex가 작성한 코드에서 보기 교체 순서를 바꾼 이유</h2>
+      <p>실제 GitHub에서 도구를 실행했을 때 기본 보기를 지우는 GraphQL 요청이 실패했습니다. Codex가 작성한 요청에 있던 <code>deletedViewId</code>가 당시 스키마에 없었습니다. 반환 형식을 확인하고 <code>projectV2View</code>에서 ID를 읽도록 수정을 요청했습니다.</p>
+      <p>기존 보기를 먼저 지우면 새 보기 생성에 실패했을 때 팀이 쓰던 보드도 사라집니다. 그래서 작업 보드·작업 목록·프로젝트 일정을 임시 이름으로 만든 뒤 세 개가 모두 조회될 때만 기존 보기를 지우도록 순서를 정했습니다. 수정 후 실제 GitHub에서 삭제 결과를 확인했습니다.</p>
+      <EvidenceLinks items={bootstrapperReview} />
+      <h3>Windows에서 실행할 때 고려한 점</h3>
       <DataTable headings={['기술 판단', '확인한 문제와 대응']} rows={bootstrapperDecisions} />
       <EvidenceLinks items={bootstrapperProof} />
     </section>
@@ -594,6 +618,7 @@ function ProjectDetail() {
   const featured = projectCases.find((item) => item.id === dossier.featuredCase);
   return <Page title={project.title} lead={project.summary}>
     <ul className="project-facts"><li>{project.period}</li><li>{project.team}</li><li>{project.stack}</li></ul>
+    <CaseShortcuts project={project.id} />
     <ProjectSections />
     <section className="section">
       <h2 id="design" tabIndex={-1}>설계 문서에서 시작한 개발</h2>
@@ -743,6 +768,7 @@ function ExperienceDetail() {
   if (!area || !item) return <NotFound recovery="/experiences" label="경험 목록" />;
   return <Page title={item.title} lead={item.summary}>
     <p className="breadcrumb"><Link to={'/experiences?area=' + area.id}>{area.title} 사례 목록</Link></p>
+    {item.id === 'metadata-core' && <FieldRuleExample />}
     {item.id === 'legacy' && <figure className="runtime-chart">
       <figcaption>약 1만 건의 CSV 처리 시간 비교</figcaption>
       <div><span>기존 · 약 30초</span><meter min="0" max="30" value="30" aria-label="기존 약 30초" /></div>
@@ -784,7 +810,7 @@ function Print() {
       <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
         [link(project.title, '/projects/' + project.id), project.team, project.contribution])} />
       <h3>영상 제작 관리 서비스에 적용한 기술</h3>
-      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills} />
+      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills.map(([name, usage]) => [name, usage])} />
     </section>
     <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={examples} /></section>
     <dl className="print-links">
