@@ -1,4 +1,5 @@
 import { cases as originalCases, type Case, type Evidence } from './content';
+import { yms, ymsCases } from './yms';
 
 export interface Capture {
   key: string;
@@ -305,6 +306,7 @@ const caseIdsByProject: Record<string, string[]> = {
 
 /** 프로젝트의 사례만 취합하고 기존 제목과 근거는 원본 데이터에서 가져온다. */
 export function getProjectCases(projectId: string): ProjectCase[] {
+  if (projectId === yms.id) return ymsCases;
   return (caseIdsByProject[projectId] ?? []).flatMap((id) => {
     const extra = extraCases.find((item) => item.id === id && item.project === projectId);
     if (extra) return [extra];

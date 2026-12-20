@@ -12,7 +12,9 @@
 }
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
-.project-teaser.project-bootstrapper h3 { margin-block: .15rem .6rem; font-size: 1.6rem; }
+.project-teaser.project-yms { background: #592d33; }
+.project-yms .teaser-stack { color: #f3d9cb; }
+.project-teaser h3 { margin-block: .15rem .6rem; font-size: 1.6rem; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }
 .project-teaser .eyebrow, .teaser-stack { color: #d1ded4; font-size: .875rem; }
 .project-teaser a { color: inherit; text-decoration-thickness: .07em; }
@@ -29,6 +31,31 @@
 }
 .project-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center top; }
 .project-creature .project-cover img { aspect-ratio: 5 / 4; object-position: center 22%; }
+
+/* YMS의 예시 장부에서는 작업비 두 건과 직접 비용이 한 편의 제작비로 합산된다. */
+.yms-cost { margin: 1.6rem 0 2rem; border-block: 1px solid var(--line); padding: 1rem 0; }
+.yms-cost figcaption { margin: 0 0 .85rem; }
+.yms-cost dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.yms-cost dl > div { padding-inline: clamp(.5rem, 1.6vw, 1.3rem); border-inline-start: 1px solid var(--line); }
+.yms-cost dl > div:first-child { border: 0; padding-inline-start: 0; }
+.yms-cost dt { font-size: .9rem; color: var(--muted); }
+.yms-cost dd { margin: 0; font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.yms-cost dl > div:last-child :is(dt, dd) { color: var(--accent); font-weight: 750; }
+.yms-detail, .case-yms { word-break: keep-all; overflow-wrap: anywhere; }
+.yms-verification th:first-child { width: 27%; }
+.yms-verification th a { display: block; font-size: .9rem; font-weight: 500; }
+.case-yms .state-transitions th:first-child { min-width: 5rem; }
+@media (max-width: 43rem) {
+  .yms-cost dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+  .yms-cost dl > div:nth-child(odd) { border: 0; padding-inline-start: 0; }
+  .yms-verification th:first-child { width: 30%; }
+  .case-yms .state-transitions { font-size: .9rem; }
+  .case-yms .state-transitions th:first-child { min-width: 4.5rem; }
+  .case-yms .state-transitions td span { padding: .15rem .3rem; }
+}
+@media print {
+  .yms-cost { break-inside: avoid; }
+}
 
 /* 페이지 안에서 읽는 순서를 선택하고 증빙을 직접 탐색한다. */
 .project-facts, .section-jump { display: flex; flex-wrap: wrap; gap: .65rem 1rem; list-style: none; padding: 0; }

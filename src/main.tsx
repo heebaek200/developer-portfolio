@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project } from './content';
 import { dossiers, getProjectCases, type Capture } from './casebook';
+import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -14,16 +15,23 @@ import './practice.css';
 
 interface OutlineItem { url: string; label: string; children?: OutlineItem[] }
 
+// Home은 팀 프로젝트만 보여 주고, 목차와 인쇄에는 개인 프로젝트도 포함한다.
+const personalProjects = [
+  { ...yms, cover: ymsCover, menuTitle: 'YMS · 개인' },
+  { ...bootstrapper, cover: setupCaptures[0], menuTitle: bootstrapper.title + ' · 개인' },
+];
+const portfolioProjects = [...projects, ...personalProjects];
+
 const menus: OutlineItem[] = [
   { url: '/', label: 'Home' },
   { url: '/productivity', label: '개발 생산성', children: productivityTopics.map(({ id, title }) => ({ url: '/productivity/' + id, label: title })) },
-  { url: '/projects', label: 'Projects', children: [
-    ...projects.map(({ id, title }) => ({
-      url: '/projects/' + id, label: title,
-      children: getProjectCases(id).map((item) => ({ url: casePath(id, item.id), label: item.outlineTitle })),
-    })),
-    { url: '/projects/bootstrapper', label: 'GitHub Project Bootstrapper · 개인' },
-  ] },
+  { url: '/projects', label: 'Projects', children: portfolioProjects.map((project) => {
+    const children = getProjectCases(project.id).map((item) => ({ url: casePath(project.id, item.id), label: item.outlineTitle }));
+    return {
+      url: '/projects/' + project.id, label: 'menuTitle' in project ? project.menuTitle : project.title,
+      children: children.length ? children : undefined,
+    };
+  }) },
   { url: '/experiences', label: 'Experiences', children: experiences.map(({ id, title }) => ({ url: '/experiences?area=' + id, label: title })) },
   { url: '/career', label: 'Career' },
   { url: '/skills', label: 'Skills' },
@@ -115,6 +123,7 @@ function Layout() {
             <Route path="/skills" element={<Skills />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/bootstrapper" element={<BootstrapperDetail />} />
+            <Route path="/projects/yms" element={<YmsDetail />} />
             <Route path="/projects/:projectId" element={<ProjectDetail />} />
             <Route path="/projects/:projectId/cases/:caseId" element={<ProjectCaseDetail />} />
             <Route path="/experiences" element={<ExperienceIndex />} />
@@ -292,6 +301,9 @@ function Productivity() {
         </li>)}
       </ol>
       <EvidenceLinks items={practiceEvidence.slice(1, 3)} />
+      <h3>개인 프로젝트에서 팀으로, 다시 YMS로</h3>
+      <p>YMS에서 먼저 시도한 Mock과 공통 API 클라이언트를 공동 육성 팀에 도입해 화면과 서버 작업을 나눴습니다. 팀에서는 API가 바뀔 때마다 이슈에 복사한 명세도 고쳐야 했습니다. YMS 백엔드로 돌아와서는 요청과 응답을 한 문서에서 관리하고, 검증표에서 해당 조항을 연결했습니다.</p>
+      <Link to="/projects/yms">YMS의 설계와 개발 과정 보기</Link>
     </section>
     <section className="section">
       <h2 id="execution-contract" tabIndex={-1}>팀 설계와 AI 실행 계약</h2>
@@ -347,24 +359,93 @@ function WorkflowMap() {
   </figure>;
 }
 
-/** 완료 프로젝트 목록을 상세 경로와 연결한다. */
+/** 팀과 개인 프로젝트를 구분하고 각 상세 경로로 연결한다. */
 function Projects() {
-  return <Page title="완료 프로젝트" lead="팀의 구현 기준을 세운 프로젝트와 반복되는 협업 준비를 자동화한 개인 도구를 소개합니다.">
+  return <Page title="프로젝트" lead="팀에서 설계와 검증을 이끈 두 프로젝트, 영상 제작 경험으로 만든 협업 서비스와 개발 환경을 준비하는 도구를 소개합니다.">
     <section className="section">
       <h2>팀 프로젝트</h2>
       <div className="project-exhibits">{projects.map((project) => <ProjectTeaser key={project.id} project={project} />)}</div>
     </section>
     <section className="section">
       <h2>개인 프로젝트</h2>
-      <div className="project-exhibits"><article className="project-teaser project-bootstrapper">
-        <div className="teaser-copy">
-          <h3><Link to="/projects/bootstrapper">{bootstrapper.title}</Link></h3>
-          <p>{bootstrapper.summary}</p><p className="teaser-stack">{bootstrapper.stack}</p>
-        </div>
-        <ProjectCover capture={setupCaptures[0]} />
-      </article></div>
+      <div className="project-exhibits">{personalProjects.map((project) => (
+        <article className={'project-teaser project-' + project.id} key={project.id}>
+          <div className="teaser-copy">
+            <h3><Link to={'/projects/' + project.id}>{project.title}</Link></h3>
+            <p>{project.summary}</p><p className="teaser-stack">{project.stack}</p>
+          </div>
+          <ProjectCover capture={project.cover} />
+        </article>
+      ))}</div>
     </section>
   </Page>;
+}
+
+/** 검수한 한 건이 작업자 정산과 영상 손익으로 이어지는 과정을 설계부터 보여준다. */
+function YmsDetail() {
+  return <article className="yms-detail"><Page title={yms.title} lead="지난달에 검수를 마친 편집비가 이번 정산에 들어갔을까? 영상을 한 편 더 만들면 얼마가 들까?">
+    <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
+    <p>약 6년간 채널 운영과 프리랜서 편집을 병행하며 두 질문을 자주 했습니다. YMS(YouTube Management System)에서는 검수를 마친 한 건의 작업으로 편집자의 정산액과 운영자의 제작비를 함께 계산합니다.</p>
+    <ProjectSections sections={ymsSections} />
+    <section className="section">
+      <h2 id="design" tabIndex={-1}>한 사람, 두 제작팀, 서로 다른 권한</h2>
+      <p>처음에는 채널과 수익 설정을 개인 프로필에 두었습니다. 실제 배포를 준비하면서 제가 직접 채널을 운영하는 동시에 다른 팀의 편집도 맡았던 상황을 설계에 대입해 봤습니다.</p>
+      <EvidenceLinks items={yms.evidence} />
+      <DataTable headings={['구분', '내 채널을 운영할 때', '다른 팀의 편집을 맡을 때']} rows={[
+        ['직무', '영상 편집자 · 담당자 검색에 사용', '같은 프로필로 작업에 참여'],
+        ['제작팀', '소유자로서 팀 장부와 정산 관리', '일반 멤버로서 본인 정산 조회'],
+        ['프로젝트', '참여한 프로젝트에서 채팅', '참여 권한에 따라 편집(EDIT) 또는 조회(VIEW)'],
+      ]} />
+      <p>채널과 장부는 제작팀에 귀속시켰습니다. React와 TypeScript로 만든 화면에서는 팀을 바꿀 때 이전 팀의 화면 상태와 늦게 도착한 응답을 버립니다. 관리자가 다른 팀에 일반 멤버로 들어가면 새 팀의 일정만 보이고 이전 팀의 운영 현황은 사라집니다.</p>
+    </section>
+    <section className="section">
+      <h2 id="process" tabIndex={-1}>화면에서 발견한 질문을 서버의 규칙으로</h2>
+      <ol className="process-steps">
+        <li><h3>프론트엔드 · 이슈에서 사용 흐름 구체화</h3>
+          <p>화면별 이슈를 만들고 Mock으로 멤버 목록과 프로젝트 상세를 연결해 보다가, 소유자가 팀을 떠나기 전에 누가 프로젝트를 넘겨받을지 빠져 있다는 걸 발견했습니다. 인계 조건을 이슈에 정리하고 멤버 목록에서 해당 프로젝트를 열 수 있게 했습니다.</p></li>
+        <li><h3>팀 적용 · 화면과 서버 작업을 병렬로</h3>
+          <p>YMS에서 먼저 써 본 이슈와 PR, 와이어프레임, 공통 API 클라이언트를 공동 육성 팀에 적용했습니다. 팀원들이 서버 구현을 기다리는 동안 화면을 만들 수 있도록 Mock과 실제 연동 예제를 함께 공유했습니다.</p></li>
+        <li><h3>백엔드 · 구현과 리뷰에서 같은 명세 참조</h3>
+          <p>팀에서 응답 필드 하나를 바꿀 때마다 여러 이슈를 고쳤습니다. 이후 YMS에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
+          <p>탈퇴와 멤버 제외 양쪽에서 인계를 확인할 시점, 예외와 트랜잭션 범위를 먼저 정하고 AI에 백엔드 구현을 맡겼습니다. 리뷰에서는 외부 API의 응답을 기다리는 동안 권한이 바뀔 수 있어 저장 직전에 권한을 다시 확인하도록 보완했습니다.</p></li>
+      </ol>
+      <EvidenceLinks items={ymsProcess} />
+    </section>
+    <section className="section yms-scenario">
+      <h2 id="screens" tabIndex={-1}>실제 기능 화면</h2>
+      <h3>‘연남동 독립서점’ 한 편의 제작비</h3>
+      <p>가상 제작팀이 편집본을 검수하고 작업자별 정산을 확정하는 과정입니다. 로컬 시연 계정과 예시 데이터를 사용했습니다.</p>
+      <figure className="yms-cost">
+        <figcaption>검수를 마친 작업비와 장부에 입력한 직접 비용</figcaption>
+        <dl>
+          <div><dt>영상 편집</dt><dd>22만 원</dd></div>
+          <div><dt>썸네일</dt><dd>8만 원</dd></div>
+          <div><dt>장비·음원·교통</dt><dd>10만 원</dd></div>
+          <div><dt>총 제작비</dt><dd>40만 원</dd></div>
+        </dl>
+      </figure>
+      <Gallery items={ymsCaptures} />
+    </section>
+    <section className="section">
+      <h2 id="decisions" tabIndex={-1}>기술적 판단</h2>
+      <p>팀원이 떠나거나, 편집비 지급이 다음 달로 넘어가거나, 영상을 다시 올려도 지켜야 할 기준을 정했습니다.</p>
+      <CaseList items={getProjectCases(yms.id)} href={(item) => casePath(yms.id, item.id)} />
+    </section>
+    <section className="section yms-verification">
+      <h2 id="verification" tabIndex={-1}>배포와 검증</h2>
+      <p>정산 금액을 비교한 직후 다른 요청이 작업을 바꾸지 못하도록 Spring Boot에서 대상 작업을 잠그고 금액 대조와 정산 확정을 하나의 MySQL 트랜잭션으로 묶었습니다. 채팅은 WebSocket으로 전달하고, 재접속할 때는 STOMP 구독 준비가 끝난 뒤 REST로 이력을 다시 읽어 비어 있는 구간을 채웠습니다.</p>
+      <p>운영 비용을 고려해 한 대의 EC2에 Docker Compose로 웹·API·MySQL을 배치했습니다. GitHub Actions로 웹과 API를 함께 배포하고, DB 변경 이력이 같을 때만 이전 이미지로 자동 복구하도록 구성했습니다.</p>
+      <EvidenceLinks items={ymsOperations} />
+      <div className="table-scroll"><table>
+        <thead><tr><th>환경과 기록</th><th>확인한 동작</th></tr></thead>
+        <tbody>{ymsResults.map(({ environment, result, evidence }) => <tr key={environment}>
+          <th scope="row">{environment}<a href={evidence.url}>{evidence.label}</a></th>
+          <td>{result}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </section>
+    <Link to="/projects">프로젝트 목록</Link>
+  </Page></article>;
 }
 
 /** Bootstrapper의 자동화 범위와 제품 설계·검증의 실제 근거를 소개한다. */
@@ -409,9 +490,9 @@ const projectSections = [
 ];
 
 /** 동일한 본문 안에서 각 섹션을 스크롤하고 키보드 포커스를 옮긴다. */
-function ProjectSections() {
+function ProjectSections({ sections = projectSections }: { sections?: string[][] }) {
   return <nav className="section-jump" aria-label="프로젝트 페이지 목차">
-    {projectSections.map(([id, label]) => <button type="button" key={id} onClick={() => {
+    {sections.map(([id, label]) => <button type="button" key={id} onClick={() => {
       const heading = document.getElementById(id);
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: 'start' });
@@ -553,11 +634,11 @@ function CaseDepth({ item }: { item: Case }) {
 /** 프로젝트 소속을 주소와 상단 탐색에서 보존하는 트러블슈팅 상세. */
 function ProjectCaseDetail() {
   const { projectId, caseId } = useParams();
-  const project = projects.find((item) => item.id === projectId);
+  const project = portfolioProjects.find((item) => item.id === projectId);
   const item = project && getProjectCases(project.id).find((candidate) => candidate.id === caseId);
   if (!project || !item) return <NotFound recovery="/projects" label="프로젝트 목록" />;
-  return <>
-    <p className="breadcrumb"><Link to={'/projects/' + project.id}>{project.title}</Link> / 트러블슈팅</p>
+  return <article className={'case-' + project.id}>
+    <p className="breadcrumb"><Link to={'/projects/' + project.id}>{project.title}</Link> / {project.id === yms.id ? '기술적 판단' : '트러블슈팅'}</p>
     <Page title={item.title} lead={item.summary}>
       <p className="meta">{item.role}</p>
       <DecisionDiagram diagram={item.diagram} />
@@ -566,7 +647,7 @@ function ProjectCaseDetail() {
       <EvidenceLinks items={item.evidence} />
       <Link to={'/projects/' + project.id}>프로젝트의 기술 사례 목록</Link>
     </Page>
-  </>;
+  </article>;
 }
 
 /** 프로젝트와 별개로 쌓은 작업 경험의 상세. */
@@ -605,7 +686,7 @@ function Print() {
     <section className="section"><h2>개발 방식</h2><PracticePrinciples /></section>
     <section className="section"><h2>경력·자격</h2><DataTable headings={['기간', '역할', '업무']} rows={career} /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
     <section className="section"><h2>주요 역량</h2><DataTable headings={['활용 맥락', '기술']} rows={skills} /></section>
-    <section className="section"><h2>완료 프로젝트</h2><DataTable headings={['프로젝트', '역할', '내용']} rows={[...projects, bootstrapper].map((project) => [project.title, project.team, project.summary])} /></section>
+    <section className="section"><h2>프로젝트</h2><DataTable headings={['프로젝트', '역할', '내용']} rows={portfolioProjects.map((project) => [project.title, project.team, project.summary])} /></section>
     <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={[
       ...projects.flatMap((project) => getProjectCases(project.id).slice(0, 1)),
       ...experiences.flatMap((group) => group.items.filter(({ id }) => id !== 'legacy').slice(0, 1)),
