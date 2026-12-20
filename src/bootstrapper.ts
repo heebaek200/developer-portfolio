@@ -10,7 +10,7 @@ export const bootstrapper = {
   period: '2026년 9월 최초 공개',
   team: '개인 프로젝트 · 기획·설계·검증',
   stack: 'Windows PowerShell 5.1 · WPF · GitHub CLI',
-  summary: '저장소, Wiki, Projects와 팀원 권한을 같은 기준으로 준비하는 Windows GUI 도구입니다.',
+  summary: '팀 프로젝트를 시작할 때마다 반복하던 GitHub 저장소, Wiki, Projects와 팀원 권한 설정을 자동화했습니다.',
   contribution: '저장소와 협업 환경을 두 단계로 설정하는 도구를 설계했습니다. Codex가 작성한 코드를 실제 GitHub 환경에서 검증했습니다.',
 };
 
@@ -41,7 +41,7 @@ export const bootstrapperArchitecture: Diagram = {
 
 export const bootstrapperNotes: Capture[] = [
   { key: 'bootstrapper-source-list', extension: 'png', label: '초기 팀 개발 자료 목록', caption: '프로젝트 시작 절차, 개발 컨벤션과 설계 점검 항목을 따로 정리했습니다.' },
-  { key: 'bootstrapper-design-notes', extension: 'png', label: '팀 개발 절차의 초기 메모', caption: '환경 준비, 공동 설계, 공통 개발, 업무 분담을 잇는 팀 작업 절차의 초안입니다.' },
+  { key: 'bootstrapper-design-notes', extension: 'png', label: '팀 개발 절차의 초기 메모', caption: '환경 준비부터 공동 설계, 공통 개발, 업무 분담까지 팀의 작업 순서를 기록했습니다.' },
 ];
 
 export const bootstrapperProof: Evidence[] = [

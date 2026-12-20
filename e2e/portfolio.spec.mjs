@@ -15,7 +15,7 @@ test('홈에서 상세를 탐색하고 새로고침과 잘못된 ID를 처리한
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('다 같이 키우는 생명체');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('팀이 만드는 방식도 개선합니다');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('자동화할 방법부터 찾습니다');
   await page.goto('/#/projects/missing');
   await page.getByRole('link', { name: '프로젝트 목록', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('프로젝트');
@@ -266,13 +266,43 @@ test('결제 전이와 스케줄러 검증의 근거를 개별 사례에서 제�
   await expect(page.locator('a[href$="/pull/86#issuecomment-6809447816"]')).toBeVisible();
 });
 
-test('홈의 첫 탐색이 개발 생산성으로 이어지고 자격증은 경력에 표시한다', async ({ page }) => {
+test('홈에서 반복을 줄인 현업 사례를 읽고 필터를 바꾸면 페이지 제목도 바뀐다', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 1 })).toHaveText('소프트웨어를 만들고, 팀이 만드는 방식도 개선합니다.');
+  await expect(main.locator('.hero')).toContainText(/6년 6개월.*입력 규칙.*자동화/);
+  await expect(main.locator('.identity-practice a')).toHaveCount(3);
+  await main.getByRole('link', { name: '현업 자동화 사례' }).click();
+  await expect(page).toHaveTitle('현업 개발 · 이희백');
+  const cases = main.locator('.case-list a');
+  const order = ['metadata-core', 'tenant-boundary', 'lunch-order', 'legacy'];
+  await expect(cases).toHaveCount(order.length);
+  for (const [index, id] of order.entries()) {
+    await expect(cases.nth(index)).toHaveAttribute('href', '#/experiences/' + id);
+  }
+  await cases.first().click();
+  await expect(main).toContainText(/FuelPHP.*직접 설계.*Laravel/);
+  await expect(main).toContainText(/협력사.*DML.*JSON/);
+  await main.getByRole('link', { name: '현업 개발 사례 목록' }).click();
+  await main.getByRole('link', { name: '제품·데이터' }).click();
+  await expect(page).toHaveTitle('제품·데이터 · 이희백');
+  await main.getByRole('link', { name: '전체', exact: true }).click();
+  await expect(page).toHaveTitle('경험 사례집 · 이희백');
+  await expect(cases.first()).toHaveAttribute('href', '#/experiences/metadata-core');
+  await page.goto('/#/experiences/tenant-boundary');
+  await expect(main).toContainText(/Laravel.*팀과 함께.*ORM/);
+  await page.goto('/#/experiences/lunch-order');
+  await expect(main).toContainText(/오전 10시.*팩스/);
+  await page.goto('/#/print');
+  await expect(main.locator('a[href$="/experiences/metadata-core"]')).toBeVisible();
+});
+
+test('홈에서 개발 생산성을 탐색하고 자격증은 경력에 표시한다', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('반복되는 일을 보면, 자동화할 방법부터 찾습니다.');
   await expect(main).not.toContainText(/JLPT|완료 팀 프로젝트 \d+개|90%|CSV/);
   await expect(main.locator('.facts')).toHaveCount(0);
-  await main.getByRole('link', { name: '제가 설계한 개발 방식' }).click();
+  await main.getByRole('link', { name: '개발 방식', exact: true }).click();
   await expect(page).toHaveURL(/#\/productivity$/);
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('개발 생산성');
   await expect(main.getByRole('row').filter({ hasText: 'STEYR' })).toContainText('공동 육성 종료 후 정립');
@@ -292,7 +322,7 @@ test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링
   const portrait = hero.getByRole('img', { name: '이희백 증명사진' });
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute('src', './profile/portrait.jpg');
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 360]) {
     await page.setViewportSize({ width, height: 900 });
     const dimensions = await portrait.evaluate(async (img) => {
       await img.decode();
@@ -302,8 +332,13 @@ test('Home은 증명사진을 원본 비율로 표시하고 소개와 이동 링
     expect(dimensions.rendered).toBeCloseTo(dimensions.original, 2);
     expect(dimensions.pageWidth).toBe(width);
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(hero.getByRole('link', { name: '제가 설계한 개발 방식' })).toBeVisible();
+    await expect(hero.getByRole('link', { name: '개발 방식', exact: true })).toBeVisible();
     await expect(hero.getByRole('link', { name: '경력과 역할' })).toBeVisible();
+    const centers = await hero.getByRole('link').evaluateAll((links) => links.map((link) => {
+      const rect = link.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    }));
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
   }
 });
 
@@ -352,8 +387,11 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
   await expect(main.getByRole('link', { name: /YMS/ })).toHaveCount(0);
   await outline.getByRole('link', { name: 'Projects', exact: true }).click();
   const sections = main.locator('section');
-  await expect(sections.filter({ hasText: '팀 프로젝트' }).locator('article')).toHaveCount(2);
-  const personal = sections.filter({ hasText: '개인 프로젝트' });
+  // 개인 도구가 팀 프로젝트에 쓰였다는 설명은 목록의 분류와 무관하다.
+  const team = sections.filter({ has: page.getByRole('heading', { level: 2, name: '팀 프로젝트', exact: true }) });
+  const personal = sections.filter({ has: page.getByRole('heading', { level: 2, name: '개인 프로젝트', exact: true }) });
+  await expect(team.locator('article')).toHaveCount(2);
+  await expect(team.locator('.project-yms, .project-bootstrapper')).toHaveCount(0);
   await expect(personal.locator('article')).toHaveCount(2);
   await personal.getByRole('link', { name: /YMS/ }).click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
@@ -551,18 +589,20 @@ test('이전 개발 생산성·About 주소는 새 정보 구조로 연결된다
 test('공개 페이지와 인쇄 요약에 내부 보고용 문구가 남아 있지 않다', async ({ page }) => {
   const roots = ['', 'productivity', 'projects', 'projects/creature', 'projects/study-room', 'projects/yms', 'projects/bootstrapper', 'experiences', 'career', 'skills', 'print'];
   const paths = new Set(roots.map((root) => '/#/' + root));
-  const internalWording = /미검증|NOT RUN|재실행하지 않았|검증 결과에 포함되지|검증 범위 밖|확인하지 못했|별도로 측정하지|제시할 자료는 없|증빙 미확보|\(회고\)|\(사용자 진술\)/;
+  const internalWording = /미검증|NOT RUN|재실행하지 않았|검증 결과에 포함되지|검증 범위 밖|확인하지 못했|별도로 측정하지|제시할 자료는 없|증빙 미확보|\(회고\)|\(사용자 진술\)|예정|(?:검증|확인|검토|보완)\s*필요|미확정|미확인|미정|추후|TBD|TODO|다음 개선|개선 방향|수강 중/i;
   const main = page.getByRole('main');
   for (const path of paths) {
     await page.goto(path);
     await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(main).not.toContainText(internalWording);
+    await expect(page.locator('body')).not.toContainText(internalWording);
+    const labels = await page.locator('[aria-label], [alt], [title], meta[name="description"]').evaluateAll((nodes) =>
+      nodes.flatMap((el) => ['aria-label', 'alt', 'title', 'content'].map((attr) => el.getAttribute(attr))).join('\n'));
+    expect(labels).not.toMatch(internalWording);
     // WebSocket의 폴링 주기와 CSV 처리 시간은 서로 다른 지표다.
     if (!path.endsWith('/experiences/legacy')) await expect(main).not.toContainText(/약 30초(?! 간격)|약 90%/);
     // PDF의 절대 주소와 사이트의 상대 주소에서 같은 화면 경로를 읽는다.
-    const detailLinks = await main.locator('a').evaluateAll((anchors) => anchors.map((link) => link.hash).filter((hash) =>
-      hash.startsWith('#/experiences/') || hash.startsWith('#/projects/') && hash.includes('/cases/'),
-    ));
-    for (const link of detailLinks) paths.add('/' + link);
+    const detailLinks = await page.locator('a[href]').evaluateAll((anchors) => anchors.map((link) =>
+      link.hash.split('#')[1]).filter((path) => path?.startsWith('/')));
+    for (const link of detailLinks) paths.add('/#' + link);
   }
 });
