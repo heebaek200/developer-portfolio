@@ -36,7 +36,9 @@ export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
   headline: ['반복되는 일을 보면,', '자동화할 방법부터 찾습니다.'],
-  introduction: '일본에서 6년 6개월간 PHP로 업무 시스템을 개발하며 수십 개 화면의 입력 규칙을 한곳에 모았습니다. 영상 제작을 하면서 편집비 정산과 제작비 계산을 한 번에 처리하고 싶어 개발로 돌아왔습니다. Java와 Spring Boot를 쓴 팀 프로젝트에서는 제가 설계한 도구로 GitHub 설정을 자동화했습니다.',
+  introduction: '일본에서 6년 6개월간 업무 시스템을 개발하며 수십 개 화면의 입력 규칙을 한곳에 모았습니다.',
+  design: '팀과 함께 업무 규칙을 정하고 화면부터 API, 데이터 구조까지 설계합니다.',
+  review: 'AI가 쓴 코드는 직접 읽고, 놓치기 쉬운 예외 상황까지 재현해 확인합니다.',
   github: 'https://github.com/heebaek200',
   blog: 'https://heebaek.tistory.com/',
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',
@@ -45,7 +47,7 @@ export const profile = {
 export const projects: Project[] = [
   {
     id: 'creature', title: '다 같이 키우는 생명체', period: '2026.10.30–11.23 · 약 3.5주',
-    team: '4인 팀 · 팀장 겸 개발자', stack: 'Spring Boot · MySQL · Vite · WebSocket',
+    team: '팀 프로젝트(4인) · 팀장 겸 개발자', stack: 'Spring Boot · MySQL · Vite · WebSocket',
     summary: '구성원들이 퀘스트를 수행하고 공동 생명체를 성장시키는 웹 서비스입니다.',
     contribution: '공동 육성 게임의 설계와 팀 리뷰를 이끌고, 서버 재시작 후 누락된 예약 작업을 복구하는 흐름을 설계했습니다.',
     evidence: [
@@ -57,7 +59,7 @@ export const projects: Project[] = [
   },
   {
     id: 'study-room', title: '스터디룸 예약 관리 시스템', period: '2026.09.11–09.16',
-    team: '3인 팀 · 팀장 겸 개발자', stack: 'Java 21 · JDK HttpServer · JDBC · MySQL',
+    team: '팀 프로젝트(3인) · 팀장 겸 개발자', stack: 'Java 21 · JDK HttpServer · JDBC · MySQL',
     summary: '스터디룸 예약·취소와 관리자 환불 처리를 연결한 웹 서비스입니다.',
     contribution: '방 단위 잠금과 예약 시간 재검사를 구현했습니다. 같은 방과 시간에 몰린 동시 요청 8건 중 1건이 성공했습니다.',
     evidence: [

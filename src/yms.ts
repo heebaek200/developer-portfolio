@@ -33,8 +33,8 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '영상 제작 6년의 경험으로 요구사항을 정하고, 여러 팀이 함께 쓸 수 있게 설계를 다시 짰습니다. 혼자 실험한 개발 방식을 두 팀에 적용하면서 반복되는 준비 작업을 자동화했습니다.',
-  contribution: '이슈 작성과 리뷰 절차를 두 팀에 적용했습니다. 팀에서 겪은 명세 중복을 줄이려고 YMS에서는 API 변경을 한 문서에서 관리했습니다.',
+  summary: '영상 제작 6년의 경험을 바탕으로 요구사항 66개 항목을 정리하고 화면 12개를 설계했습니다. 첫 팀에선 작업 순서를 문서로 남겼고, 다음 팀에선 협업 환경 설정까지 자동화했습니다.',
+  contribution: 'YMS에서 먼저 시도한 이슈와 리뷰 절차를 두 팀에 적용했습니다. 첫 팀에서 반복하던 협업 환경 설정을 다음 팀에서는 자동화했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '프로젝트 그룹 생성 규칙', url: design + '요구사항.md#req-04-01-선택적-프로젝트-그룹-생성' },
@@ -143,6 +143,22 @@ export const ymsTeamEvidence: Evidence[] = [
   { label: '스터디룸 팀 Wiki', url: 'https://github.com/heebaek200/study_room_reservation/wiki' },
   { label: 'YMS 공통 API', url: repository + '/pull/41' },
   { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
+];
+
+export const ymsRequirements = design + '요구사항.md';
+
+/** 동일한 인계 규칙을 각 설계 원문에서 확인할 수 있는 위치와 판단 근거. */
+export const ymsDesignTrail = [
+  { label: '요구사항', url: ymsRequirements + '#req-02-04-멤버-관리',
+    decision: '다시 열 수 있는 보관 프로젝트도 다른 사람에게 넘겨야 탈퇴할 수 있습니다.' },
+  { label: '화면 설계', url: design + '화면%20설계.md#scr-04-제작팀-관리',
+    decision: '멤버 목록에서 맡은 프로젝트 수를 보여 주고, 인계할 프로젝트로 바로 연결합니다.' },
+  { label: 'API 명세', url: design + 'REST%20API%20명세.md?plain=1#L566-L572',
+    decision: '확인창을 연 뒤 새로 맡은 프로젝트가 생기면 서버가 탈퇴를 거절합니다.' },
+  { label: '데이터 설계', url: design + '데이터베이스%20설계%20및%20ERD.md?plain=1#L387-L389',
+    decision: '탈퇴와 소유권 이전이 겹칠 때를 고려해 두 요청이 멤버와 프로젝트를 같은 순서로 잠그게 했습니다.' },
+  { label: '검증 기록', url: verification + '#L101',
+    decision: '멤버 제외와 소유권 이전을 동시에 요청해도 팀을 떠난 사람이 소유자로 남지 않는지 확인했습니다.' },
 ];
 
 export const ymsProcess: Evidence[] = [

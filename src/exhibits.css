@@ -12,8 +12,15 @@
 }
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
-.project-teaser.project-yms { background: #592d33; }
-.project-teaser h3 { margin-block: .15rem .6rem; font-size: 1.6rem; }
+/* 대표작은 첫 화면에서 바로 읽히도록 본문과 시연 화면에 고른 폭을 배분한다. */
+.project-teaser.project-yms { background: #592d33; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.project-teaser h2 { margin-block: .15rem .6rem; font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.35; text-wrap: balance; }
+.project-yms h2 { font-size: clamp(1.5rem, 2.4vw, 1.95rem); letter-spacing: -.035em; }
+.project-teaser.project-yms .eyebrow, .project-teaser .teaser-design { color: #ffdbc0; }
+.project-teaser .teaser-design { display: inline-block; margin-top: .55rem; font-weight: 650; font-size: .9rem; }
+.hero + .project-exhibits { margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+.project-exhibits + .guide-links { margin-top: 2rem; }
+main .project-exhibits .project-teaser.project-yms { animation: none; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }
 .project-teaser .eyebrow, .teaser-stack { color: #d1ded4; font-size: .875rem; }
 .project-teaser a { color: inherit; text-decoration-thickness: .07em; }
@@ -145,10 +152,23 @@
 .exhibit-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
 .exhibit-dialog :is(img, video) { display: block; max-width: 100%; max-height: 74dvh; width: auto; margin-inline: auto; }
 
-/* 문서의 글자는 본문 폭에 맞추고, 확대 창에서는 세로로 읽을 수 있게 한다. */
-[data-gallery="design-index"] { grid-template-columns: minmax(0, 1fr); }
-[data-gallery="design"] { grid-template-columns: minmax(0, 1fr); }
-[data-gallery^="design"] .exhibit-trigger img, [data-gallery="setup"] .exhibit-trigger img { aspect-ratio: auto; }
+/* 원본보다 작은 공간에서는 축소하고, 짧은 문서와 파일 목록은 불필요하게 확대하지 않는다. */
+[data-gallery^="design"] { grid-template-columns: minmax(0, 1fr); }
+[data-gallery^="design"] .exhibit-trigger { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+[data-gallery^="design"] .exhibit-trigger img { width: auto; max-width: 100%; aspect-ratio: auto; }
+[data-gallery="setup"] .exhibit-trigger img { aspect-ratio: auto; }
+[data-capture="creature-ai-contract"] { max-width: 37rem; }
+[data-capture="bootstrapper-design-notes"] { max-width: 46rem; }
+[data-capture="workflow-files"] .exhibit-trigger { max-width: min(100%, 15rem); }
+@media (min-width: 43rem) {
+  [data-capture="workflow-files"] {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+  [data-capture="workflow-files"] figcaption { max-width: 24rem; margin: 0; }
+}
 
 /* 포커스가 이동할 때도 사례 링크와 확대 버튼의 위치를 유지한다. */
 main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
@@ -188,7 +208,8 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 .exhibit-tools button { font-size: .875rem; min-height: 44px; padding: .35rem .65rem; }
 .exhibit-viewport { min-height: 8rem; overflow: auto; overscroll-behavior: contain; background: var(--surface); }
 .exhibit-viewport:focus-visible { outline-offset: -2px; }
-.exhibit-dialog[data-zoomable] .exhibit-viewport img { width: auto; min-width: max(100%, 56rem); max-width: none; max-height: none; }
+.exhibit-dialog[data-zoomable] .exhibit-viewport img { width: auto; max-width: none; max-height: none; }
+[data-capture="workflow-files"] .exhibit-dialog { max-width: min(96vw, 31rem); }
 .exhibit-dialog[data-zoomable] .exhibit-viewport[data-fit] img { width: auto; min-width: 0; max-width: 100%; max-height: min(60dvh, max(8rem, 94dvh - 12rem)); }
 .exhibit-description { margin: .6rem 0 0; font-size: .875rem; }
 @media (max-width: 40rem) {
@@ -230,7 +251,7 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 }
 
 @media (max-width: 43rem) {
-  .project-teaser, .exhibit-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-teaser, .project-teaser.project-yms, .exhibit-grid { grid-template-columns: minmax(0, 1fr); }
   .project-cover { margin: 0 1.15rem 1.15rem; }
   .decision-columns { grid-auto-flow: row; grid-auto-columns: auto; }
 }
