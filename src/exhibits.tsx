@@ -8,7 +8,8 @@ export function mediaPath(key: string, extension = 'webp') {
 }
 
 /** 정지 프레임은 본문에 유지하고 확대 또는 시연은 요청 시에만 연다. */
-function Exhibit({ item, document, zoomable }: { item: Capture; document: boolean; zoomable: boolean }) {
+function Exhibit({ item }: { item: Capture }) {
+  const zoomable = !item.motion;
   const titleId = useId();
   const descriptionId = useId();
   const [fit, setFit] = useState(false);
@@ -40,7 +41,7 @@ function Exhibit({ item, document, zoomable }: { item: Capture; document: boolea
         <span className="exhibit-action" aria-hidden="true">{item.motion ? '시연 보기' : '이미지 확대'}</span>
       </button>}
     <figcaption><strong>{item.label}</strong>{description}</figcaption>
-    <dialog ref={dialog} className="exhibit-dialog" data-document={document || undefined} data-zoomable={zoomable || undefined}
+    <dialog ref={dialog} className="exhibit-dialog" data-zoomable={zoomable || undefined}
       aria-labelledby={titleId} aria-describedby={zoomable ? descriptionId : undefined} onClose={() => {
         setOpen(false);
         trigger.current?.focus();
@@ -55,24 +56,20 @@ function Exhibit({ item, document, zoomable }: { item: Capture; document: boolea
       {open && (item.motion
         ? motionFailed ? <p role="status">시연을 재생할 수 없습니다. {item.source && <a href={item.source}>원본 보기</a>}</p>
           : <video controls playsInline preload="metadata" poster={imageSource} src={mediaPath(item.key, 'mp4')} aria-label={item.label + ' 녹화 화면'} onError={() => setMotionFailed(true)} />
-        : zoomable
-          ? <div className="exhibit-viewport" data-fit={fit || undefined} tabIndex={0} role="region" aria-label={item.label + ' 이미지'}>
+        : <div className="exhibit-viewport" data-fit={fit || undefined} tabIndex={0} role="region" aria-label={item.label + ' 이미지'}>
             <img src={imageSource} alt={item.label} />
-          </div>
-          : <img src={imageSource} alt={item.label} />)}
+          </div>)}
       {open && zoomable && <p className="exhibit-description" id={descriptionId}>{description}</p>}
     </dialog>
   </figure>;
 }
 
 /** 시연과 관리 증빙을 원본 출처와 함께 전시한다. */
-export function Gallery({ items, kind = 'features', zoomable = false }: {
+export function Gallery({ items, kind = 'features' }: {
   items: Capture[];
   kind?: 'features' | 'records' | 'setup' | 'design-index' | 'design';
-  zoomable?: boolean;
 }) {
-  const document = kind === 'design-index' || kind === 'design';
-  return <div className="exhibit-grid" data-gallery={kind}>{items.map((item) => <Exhibit key={item.key} item={item} document={document} zoomable={zoomable} />)}</div>;
+  return <div className="exhibit-grid" data-gallery={kind}>{items.map((item) => <Exhibit key={item.key} item={item} />)}</div>;
 }
 
 /** 성장 전체 영상은 선택한 시점에 로드하며 원본 링크를 유지한다. */

@@ -22,6 +22,7 @@ export interface Project {
   team: string;
   stack: string;
   summary: string;
+  contribution: string;
   evidence: Evidence[];
 }
 
@@ -34,13 +35,16 @@ export const profile = {
   headline: ['소프트웨어를 만들고,', '팀이 만드는 방식도 개선합니다.'],
   introduction: '일본 IT 기업에서 6년 6개월간 업무 시스템을 개발하고 유지보수했습니다. 화면과 검증 로직을 공통화한 경험을 바탕으로, 지금은 팀이 합의한 설계를 사람과 AI가 함께 참조할 수 있게 정리하고 구현·리뷰·검증으로 이어지는 과정을 설계합니다.',
   github: 'https://github.com/heebaek200',
+  blog: 'https://heebaek.tistory.com/',
+  portfolio: 'https://heebaek200.github.io/developer-portfolio/',
 };
 
 export const projects: Project[] = [
   {
-    id: 'creature', title: '다 같이 키우는 생명체', period: '2026년 11월 · 약 3.5주',
+    id: 'creature', title: '다 같이 키우는 생명체', period: '2026.10.30–11.23 · 약 3.5주',
     team: '4인 팀 · 팀장 겸 개발자', stack: 'Spring Boot · MySQL · Vite · WebSocket',
     summary: '구성원들이 퀘스트를 수행하고 공동 생명체를 성장시키는 웹 서비스입니다.',
+    contribution: '공동 육성 게임의 설계와 팀 리뷰를 이끌고, 서버 재시작 후 누락된 예약 작업을 복구하는 흐름을 설계했습니다.',
     evidence: [
       { label: '프로젝트 소스', url: creature },
       { label: '칸반 캡처', url: creature + '/blob/main/docs/images/github-projects-kanban.png' },
@@ -52,6 +56,7 @@ export const projects: Project[] = [
     id: 'study-room', title: '스터디룸 예약 관리 시스템', period: '2026.09.11–09.16',
     team: '3인 팀 · 팀장 겸 개발자', stack: 'Java 21 · JDK HttpServer · JDBC · MySQL',
     summary: '스터디룸 예약·취소와 관리자 환불 처리를 연결한 웹 서비스입니다.',
+    contribution: '방 단위 잠금과 예약 시간 재검사를 구현했습니다. 같은 방과 시간에 몰린 동시 요청 8건 중 1건이 성공했습니다.',
     evidence: [
       { label: '실행 화면 및 소스', url: study },
       { label: '통합 테스트 리포트', url: 'https://heebaek200.github.io/study_room_reservation/' },
@@ -64,9 +69,9 @@ export const cases: Case[] = [
   {
     id: 'contract', title: '설계 문서의 책임과 변경 범위 정리', summary: '기능 규칙과 계약을 담당 문서에서 확인할 수 있도록 정리했습니다.',
     outlineTitle: '문서가 둘, 정답도 둘?',
-    problem: '같은 계약이 여러 설계 문서에 반복되면 수정할 때 일부 내용이 남아 구현 기준이 달라질 수 있었습니다.',
-    decision: '문서마다 책임을 정하고 기존 식별자를 유지했습니다. 다른 문서에서는 필요한 계약의 원본을 참조하도록 정리했습니다.',
-    verification: '설계 리팩터링 PR에 변경 범위를 남겼습니다. 이후 API 단일 원본 적용은 개선 방향으로 남았습니다.',
+    problem: '첫날 네 명이 Codex와 함께 설계 초안을 만들었습니다. 다음 날 구현을 준비하면서 결정 과정과 최종 명세가 섞여 있고, 같은 규칙이 여러 문서에 흩어져 있다는 걸 발견했습니다.',
+    decision: '초안을 만들 때 문서마다 어떤 내용을 남길지 제가 충분히 정하지 않았습니다. 요구사항에는 기능을, 업무 규칙에는 제약과 예외를, API 문서에는 요청과 응답을 모으고 기능 번호는 유지했습니다.',
+    verification: 'PR #46에서 세 문서의 중복을 정리했습니다. 이후 설계 절차에도 문서별 필수 항목을 정하고, 초안을 검토할 때 중복된 규칙과 빠진 계약을 함께 점검하도록 했습니다.',
     evidence: [{ label: '설계 문서 정리 PR #46', url: creature + '/pull/46' }],
   },
   {
@@ -93,8 +98,8 @@ export const cases: Case[] = [
     outlineTitle: '소켓이 끊겼다. 그다음은?',
     problem: '연결이 끊긴 동안 발생한 이벤트를 클라이언트가 놓칠 수 있었습니다.',
     decision: 'REST 스냅샷으로 현재 상태를 확인하고 WebSocket 이벤트로 이후 변경을 받는 방식을 사용했습니다.',
-    verification: '팀 QA에서 WebSocket 연결 장애 중 REST 조회로 현재 상태가 반영되는 동작을 확인했습니다.',
-    evidence: [{ label: 'WebSocket PR #90', url: creature + '/pull/90' }, { label: '팀 QA 기록', url: creature + '/tree/main/docs/test-results' }],
+    verification: '팀 QA에서 WebSocket 연결 장애를 재현했습니다. 화면에 ‘30초 동기화 중’이 표시됐고, 약 30초 간격으로 보낸 REST 요청에 서버가 HTTP 200으로 응답했습니다.',
+    evidence: [{ label: 'WebSocket PR #90', url: creature + '/pull/90' }, { label: '연결 장애 QA-04', url: creature + '/blob/871c5bea7ae36dac5b4626ec5247a7d0bb880b9a/docs/test-results/QA-04-websocket.md?plain=1#L93-L99' }],
   },
   {
     id: 'integrity', title: '동시 가입에서 그룹 정원과 단일 소속 보호', summary: '정원과 사용자당 활성 그룹 한 개라는 서로 다른 규칙을 DB 변경과 함께 지켰습니다.',
@@ -128,7 +133,7 @@ export const skills = [
   ['현재 주력', 'Java, JavaScript, SQL, HTML/CSS'],
   ['팀 프로젝트', 'Spring Boot, Spring Data JPA, MySQL, Vite, WebSocket'],
   ['과거 실무', 'PHP, FuelPHP, Laravel, jQuery, PostgreSQL'],
-  ['참조 기반 구현·실습', 'React, TypeScript, GitHub Actions, Docker, AWS'],
+  ['자료를 참조해 구현', 'React, TypeScript, GitHub Actions, Docker, AWS'],
   ['협업과 검증', 'Git, GitHub Issues·Projects·PR, API 설계, 테스트 결과 검토'],
   ['콘텐츠와 언어', '일본어 업무 커뮤니케이션, Premiere Pro, After Effects, Excel·Sheets'],
 ];

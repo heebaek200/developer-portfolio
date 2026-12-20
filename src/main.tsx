@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project } from './content';
 import { dossiers, getProjectCases, type Capture } from './casebook';
-import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsWireframeIndex, ymsWireframes } from './yms';
+import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -151,6 +151,7 @@ function Layout() {
       <span>이희백</span>
       <Link to="/print">인쇄용 요약</Link>
       <a href={profile.github}>GitHub</a>
+      <a href={profile.blog}>기술 블로그</a>
       <button type="button" className="quiet-button theme-toggle" onClick={toggleTheme}>{theme === 'dark' ? '라이트 모드' : '다크 모드'}</button>
     </footer>
   </>;
@@ -229,11 +230,21 @@ function ProjectTeaser({ project }: { project: Project }) {
   </article>;
 }
 
-/** 역할과 업무의 차이가 드러나도록 경력과 기술을 표로 정리한다. */
-function DataTable({ headings, rows }: { headings: string[]; rows: string[][] }) {
+type TableRow = (string | Evidence)[];
+
+/** 연결할 근거가 있는 표 항목만 링크로 만든다. */
+function tableCell(value: string | Evidence) {
+  return typeof value === 'string' ? value : <a href={value.url}>{value.label}</a>;
+}
+
+/** 인쇄본에서는 첫 열의 제목을 통해 해당 프로젝트나 사례로 이동할 수 있다. */
+function DataTable({ headings, rows }: { headings: string[]; rows: TableRow[] }) {
   return <div className="table-scroll"><table>
     <thead><tr>{headings.map((heading) => <th scope="col" key={heading}>{heading}</th>)}</tr></thead>
-    <tbody>{rows.map(([first, ...rest]) => <tr key={first}><th scope="row">{first}</th>{rest.map((cell, index) => <td key={headings[index + 1]}>{cell}</td>)}</tr>)}</tbody>
+    <tbody>{rows.map(([first, ...rest]) => <tr key={typeof first === 'string' ? first : first.url}>
+      <th scope="row">{tableCell(first)}</th>
+      {rest.map((cell, index) => <td key={headings[index + 1]}>{tableCell(cell)}</td>)}
+    </tr>)}</tbody>
   </table></div>;
 }
 
@@ -256,6 +267,12 @@ function Career() {
       <DataTable headings={['업무', '수행 내용']} rows={contentCareer} />
       <p><Link to="/experiences?area=product-data">제품·데이터 경험 사례</Link></p>
     </section>
+    <section className="section">
+      <h2>영상 제작 경험을 웹 서비스로</h2>
+      <p>편집자로서는 검수를 마친 작업이 정산에 포함됐는지, 채널 운영자로서는 영상 한 편을 만드는 데 얼마가 들었는지 알고 싶었습니다. 두 질문에 같은 작업 기록으로 답하도록 YMS를 설계했습니다.</p>
+      <p>일본에서 <Link to="/experiences/tenant-boundary">고객사별로 데이터를 구분했던 경험</Link>을 살려 제작팀의 장부를 볼 권한과 프로젝트를 편집할 권한을 나눴습니다. 시청자 반응은 게시물별로, 손익은 제작 장부에서 확인할 수 있게 했습니다.</p>
+      <p><Link to="/projects/yms">YMS의 권한 설계와 정산 과정 보기</Link></p>
+    </section>
     <section className="section"><h2>학력·교육·자격</h2><p>동아대학교 컴퓨터공학과 학사 · 2014년 졸업</p>
       <p>공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026년 7월부터 수강 중</p>
       <ul>{credentials.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -265,9 +282,17 @@ function Career() {
 
 /** 활용 맥락별 기술을 표시한다. */
 function Skills() {
-  return <Page title="기술과 활용 범위" lead="실무, 팀 프로젝트, 학습과 실습에서 사용한 기술을 구분했습니다.">
+  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="주로 사용하는 기술과 자료를 참고해 구현한 기술을 구분하고, 프로젝트에서 해결한 문제를 함께 정리했습니다.">
     <DataTable headings={['활용 맥락', '기술']} rows={skills} />
-  </Page>;
+    <section className="section">
+      <h2>개인 프로젝트 적용 경험 · YMS</h2>
+      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills} />
+      <ul className="links">
+        <li><Link to="/projects/yms#verification">YMS 배포와 환경별 검증 기록 보기</Link></li>
+        <li><a href="https://github.com/heebaek200/yms-project/issues/93#issuecomment-7836239587">Google 계정 연결과 재로그인 기록</a></li>
+      </ul>
+    </section>
+  </Page></article>;
 }
 
 /** 작업의 시작, 명세, 리뷰를 연결해 생산성을 높인 실제 과정과 다음 개선 방향을 보여준다. */
@@ -409,7 +434,7 @@ function YmsWireframes() {
       </label>
       <a href={ymsWireframeIndex}>전체 설계 목록 원본(HTML)</a>
     </div>
-    <Gallery items={[current]} kind="design" zoomable />
+    <Gallery items={[current]} kind="design" />
   </section>;
 }
 
@@ -462,7 +487,7 @@ function YmsDetail() {
           <div><dt>총 제작비</dt><dd>40만 원</dd></div>
         </dl>
       </figure>
-      <Gallery items={ymsCaptures} zoomable />
+      <Gallery items={ymsCaptures} />
     </section>
     <section className="section">
       <h2 id="decisions" tabIndex={-1}>기술적 판단</h2>
@@ -578,7 +603,7 @@ function ProjectDetail() {
     <section className="section">
       <h2 id="team" tabIndex={-1}>역할과 팀 성과</h2>
       <DataTable headings={['구분', '기여와 결과']} rows={dossier.roles} />
-      <h3>직접 구현한 백엔드·화면 변경</h3>
+      <h3>담당한 백엔드·화면 개발과 검증</h3>
       <EvidenceLinks items={process.implementation} />
       <EvidenceLinks items={project.evidence} />
     </section>
@@ -615,17 +640,17 @@ function ProjectDetail() {
     </section>
     <section className="section">
       <h2 id="decisions" tabIndex={-1}>기술적 판단과 트러블슈팅</h2>
+      <CaseList items={projectCases} href={(item) => casePath(project.id, item.id)} />
       {featured && <article className="featured-decision">
         <h3><Link to={casePath(project.id, featured.id)}>{featured.title}</Link></h3>
         <p>{featured.problem}</p>
         <DecisionDiagram diagram={featured.diagram} />
         <p>{featured.verification}</p>
       </article>}
-      <CaseList items={projectCases} href={(item) => casePath(project.id, item.id)} />
     </section>
     <section className="section">
       <h2 id="verification" tabIndex={-1}>검증과 다음 개선</h2>
-      <DataTable headings={['테스트 영역', '확인한 동작', '원본']} rows={dossier.qa} />
+      <DataTable headings={['테스트 영역', '확인한 동작', project.id === 'study-room' ? '결과' : '원본']} rows={dossier.qa} />
       <EvidenceLinks items={dossier.qaLinks} />
       <p>{dossier.reflection}</p>
     </section>
@@ -653,6 +678,7 @@ function ExperienceIndex() {
     </nav>
     {(selected ? [selected] : experiences).map((area) => <section className="section" key={area.id}>
       <h2>{area.title}</h2><p>{area.summary}</p><CaseList items={area.items} href={(item) => '/experiences/' + item.id} />
+      {area.id === 'product-data' && <p><Link to="/projects/yms/cases/publication">YMS에서 여러 촬영분과 본편·쇼츠의 게시 이력을 연결한 방법</Link></p>}
     </section>)}
   </Page>;
 }
@@ -686,7 +712,7 @@ function ProjectCaseDetail() {
       <CaseNarrative item={item} />
       <CaseDepth item={item} />
       <EvidenceLinks items={item.evidence} />
-      <Link className="case-return" to={'/projects/' + project.id + (project.id === yms.id ? '#decisions' : '')}>프로젝트의 기술 사례 목록</Link>
+      <Link className="case-return" to={'/projects/' + project.id + '#decisions'}>프로젝트의 기술 사례 목록</Link>
     </Page>
   </article>;
 }
@@ -722,17 +748,33 @@ function LegacyCase() {
 
 /** 화면과 같은 콘텐츠 데이터로 인쇄 가능한 요약을 제공한다. */
 function Print() {
-  return <Page title={profile.name + ' · ' + profile.role} lead={profile.introduction}>
+  // PDF를 내려받아 열어도 각 항목이 실제 배포 사이트로 이어져야 한다.
+  const link = (label: string, path: string): Evidence => ({ label, url: profile.portfolio + '#' + path });
+  const examples: TableRow[] = [
+    ...projects.flatMap((project) => getProjectCases(project.id).slice(0, 1).map((item): TableRow =>
+      [link(item.title, casePath(project.id, item.id)), item.summary])),
+    ...experiences.flatMap((group) => group.items.filter(({ id }) => id !== 'legacy').slice(0, 1).map((item): TableRow =>
+      [link(item.title, '/experiences/' + item.id), item.summary])),
+  ];
+  return <article className="print-summary"><Page title={profile.name + ' · ' + profile.role} lead={profile.introduction}>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
     <section className="section"><h2>개발 방식</h2><PracticePrinciples /></section>
     <section className="section"><h2>경력·자격</h2><DataTable headings={['기간', '역할', '업무']} rows={career} /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>
     <section className="section"><h2>주요 역량</h2><DataTable headings={['활용 맥락', '기술']} rows={skills} /></section>
-    <section className="section"><h2>프로젝트</h2><DataTable headings={['프로젝트', '역할', '내용']} rows={portfolioProjects.map((project) => [project.title, project.team, project.summary])} /></section>
-    <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={[
-      ...projects.flatMap((project) => getProjectCases(project.id).slice(0, 1)),
-      ...experiences.flatMap((group) => group.items.filter(({ id }) => id !== 'legacy').slice(0, 1)),
-    ].map((item) => [item.title, item.summary])} /><p><a href={profile.github}>{profile.github}</a></p></section>
-  </Page>;
+    <section className="section print-projects">
+      <h2>프로젝트</h2>
+      <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
+        [link(project.title, '/projects/' + project.id), project.team, project.contribution])} />
+      <h3>영상 제작 관리 서비스에 적용한 기술</h3>
+      <DataTable headings={['기술', '적용한 작업']} rows={ymsSkills} />
+    </section>
+    <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={examples} /></section>
+    <dl className="print-links">
+      <div><dt>포트폴리오</dt><dd><a href={profile.portfolio}>{profile.portfolio}</a></dd></div>
+      <div><dt>기술 블로그</dt><dd><a href={profile.blog}>{profile.blog}</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href={profile.github}>{profile.github}</a></dd></div>
+    </dl>
+  </Page></article>;
 }
 
 /** 주소로 접근할 수 없는 페이지에서 관련 목록으로 돌아갈 경로를 제공한다. */
