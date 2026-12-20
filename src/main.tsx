@@ -180,24 +180,18 @@ function EvidenceLinks({ items, children }: { items: Evidence[]; children?: Reac
   </ul>;
 }
 
-/** 자동화와 설계를 홈과 인쇄본의 동일한 두 문장으로 소개한다. */
-function IdentityHeadline() {
-  return <h1>{profile.headline.map(({ subject, action }, index) =>
-    <span key={action}>{index > 0 && ' '}{subject} <em>{action}</em>합니다.</span>
-  )}</h1>;
-}
-
 /** 홈에서 개발자의 관점과 그 관점이 발전한 과정부터 소개한다. */
 function Home() {
   return <>
     <header className="hero identity-hero">
-      <p className="eyebrow">{profile.name} · {profile.role} <Link to="/career">{profile.career}</Link></p>
-      <IdentityHeadline />
-      <nav className="identity-actions" aria-label="개발할 때 중요하게 생각하는 것">
-        <Link to="/experiences?area=professional"><strong>반복을 줄이는 방식</strong><span>{profile.automation}</span></Link>
-        <Link to="/productivity"><strong>팀과 함께하는 설계</strong><span>{profile.design}</span></Link>
-        <Link to="/productivity/review-bottleneck"><strong>AI를 쓰는 원칙</strong><span>{profile.review}</span></Link>
-      </nav>
+      <p className="eyebrow">{profile.name} · {profile.role}</p>
+      <h1>{profile.headline.map((line, index) => <span key={line}>{index === 0 ? '' : ' '}{line}</span>)}</h1>
+      <p className="lead">{profile.introduction} <strong>{profile.design}</strong></p>
+      <div className="identity-actions">
+        <Link className="primary-link" to="/productivity">설계와 AI 활용</Link>
+        <Link to="/experiences?area=professional">현업 자동화 사례</Link>
+        <Link to="/career">경력과 역할</Link>
+      </div>
       <div className="identity-portrait">
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
       </div>
@@ -367,7 +361,7 @@ function Productivity() {
   return <article className="design-practice">
     <header className="page-heading">
       <h1>설계와 AI 활용</h1>
-      <p className="lead"><strong>팀원 모두가 같은 시스템을 떠올릴 수 있도록 함께 설계합니다.</strong> 한 화면을 보며 사용자의 일을 처음부터 끝까지 따라갑니다. 각자 맡은 기능이 어디서 이어지는지, 업무 규칙이 바뀌면 어떤 화면과 데이터가 함께 달라지는지 정합니다.</p>
+      <p className="lead"><strong>{profile.design}</strong> 한 화면을 보며 사용자의 일을 처음부터 끝까지 따라갑니다. 각자 맡은 기능이 어디서 이어지는지, 업무 규칙이 바뀌면 어떤 화면과 데이터가 함께 달라지는지 정합니다.</p>
       <p>설계에서 정한 규칙은 구현을 맡기고 검토하는 기준으로도 씁니다. AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각하고, 그 상황을 재현해 설계대로 동작하는지 확인합니다.</p>
     </header>
     <section className="section workflow-overview">
@@ -920,11 +914,11 @@ function Print() {
   return <article className="print-summary">
     <header className="page-heading">
       <p className="eyebrow">{profile.name} · {profile.role} · {profile.career}</p>
-      <IdentityHeadline />
+      <h1>{profile.headline.join(' ')}</h1>
     </header>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
     <section className="section"><h2>설계와 AI 활용</h2>
-      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할에서 반복하던 일을 줄이고 싶어 개발로 돌아왔습니다. YMS에서는 제작부터 정산까지 업무 흐름을 직접 설계했습니다. {profile.review}</p>
+      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할에서 반복하던 일을 줄이고 싶어 개발로 돌아왔습니다. YMS에서는 제작부터 정산까지 업무 흐름을 직접 설계했습니다. AI를 활용해 구현한 결과를 리뷰와 테스트로 검증합니다.</p>
     </section>
     <section className="section"><h2>반복 업무를 줄인 범위</h2><PracticePrinciples linked={false} /></section>
     <section className="section"><h2>경력·자격</h2><CareerSummary /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>

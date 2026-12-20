@@ -35,14 +35,10 @@ const study = 'https://github.com/heebaek200/study_room_reservation';
 export const profile = {
   name: '이희백',
   role: '풀스택 웹 개발자',
-  headline: [
-    { subject: '반복되는 일을', action: '자동화' },
-    { subject: '시스템 전체를', action: '설계' },
-  ],
+  headline: ['반복되는 일을 보면,', '자동화할 방법부터 찾습니다.'],
   career: '일본 업무 시스템 개발 6년 6개월',
-  automation: '사용자의 업무든 팀의 개발 과정이든, 같은 일을 왜 또 해야 하는지부터 묻습니다. 한 번 자동화한 뒤에도 다음에 줄일 일을 찾는 게 즐겁습니다.',
-  design: '팀원들과 같은 화면을 보며 업무 흐름을 처음부터 끝까지 짚습니다. 그 흐름에 맞춰 화면과 API, 데이터 구조부터 검증과 배포까지 설계합니다.',
-  review: 'AI가 쓴 코드는 일단 의심합니다. 틀릴 수 있는 조건을 직접 재현합니다.',
+  introduction: '일본 IT 기업에서 6년 6개월간 업무 시스템을 개발하고 유지보수했습니다.',
+  design: '팀원 모두가 같은 시스템을 떠올릴 수 있도록 함께 설계합니다.',
   github: 'https://github.com/heebaek200',
   blog: 'https://heebaek.tistory.com/',
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',

@@ -3,19 +3,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: clamp(1rem, 3vw, 2.35rem);
-  container-type: inline-size;
 }
-.identity-hero > :is(h1, .identity-actions) { grid-column: 1 / -1; }
-.identity-hero .eyebrow {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .1rem 1rem;
-  word-break: keep-all;
-}
-.identity-hero .eyebrow a { font-weight: 550; color: var(--muted); font-size: .94rem; }
+.identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1 / -1; }
+.identity-hero .eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
 .identity-portrait {
   grid-column: 2;
   grid-row: 1;
@@ -29,45 +19,44 @@
 }
 .identity-portrait img { display: block; width: 100%; height: auto; border-radius: .25rem; }
 .identity-hero h1 {
-  font-size: min(7.4cqw, 3.25rem);
-  line-height: 1.27;
-  align-self: center;
+  max-width: 16em;
+  font-size: clamp(2.15rem, 4.3vw, 3.85rem);
+  text-wrap: balance;
 }
 .identity-hero h1 span { display: block; }
-.identity-hero h1 em, .print-summary h1 em { color: var(--accent); font-style: normal; }
-@media (min-width: 43rem) {
-  .hero.identity-hero > h1 { grid-column: 1; font-size: min(5.55cqw, 3.15rem); }
-  .identity-portrait { grid-row: 1 / span 2; width: min(17cqw, 9rem); padding: .35rem; }
+.identity-hero .lead { max-width: 45rem; }
+.identity-hero .lead strong { display: block; }
+@media (min-width: 68rem) {
+  .identity-hero > :is(h1, .lead, .identity-actions) { grid-column: 1; }
+  .identity-portrait { grid-row: 1 / span 4; width: clamp(8.75rem, 12vw, 10rem); padding: .4rem; }
+  .identity-hero h1 { font-size: clamp(2.65rem, 3.65vw, 3.15rem); }
 }
-
-/* 사례를 열기 전에도 자동화 대상과 전체 설계 범위, AI 사용 원칙이 읽히도록 한다. */
-.identity-actions { border-block: 1px solid var(--line); margin-top: 1.15rem; }
-.identity-actions a {
-  display: grid;
-  grid-template-columns: 10rem 1fr auto;
-  gap: .2rem 1.3rem;
+.identity-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: .72rem .1rem;
-  color: var(--ink);
+  gap: .8rem 1.4rem;
+  margin-top: 1.85rem;
+}
+.primary-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: .55rem 1.15rem;
+  border-radius: .4rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
   text-decoration: none;
-  word-break: keep-all;
-  text-wrap: pretty;
 }
-.identity-actions a + a { border-top: 1px solid var(--line); }
-.identity-actions a::after { content: '→'; color: var(--accent); font-size: 1.25rem; line-height: 1; }
-.identity-actions strong { color: var(--accent); font-size: 1.04rem; letter-spacing: -.03em; }
-.identity-actions a:is(:hover, :focus-visible) strong { text-decoration: underline; }
-@media (max-width: 43rem) {
-  .identity-actions { margin-top: .65rem; }
-  .identity-actions a { display: block; padding-block: .6rem; font-size: .94rem; line-height: 1.53; }
-  .identity-actions strong { margin-right: .6rem; font-size: inherit; }
-  .identity-actions strong::after { content: ' →'; }
-  .identity-actions a::after { content: none; }
-}
+.primary-link:hover { text-decoration: underline; }
+
+/* 작은 화면에서도 제목 두 줄과 주요 탐색 링크를 함께 읽을 수 있게 한다. */
 @media (max-width: 32rem) {
-  .identity-hero { row-gap: .5rem; }
-  .identity-portrait { width: 4rem; }
-  .identity-hero .eyebrow a { font-size: .85rem; }
+  .identity-hero h1 { font-size: clamp(1.3rem, 6.55vw, 2.15rem); }
+  .identity-actions { gap: .5rem; margin-top: 1.35rem; font-size: clamp(.875rem, 3.9vw, 1rem); }
+  .identity-actions .primary-link { padding-inline: .55rem; }
+  .identity-actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
 .identity-practice {
   padding: clamp(1.2rem, 4vw, 2.5rem);
@@ -136,7 +125,7 @@
 /* 설계와 AI 활용을 한 눈에 살펴보고 각 프로토콜과 실제 설계 원문으로 이동한다. */
 .design-practice { word-break: keep-all; overflow-wrap: anywhere; }
 .design-practice .lead { max-width: 47rem; }
-.design-practice .lead strong { color: var(--ink); }
+.identity-hero .lead strong, .design-practice .lead strong { color: var(--ink); }
 .design-practice .section h2, .design-practice .section h3 { text-wrap: balance; }
 .design-practice .section > h3 { margin: 1.5rem 0 .5rem; }
 .design-practice .workflow-overview { border-top: 0; padding-top: 0; margin-block: 2rem; }
