@@ -8,8 +8,10 @@ export function mediaPath(key: string, extension = 'webp') {
 }
 
 /** 정지 프레임은 본문에 유지하고 확대 또는 시연은 요청 시에만 연다. */
-function Exhibit({ item, document = false }: { item: Capture; document?: boolean }) {
+function Exhibit({ item, document, zoomable }: { item: Capture; document: boolean; zoomable: boolean }) {
   const titleId = useId();
+  const descriptionId = useId();
+  const [fit, setFit] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -17,7 +19,14 @@ function Exhibit({ item, document = false }: { item: Capture; document?: boolean
   const [motionFailed, setMotionFailed] = useState(false);
   const imageSource = mediaPath(item.key, item.extension);
 
+  const description = <>
+    {item.context && <span className="exhibit-context">{item.context}</span>}
+    <span>{item.caption}</span>{item.source && <> <a href={item.source}>원본</a></>}
+  </>;
+
+  /** 다시 열면 스크롤과 배율을 최초 확대 상태로 되돌린다. */
   function show() {
+    setFit(false);
     setMotionFailed(false);
     setOpen(true);
     dialog.current?.showModal();
@@ -30,24 +39,40 @@ function Exhibit({ item, document = false }: { item: Capture; document?: boolean
         <img loading="lazy" decoding="async" src={imageSource} alt={item.label} onError={() => setFailed(true)} />
         <span className="exhibit-action" aria-hidden="true">{item.motion ? '시연 보기' : '이미지 확대'}</span>
       </button>}
-    <figcaption><strong>{item.label}</strong><span>{item.caption}</span>{item.source && <> <a href={item.source}>원본</a></>}</figcaption>
-    <dialog ref={dialog} className="exhibit-dialog" data-document={document || undefined} aria-labelledby={titleId} onClose={() => {
-      setOpen(false);
-      trigger.current?.focus();
-    }}>
-      <header><h2 id={titleId}>{item.label}</h2><form method="dialog"><button>닫기</button></form></header>
+    <figcaption><strong>{item.label}</strong>{description}</figcaption>
+    <dialog ref={dialog} className="exhibit-dialog" data-document={document || undefined} data-zoomable={zoomable || undefined}
+      aria-labelledby={titleId} aria-describedby={zoomable ? descriptionId : undefined} onClose={() => {
+        setOpen(false);
+        trigger.current?.focus();
+      }}>
+      <header>
+        <h2 id={titleId}>{item.label}</h2>
+        <form method="dialog" className={zoomable ? 'exhibit-tools' : undefined}>
+          {zoomable && <button type="button" onClick={() => setFit(!fit)}>{fit ? '확대 보기' : '전체 보기'}</button>}
+          <button>닫기</button>
+        </form>
+      </header>
       {open && (item.motion
         ? motionFailed ? <p role="status">시연을 재생할 수 없습니다. {item.source && <a href={item.source}>원본 보기</a>}</p>
           : <video controls playsInline preload="metadata" poster={imageSource} src={mediaPath(item.key, 'mp4')} aria-label={item.label + ' 녹화 화면'} onError={() => setMotionFailed(true)} />
-        : <img src={imageSource} alt={item.label} />)}
+        : zoomable
+          ? <div className="exhibit-viewport" data-fit={fit || undefined} tabIndex={0} role="region" aria-label={item.label + ' 이미지'}>
+            <img src={imageSource} alt={item.label} />
+          </div>
+          : <img src={imageSource} alt={item.label} />)}
+      {open && zoomable && <p className="exhibit-description" id={descriptionId}>{description}</p>}
     </dialog>
   </figure>;
 }
 
 /** 시연과 관리 증빙을 원본 출처와 함께 전시한다. */
-export function Gallery({ items, kind = 'features' }: { items: Capture[]; kind?: 'features' | 'records' | 'setup' | 'design-index' | 'design' }) {
+export function Gallery({ items, kind = 'features', zoomable = false }: {
+  items: Capture[];
+  kind?: 'features' | 'records' | 'setup' | 'design-index' | 'design';
+  zoomable?: boolean;
+}) {
   const document = kind === 'design-index' || kind === 'design';
-  return <div className="exhibit-grid" data-gallery={kind}>{items.map((item) => <Exhibit key={item.key} item={item} document={document} />)}</div>;
+  return <div className="exhibit-grid" data-gallery={kind}>{items.map((item) => <Exhibit key={item.key} item={item} document={document} zoomable={zoomable} />)}</div>;
 }
 
 /** 성장 전체 영상은 선택한 시점에 로드하며 원본 링크를 유지한다. */

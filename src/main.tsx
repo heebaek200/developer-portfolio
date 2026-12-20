@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type Project } from './content';
 import { dossiers, getProjectCases, type Capture } from './casebook';
-import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections } from './yms';
+import { yms, ymsCaptures, ymsCover, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -89,7 +89,8 @@ function SiteOutline({ pathname }: { pathname: string }) {
 /** 공통 탐색과 페이지 이동 시 문서 제목 및 본문 포커스를 관리한다. */
 function Layout() {
   const [theme, setTheme] = useState(readTheme);
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const sectionVisit = hash && key;
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -98,10 +99,19 @@ function Layout() {
   useEffect(() => {
     const title = main.current?.querySelector('h1')?.textContent;
     document.title = pathname === '/' || !title ? '이희백 · 개발자 포트폴리오' : title + ' · 이희백';
-    if (first.current) { first.current = false; return; }
+    const initial = first.current;
+    first.current = false;
+    // 해시 라우터 안의 절 링크는 페이지를 다시 열어도 읽던 제목에 포커스를 둔다.
+    const section = hash && document.getElementById(hash.slice(1));
+    if (section && main.current?.contains(section)) {
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (initial) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, hash, sectionVisit]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -152,8 +162,11 @@ function Page({ title, lead, children }: { title: string; lead?: string; childre
 }
 
 /** 외부 근거는 해당 사례와 함께 탐색할 수 있게 표시한다. */
-function EvidenceLinks({ items }: { items: Evidence[] }) {
-  return !!items.length && <ul className="links">{items.map((item) => <li key={item.url}><a href={item.url}>{item.label}</a></li>)}</ul>;
+function EvidenceLinks({ items, children }: { items: Evidence[]; children?: ReactNode }) {
+  return !!items.length && <ul className="links">
+    {items.map((item) => <li key={item.url}><a href={item.url}>{item.label}</a></li>)}
+    {children}
+  </ul>;
 }
 
 /** 홈에서 개발자의 관점과 그 관점이 발전한 과정부터 소개한다. */
@@ -381,6 +394,25 @@ function Projects() {
   </Page>;
 }
 
+/** HTML 설계 원본에서 캡처한 화면을 선택해 실제 기능 화면과 비교한다. */
+function YmsWireframes() {
+  const [selected, setSelected] = useState('yms-wireframes/scr-08-project-detail');
+  const current = ymsWireframes.find((screen) => screen.key === selected) ?? ymsWireframes[0];
+  return <section className="section yms-wireframes">
+    <h2 id="wireframes" tabIndex={-1}>화면 와이어프레임</h2>
+    <p>구현에 앞서 작업 상태와 팀원 권한에 따라 어떤 버튼을 보여 줄지 HTML로 설계했습니다.</p>
+    <div className="wireframe-select">
+      <label>설계 화면
+        <select value={current.key} onChange={(event) => setSelected(event.target.value)}>
+          {ymsWireframes.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      <a href={ymsWireframeIndex}>전체 설계 목록 원본(HTML)</a>
+    </div>
+    <Gallery items={[current]} kind="design" zoomable />
+  </section>;
+}
+
 /** 검수한 한 건이 작업자 정산과 영상 손익으로 이어지는 과정을 설계부터 보여준다. */
 function YmsDetail() {
   return <article className="yms-detail"><Page title={yms.title} lead="지난달에 검수를 마친 편집비가 이번 정산에 들어갔을까? 영상을 한 편 더 만들면 얼마가 들까?">
@@ -390,7 +422,9 @@ function YmsDetail() {
     <section className="section">
       <h2 id="design" tabIndex={-1}>한 사람, 두 제작팀, 서로 다른 권한</h2>
       <p>처음에는 채널과 수익 설정을 개인 프로필에 두었습니다. 실제 배포를 준비하면서 제가 직접 채널을 운영하는 동시에 다른 팀의 편집도 맡았던 상황을 설계에 대입해 봤습니다.</p>
-      <EvidenceLinks items={yms.evidence} />
+      <EvidenceLinks items={yms.evidence}>
+        <li><Link to="#wireframes">화면 와이어프레임</Link></li>
+      </EvidenceLinks>
       <DataTable headings={['구분', '내 채널을 운영할 때', '다른 팀의 편집을 맡을 때']} rows={[
         ['직무', '영상 편집자 · 담당자 검색에 사용', '같은 프로필로 작업에 참여'],
         ['제작팀', '소유자로서 팀 장부와 정산 관리', '일반 멤버로서 본인 정산 조회'],
@@ -398,6 +432,7 @@ function YmsDetail() {
       ]} />
       <p>채널과 장부는 제작팀에 귀속시켰습니다. React와 TypeScript로 만든 화면에서는 팀을 바꿀 때 이전 팀의 화면 상태와 늦게 도착한 응답을 버립니다. 관리자가 다른 팀에 일반 멤버로 들어가면 새 팀의 일정만 보이고 이전 팀의 운영 현황은 사라집니다.</p>
     </section>
+    <YmsWireframes />
     <section className="section">
       <h2 id="process" tabIndex={-1}>화면에서 발견한 질문을 서버의 규칙으로</h2>
       <ol className="process-steps">
@@ -407,7 +442,10 @@ function YmsDetail() {
           <p>YMS에서 먼저 써 본 이슈와 PR, 와이어프레임, 공통 API 클라이언트를 공동 육성 팀에 적용했습니다. 팀원들이 서버 구현을 기다리는 동안 화면을 만들 수 있도록 Mock과 실제 연동 예제를 함께 공유했습니다.</p></li>
         <li><h3>백엔드 · 구현과 리뷰에서 같은 명세 참조</h3>
           <p>팀에서 응답 필드 하나를 바꿀 때마다 여러 이슈를 고쳤습니다. 이후 YMS에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
-          <p>탈퇴와 멤버 제외 양쪽에서 인계를 확인할 시점, 예외와 트랜잭션 범위를 먼저 정하고 AI에 백엔드 구현을 맡겼습니다. 리뷰에서는 외부 API의 응답을 기다리는 동안 권한이 바뀔 수 있어 저장 직전에 권한을 다시 확인하도록 보완했습니다.</p></li>
+          <p>탈퇴와 멤버 제외 시 소유권을 다시 확인할 시점, 예외 처리와 트랜잭션 범위를 정했습니다. 이 명세를 바탕으로 AI에 백엔드 구현을 한 번에 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤에는 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p></li>
+        <li><h3>회귀 테스트 · YouTube 응답을 기다리던 중 권한이 바뀐다면</h3>
+          <p>같은 게시물의 지표를 두 사람이 동시에 요청하면 진행 중인 YouTube 조회를 공유하도록 설계했습니다. 리뷰 과정에서 첫 요청자가 응답을 기다리다 권한을 잃을 수 있어, 저장 직전에 각 요청자의 권한을 다시 확인하도록 보완했습니다.</p>
+          <p>서버 회귀 테스트로 첫 요청자의 권한이 사라지는 상황을 재현했습니다. 외부 조회는 한 번만 이뤄졌고, 권한이 있는 두 번째 요청자가 그 결과를 저장했습니다.</p></li>
       </ol>
       <EvidenceLinks items={ymsProcess} />
     </section>
@@ -424,7 +462,7 @@ function YmsDetail() {
           <div><dt>총 제작비</dt><dd>40만 원</dd></div>
         </dl>
       </figure>
-      <Gallery items={ymsCaptures} />
+      <Gallery items={ymsCaptures} zoomable />
     </section>
     <section className="section">
       <h2 id="decisions" tabIndex={-1}>기술적 판단</h2>
@@ -438,8 +476,11 @@ function YmsDetail() {
       <EvidenceLinks items={ymsOperations} />
       <div className="table-scroll"><table>
         <thead><tr><th>환경과 기록</th><th>확인한 동작</th></tr></thead>
-        <tbody>{ymsResults.map(({ environment, result, evidence }) => <tr key={environment}>
-          <th scope="row">{environment}<a href={evidence.url}>{evidence.label}</a></th>
+        <tbody>{ymsResults.map(({ environment, release, result, evidence }) => <tr key={environment}>
+          <th scope="row">{environment}
+            {release && <a href={release.url}>배포 <code>{release.label}</code></a>}
+            <a href={evidence.url}>{evidence.label}</a>
+          </th>
           <td>{result}</td>
         </tr>)}</tbody>
       </table></div>
@@ -645,7 +686,7 @@ function ProjectCaseDetail() {
       <CaseNarrative item={item} />
       <CaseDepth item={item} />
       <EvidenceLinks items={item.evidence} />
-      <Link to={'/projects/' + project.id}>프로젝트의 기술 사례 목록</Link>
+      <Link className="case-return" to={'/projects/' + project.id + (project.id === yms.id ? '#decisions' : '')}>프로젝트의 기술 사례 목록</Link>
     </Page>
   </article>;
 }

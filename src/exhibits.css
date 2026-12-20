@@ -120,6 +120,53 @@
 .exhibit-dialog[data-document] header { position: sticky; top: 0; padding-block: .35rem; background: var(--paper); }
 .exhibit-dialog[data-document] img { width: 100%; max-height: none; }
 
+/* 포커스를 받는 순간 진입 애니메이션이 풀리면 누른 링크 밖에서 클릭이 끝날 수 있다. */
+.yms-detail .section :is(.links, .case-list > li, .exhibit, .yms-verification .table-scroll) { animation: none; }
+
+/* YMS 설계 원본을 고를 때 미리보기 높이를 유지해 뒤쪽 사례의 위치가 바뀌지 않게 한다. */
+.wireframe-select, .wireframe-select label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.wireframe-select { justify-content: space-between; gap: .75rem 1.5rem; }
+.wireframe-select select {
+  max-width: 100%;
+  padding: .5rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+}
+.yms-wireframes .exhibit-trigger img { aspect-ratio: 1200 / 989; }
+.yms-verification code { white-space: nowrap; font-size: 1em; }
+@media print {
+  .wireframe-select label, .case-yms .case-return { display: none; }
+  .yms-detail .process-steps li { break-inside: avoid; }
+}
+
+/* 확대창 안에서만 원본을 이동한다. 캡션과 닫기는 스크롤 영역 밖에 둔다. */
+.exhibit-context { display: block; font-size: .83rem; color: var(--muted); }
+.exhibit-dialog[data-zoomable] {
+  width: min(96vw, 76rem);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: clamp(.6rem, 2vw, 1rem);
+}
+.exhibit-dialog[data-zoomable][open] { display: flex; flex-direction: column; }
+.exhibit-dialog[data-zoomable] header { flex-wrap: wrap; gap: .5rem; }
+.exhibit-dialog[data-zoomable] h2 { font-size: clamp(1rem, 3vw, 1.35rem); }
+.exhibit-tools { display: flex; gap: .45rem; margin-left: auto; }
+.exhibit-tools button { font-size: .875rem; min-height: 44px; padding: .35rem .65rem; }
+.exhibit-viewport { min-height: 8rem; overflow: auto; overscroll-behavior: contain; background: var(--surface); }
+.exhibit-viewport:focus-visible { outline-offset: -2px; }
+.exhibit-dialog[data-zoomable] .exhibit-viewport img { width: 100%; min-width: 56rem; max-width: none; max-height: none; }
+.exhibit-dialog[data-zoomable] .exhibit-viewport[data-fit] img { width: auto; min-width: 0; max-width: 100%; max-height: min(60dvh, 94dvh - 12rem); }
+.exhibit-description { margin: .6rem 0 0; font-size: .875rem; }
+@media (max-width: 40rem) {
+  .exhibit-dialog[data-zoomable] header { gap: .25rem; margin-bottom: .5rem; }
+  .exhibit-viewport:not([data-fit]) + .exhibit-description .exhibit-context::after { content: ' · 밀어서 이동'; }
+  .exhibit-dialog[data-zoomable] h2 { min-width: 0; flex: 1; line-height: 1.4; }
+  .exhibit-tools button { padding-inline: .5rem; }
+}
+
 /* 비교는 나란히, 시퀀스는 차례가 맞는 두 요청 열로 표현한다. */
 .decision-diagram, .runtime-chart { margin: 1.6rem 0; padding: clamp(.8rem, 2vw, 1.3rem); border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); }
 .decision-diagram figcaption, .runtime-chart figcaption { color: var(--ink); font-size: 1rem; font-weight: 750; margin: 0 0 .9rem; }
