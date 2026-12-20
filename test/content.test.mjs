@@ -22,9 +22,10 @@ test('공개 근거는 HTTPS와 설명을 사용한다', () => {
 });
 
 test('YMS 시연 화면은 공개 원본과 로컬 사본을 함께 제공한다', () => {
-  assert.equal(ymsCaptures.length, 6);
-  assert.equal(new Set(ymsCaptures.map(({ key }) => key)).size, 6);
-  for (const capture of ymsCaptures) {
+  const captures = Object.values(ymsCaptures).flat();
+  assert.equal(captures.length, 8);
+  assert.equal(new Set(captures.map(({ key }) => key)).size, 8);
+  for (const capture of captures) {
     assert.match(capture.source, /^https:\/\/github\.com\/heebaek200\/yms-project\/blob\/[a-f0-9]{40}\/docs\/images\/scenarios\//);
     assert.ok(existsSync(new URL('../public/evidence/' + capture.key + '.' + capture.extension, import.meta.url)));
     assert.ok(capture.label && capture.caption);

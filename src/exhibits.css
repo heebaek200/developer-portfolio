@@ -42,6 +42,11 @@
 .yms-cost dd { margin: 0; font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .yms-cost dl > div:last-child :is(dt, dd) { color: var(--accent); font-weight: 750; }
 .yms-detail, .case-yms { word-break: keep-all; overflow-wrap: anywhere; }
+/* 제작 과정에서 생긴 질문과 그 판단을 보여 주는 화면이 이어지도록 간격을 조절한다. */
+.yms-detail .section > :is(h2, h3) { text-wrap: balance; }
+.yms-scenario > h3 { margin-top: 2.5rem; }
+.yms-scenario > .meta { margin-top: 2rem; font-size: .92rem; }
+.yms-detail .section > .exhibit-grid[data-gallery="features"] { margin-top: 1rem; }
 .yms-verification th:first-child { width: 27%; }
 .yms-verification th a { display: block; font-size: .9rem; font-weight: 500; }
 .case-yms .state-transitions th:first-child { min-width: 5rem; }

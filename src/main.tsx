@@ -470,49 +470,34 @@ function YmsWireframes() {
   </section>;
 }
 
-/** 검수한 한 건이 작업자 정산과 영상 손익으로 이어지는 과정을 설계부터 보여준다. */
-function YmsDetail() {
-  return <article className="yms-detail"><Page title={yms.title} lead="지난달에 검수를 마친 편집비가 이번 정산에 들어갔을까? 영상을 한 편 더 만들면 얼마가 들까?">
-    <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
-    <p>약 6년간 채널 운영과 프리랜서 편집을 병행하며 두 질문을 자주 했습니다. YMS(YouTube Management System)에서는 검수를 마친 한 건의 작업으로 편집자의 정산액과 운영자의 제작비를 함께 계산합니다.</p>
-    <CaseShortcuts project={yms.id} />
-    <ProjectSections sections={ymsSections} />
-    <section className="section">
-      <h2 id="design" tabIndex={-1}>한 사람, 두 제작팀, 서로 다른 권한</h2>
-      <p>처음에는 채널과 수익 설정을 개인 프로필에 두었습니다. 실제 배포를 준비하면서 제가 직접 채널을 운영하는 동시에 다른 팀의 편집도 맡았던 상황을 설계에 대입해 봤습니다.</p>
-      <EvidenceLinks items={yms.evidence}>
-        <li><Link to="#wireframes">화면 와이어프레임</Link></li>
-      </EvidenceLinks>
-      <DataTable headings={['구분', '내 채널을 운영할 때', '다른 팀의 편집을 맡을 때']} rows={[
-        ['직무', '영상 편집자 · 담당자 검색에 사용', '같은 프로필로 작업에 참여'],
-        ['제작팀', '소유자로서 팀 장부와 정산 관리', '일반 멤버로서 본인 정산 조회'],
-        ['프로젝트', '참여한 프로젝트에서 채팅', '참여 권한에 따라 편집(EDIT) 또는 조회(VIEW)'],
-      ]} />
-      <p>채널과 장부는 제작팀에 귀속시켰습니다. React와 TypeScript로 만든 화면에서는 팀을 바꿀 때 이전 팀의 화면 상태와 늦게 도착한 응답을 버립니다. 관리자가 다른 팀에 일반 멤버로 들어가면 새 팀의 일정만 보이고 이전 팀의 운영 현황은 사라집니다.</p>
-    </section>
-    <YmsWireframes />
-    <section className="section">
-      <h2 id="process" tabIndex={-1}>화면에서 발견한 질문을 서버의 규칙으로</h2>
-      <ol className="process-steps">
-        <li><h3>프론트엔드 · 이슈에서 사용 흐름 구체화</h3>
-          <p>화면별 이슈를 만들고 Mock으로 멤버 목록과 프로젝트 상세를 연결해 보다가, 소유자가 팀을 떠나기 전에 누가 프로젝트를 넘겨받을지 빠져 있다는 걸 발견했습니다. 인계 조건을 이슈에 정리하고 멤버 목록에서 해당 프로젝트를 열 수 있게 했습니다.</p></li>
-        <li><h3>팀 적용 · 화면과 서버 작업을 병렬로</h3>
-          <p>YMS에서 먼저 써 본 이슈와 PR, 와이어프레임, 공통 API 클라이언트를 공동 육성 팀에 적용했습니다. 팀원들이 서버 구현을 기다리는 동안 화면을 만들 수 있도록 Mock과 실제 연동 예제를 함께 공유했습니다.</p></li>
-        <li><h3>백엔드 · 구현과 리뷰에서 같은 명세 참조</h3>
-          <p>팀에서 응답 필드 하나를 바꿀 때마다 여러 이슈를 고쳤습니다. 이후 YMS에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
-          <p>탈퇴와 멤버 제외 시 소유권을 다시 확인할 시점, 예외 처리와 트랜잭션 범위를 정했습니다. 이 명세를 바탕으로 AI에 백엔드 구현을 한 번에 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤에는 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p></li>
-        <li><h3 id="review" tabIndex={-1}>AI 코드 리뷰 · YouTube 조회 도중 권한이 바뀐다면?</h3>
-          <p>같은 게시물의 지표를 두 사람이 요청하면 YouTube 조회는 한 번이면 충분합니다. 그런데 첫 요청자가 권한을 잃었다고 조회 결과까지 버리면, 여전히 권한이 있는 두 번째 요청자도 작업을 마칠 수 없습니다.</p>
-          <p>저는 두 사람이 조회 결과만 공유하고, 저장 직전에 각자의 권한을 다시 확인하도록 기준을 정했습니다. 이 기준으로 AI에 구현 보완과 테스트 추가를 요청했습니다.</p>
-          <p>서버 회귀 테스트에서 첫 요청자의 권한을 회수했습니다. 외부 조회는 한 번이었고, 뒤늦게 합류한 두 번째 요청자가 결과를 저장했습니다. 요청자가 한 명뿐일 때는 권한을 잃으면 아무것도 저장되지 않았습니다.</p>
-          <EvidenceLinks items={ymsSync} /></li>
-      </ol>
-      <EvidenceLinks items={ymsProcess} />
-    </section>
+/** 채널을 운영하고 외주 편집을 하며 겪은 문제에 당시의 설계 결정과 시연 화면을 연결한다. */
+function YmsProductionStory() {
+  return <>
     <section className="section yms-scenario">
-      <h2 id="screens" tabIndex={-1}>실제 기능 화면</h2>
-      <h3>‘연남동 독립서점’ 한 편의 제작비</h3>
-      <p>가상 제작팀이 편집본을 검수하고 작업자별 정산을 확정하는 과정입니다. 로컬 시연 계정과 예시 데이터를 사용했습니다.</p>
+      <h2 id="screens" tabIndex={-1}>다음 편에도 2주를 쓸 만할까?</h2>
+      <p>18명이 함께한 방송을 편집한 적이 있습니다. 각자 녹화한 원본 17개, 약 68시간 분량을 대조해 20분짜리 영상 두 편을 만들었습니다. 약 2주를 들였는데 조회수는 기대에 못 미쳤습니다.</p>
+      <p>다음에는 시청자 반응이 좋았던 장면부터 골라 10분짜리 하이라이트를 만들었습니다. 일주일 만에 조회수가 수십만 회에 이르렀습니다.</p>
+      <p><strong>어떤 장면을 살릴지는 알겠는데, 편집에 얼마까지 써도 될지는 여전히 몰랐습니다.</strong> 처음에는 조회수에 단가를 곱해 예상 수익을 보여 주려 했습니다. 그런데 이 계산에는 협찬으로 받은 돈도, 편집에 쓴 돈도 빠져 있었습니다.</p>
+      <p>YMS에서는 소재를 고를 때 게시물별 조회수·좋아요·댓글을 봅니다. 예산을 잡을 때는 장부에 기록한 수익에서 직접 비용과 검수한 작업비를 뺀 손익을 확인합니다.</p>
+      <p><Link to="/projects/yms/cases/budget">협찬 한 건으로 여러 편을 만들 때 손익 계산하기</Link></p>
+      <p className="meta">아래는 가상 제작팀 ‘모먼트’의 ‘연남동 독립서점’ 편을 사용한 로컬 시연입니다. YouTube 지표는 모의 응답입니다.</p>
+      <Gallery items={ymsCaptures.budget} />
+      <h3>첫 설계대로라면 두 번째 영상을 어디에 넣을까?</h3>
+      <p>첫 설계에서는 프로젝트마다 YouTube 주소를 하나만 연결할 수 있었습니다. 제가 편집했던 합동 방송만 대입해 봐도 한 번의 촬영에서 완성본이 두 편 나왔습니다. 반대로 여러 날 찍은 장면을 한 편으로 합치기도 합니다.</p>
+      <p>작업과 비용은 제작 프로젝트에 두고, 여러 프로젝트와 여러 완성본을 서로 연결했습니다. 같은 영상을 다시 올린 경우에는 이전 게시물과 당시 반응까지 남겼습니다.</p>
+      <p><Link to="/projects/yms/cases/publication">촬영분과 본편·쇼츠, 재업로드를 구분한 설계</Link></p>
+    </section>
+    <section className="section">
+      <h2>오늘 마감인 편집본, 지금 누구 차례일까?</h2>
+      <p>채널을 운영할 때 매일 관련 채널 약 200개를 살펴보고 참고할 장면을 기록했습니다. 저녁에는 진행 중인 편집과 마감할 일을 다시 모아 한 주의 일정을 정리했습니다.</p>
+      <p>편집본을 넘기면 저는 검수를 기다리고 운영자는 영상을 확인해야 합니다. 이때 편집자가 검수를 요청한 기록이 곧바로 운영자의 검수 목록과 두 사람이 보는 일정에 반영되도록 했습니다. 편집자는 같은 달력에서 자기 작업만 추려 볼 수 있습니다.</p>
+      <p><Link to="/projects/yms/cases/schedule">달력에 보여도 오늘 마감에서는 빼야 하는 작업</Link></p>
+      <Gallery items={ymsCaptures.schedule} />
+    </section>
+    <section className="section">
+      <h2>편집자에게는 22만 원, 운영자에게는 얼마일까?</h2>
+      <p>외주 편집을 맡으면 검수를 마친 작업 중 어디까지 이번 정산에 들어갔는지 궁금했습니다. 제 채널에서 다음 영상을 기획할 때는 아직 송금하지 않은 편집비까지 알아야 했습니다.</p>
+      <p>‘연남동 독립서점’ 편에서 책 제목이 보이는 장면을 2초 늘리고 검수를 통과하면 편집비 22만 원이 정산 대상이 됩니다. 운영자는 같은 작업을 포함해 한 편에 모두 40만 원을 썼다는 걸 바로 알 수 있습니다.</p>
       <figure className="yms-cost">
         <figcaption>검수를 마친 작업비와 장부에 입력한 직접 비용</figcaption>
         <dl>
@@ -522,16 +507,68 @@ function YmsDetail() {
           <div><dt>총 제작비</dt><dd>40만 원</dd></div>
         </dl>
       </figure>
-      <Gallery items={ymsCaptures} />
+      <p>송금이 다음 달로 넘어가도 제작비는 검수를 마친 달에 한 번만 잡습니다. 외부에서 송금을 마치면 YMS에는 지급 사실을 기록합니다.</p>
+      <p><Link to="/projects/yms/cases/settlement">11월에 끝낸 편집비를 12월에 보낼 때 중복을 막는 방법</Link></p>
+      <Gallery items={ymsCaptures.payment} />
+    </section>
+  </>;
+}
+
+/** 제작 현장에서 나온 질문부터 권한 설계, 개발 과정과 배포 검증까지 보여준다. */
+function YmsDetail() {
+  return <article className="yms-detail"><Page title={yms.title} lead="저녁마다 이번 주 마감표를 다시 썼습니다. 편집하면서 남긴 기록을 그대로 일정표로 쓸 수 없을까 생각했습니다.">
+    <p>약 6년간 제 유튜브 채널을 운영하면서 다른 채널의 영상도 편집했습니다. 편집자로서 받을 돈을 계산할 때도, 운영자로서 한 편에 쓴 돈을 따질 때도 같은 작업 기록을 찾았습니다. 이 기록 하나로 일정과 정산, 제작비까지 관리하려고 YMS(YouTube Management System)를 만들었습니다.</p>
+    <ul className="project-facts"><li>{yms.team}</li><li>{yms.period}</li><li>{yms.stack}</li></ul>
+    <CaseShortcuts project={yms.id} />
+    <ProjectSections sections={ymsSections} />
+    <YmsProductionStory />
+    <section className="section">
+      <h2 id="design" tabIndex={-1}>내 채널에선 운영자, 다른 팀에선 편집자라면?</h2>
+      <p>처음에는 Spring Boot와 React를 익히려고 YMS를 만들었습니다. 채널과 수익 설정도 개인 프로필에 뒀습니다. 강사의 조언으로 실제 배포를 목표로 삼자 제가 일했던 방식부터 다시 짚어 봤습니다. 내 채널을 운영한다고 해서 편집을 맡은 다른 팀의 장부까지 볼 수 있어야 할까요?</p>
+      <p>편집자라는 직무는 작업을 맡길 사람을 찾는 데 씁니다. 어느 팀의 장부를 볼 수 있는지, 어느 영상의 작업을 고칠 수 있는지는 각각 제작팀과 프로젝트에서 결정합니다.</p>
+      <EvidenceLinks items={yms.evidence}>
+        <li><Link to="#wireframes">화면 와이어프레임</Link></li>
+      </EvidenceLinks>
+      <DataTable headings={['구분', '내 채널을 운영할 때', '다른 팀의 편집을 맡을 때']} rows={[
+        ['직무', '영상 편집자 · 담당자 검색에 사용', '같은 프로필로 작업에 참여'],
+        ['제작팀', '소유자로서 팀 장부와 정산 관리', '일반 멤버로서 본인 정산 조회'],
+        ['프로젝트', '참여한 프로젝트에서 채팅', '참여 권한에 따라 편집(EDIT) 또는 조회(VIEW)'],
+      ]} />
+      <p>채널과 장부를 제작팀에 귀속시켰습니다. 팀을 바꿀 때는 React와 TypeScript로 만든 화면에서 이전 팀의 상태와 늦게 도착한 응답을 버립니다. 다른 팀에 일반 멤버로 들어가면 제 채널의 운영 현황이 사라집니다.</p>
+      <p>혼자 영상 한 편을 만드는 사람에게 시리즈부터 등록하라고 할 이유도 없었습니다. 여러 편이 협찬 한 건이나 공통 음원 비용을 나눠 쓸 때만 프로젝트 그룹으로 묶어 전체 손익을 볼 수 있게 했습니다.</p>
+      <Gallery items={ymsCaptures.access} />
+    </section>
+    <YmsWireframes />
+    <section className="section">
+      <h2 id="process" tabIndex={-1}>혼자 쓰던 개발 방식을 팀에 가져갔더니</h2>
+      <p>8월부터 YMS에서 먼저 이슈를 쪼개고 PR을 검토해 봤습니다. 혼자 할 때는 이슈를 쓴 사람도, 구현할 사람도 저였습니다. 팀장이 되자 팀원들은 담당 이슈를 어디에서 찾는지, 앞 작업이 끝나기를 기다리는 동안 무엇을 하면 되는지 물었습니다.</p>
+      <ol className="process-steps">
+        <li><h3>9월 스터디룸 · 채팅에 묻히는 답을 Wiki로</h3>
+          <p>같은 질문에 매번 답하는 대신 YMS 보드를 예로 들어 이슈를 맡는 순간부터 PR을 보내기까지의 순서를 Wiki에 정리했습니다. 팀원들은 보드에서 서로의 진행 상황을 보고, 리뷰에서는 요구사항과 작업 충돌을 살폈습니다.</p>
+          <p><Link to="/projects/study-room#process">스터디룸에서 역할을 나누고 교차 테스트한 과정</Link></p></li>
+        <li><h3>11월 공동 육성 · 서버를 기다리는 동안 무엇을 만들 수 있을까?</h3>
+          <p>YMS에서는 와이어프레임과 Mock으로 화면을 먼저 연결해 보니 빠진 절차가 보였습니다. 가령 멤버 목록에서 탈퇴를 눌렀을 때 그 사람이 맡은 프로젝트를 누가 이어받을지 정하지 않았습니다.</p>
+          <p>공동 육성 팀에도 와이어프레임과 공통 API 클라이언트, Mock과 실제 연동 예제를 함께 공유했습니다. 서버가 완성되기 전에도 팀원들이 각자 맡은 화면을 만들 수 있었습니다.</p>
+          <p><Link to="/projects/creature#process">공동 육성에서 화면과 서버를 병렬로 개발한 과정</Link></p></li>
+        <li><h3>다시 YMS로 · 응답 필드 하나를 고치는데 이슈를 몇 개나 열어야 할까?</h3>
+          <p>팀원이 이슈 하나만 읽고 시작할 수 있게 API 명세를 이슈마다 복사했습니다. 응답 필드를 바꿀 때마다 복사본을 찾아 고쳐야 했습니다. YMS 백엔드에서는 REST 문서 한 곳에 요청과 응답을 정의하고 구현·검증 명세에서 해당 절로 연결했습니다.</p>
+          <p>화면에서는 사용 흐름을 따라가며 빠진 조건을 찾았습니다. 서버에서는 자진 탈퇴와 관리자에 의한 멤버 제외 모두 같은 인계 규칙을 지켜야 했습니다. 소유권을 다시 확인할 시점과 예외 처리, 트랜잭션 범위를 먼저 정한 뒤 이 명세로 AI에 백엔드 구현을 한 번에 맡겼습니다. 다섯 묶음의 구현이 끝난 뒤에는 병합 전까지 리뷰와 수정, 테스트 보강을 다섯 차례 요청했습니다.</p></li>
+        <li><h3 id="review" tabIndex={-1}>AI 코드 리뷰 · YouTube 조회 도중 권한이 바뀐다면?</h3>
+          <p>같은 게시물의 지표를 두 사람이 요청하면 YouTube 조회는 한 번이면 충분합니다. 그런데 첫 요청자가 권한을 잃었다고 조회 결과까지 버리면, 여전히 권한이 있는 두 번째 요청자도 작업을 마칠 수 없습니다.</p>
+          <p>저는 두 사람이 조회 결과만 공유하고, 저장 직전에 각자의 권한을 다시 확인하도록 기준을 정했습니다. 이 기준으로 AI에 구현 보완과 테스트 추가를 요청했습니다.</p>
+          <p>서버 회귀 테스트에서 첫 요청자의 권한을 회수했습니다. 외부 조회는 한 번이었고, 뒤늦게 합류한 두 번째 요청자가 결과를 저장했습니다. 요청자가 한 명뿐일 때는 권한을 잃으면 아무것도 저장되지 않았습니다.</p>
+          <EvidenceLinks items={ymsSync} /></li>
+      </ol>
+      <EvidenceLinks items={ymsProcess} />
     </section>
     <section className="section">
-      <h2 id="decisions" tabIndex={-1}>기술적 판단</h2>
-      <p>팀원이 떠나거나, 편집비 지급이 다음 달로 넘어가거나, 영상을 다시 올려도 지켜야 할 기준을 정했습니다.</p>
+      <h2 id="decisions" tabIndex={-1}>제작 과정에서 나온 다섯 가지 설계 문제</h2>
       <CaseList items={getProjectCases(yms.id)} href={(item) => casePath(yms.id, item.id)} />
     </section>
     <section className="section yms-verification">
       <h2 id="verification" tabIndex={-1}>배포와 검증</h2>
-      <p>정산 금액을 비교한 직후 다른 요청이 작업을 바꾸지 못하도록 Spring Boot에서 대상 작업을 잠그고 금액 대조와 정산 확정을 하나의 MySQL 트랜잭션으로 묶었습니다. 채팅은 WebSocket으로 전달하고, 재접속할 때는 STOMP 구독 준비가 끝난 뒤 REST로 이력을 다시 읽어 비어 있는 구간을 채웠습니다.</p>
+      <p>검토한 내역과 다른 금액을 확정하지 않도록 Spring Boot에서 대상 작업을 잠그고 금액 대조와 정산 확정을 하나의 MySQL 트랜잭션으로 묶었습니다.</p>
+      <p>편집자가 다시 접속했을 때 그사이 들어온 수정 요청이 빠지면 잘못된 편집본을 넘길 수 있습니다. 실시간 대화는 WebSocket으로 전달하고, 재접속하면 STOMP 구독이 준비된 뒤 REST로 이력을 다시 읽어 빠진 메시지를 채웁니다.</p>
       <p>운영 비용을 고려해 한 대의 EC2에 Docker Compose로 웹·API·MySQL을 배치했습니다. GitHub Actions로 웹과 API를 함께 배포하고, DB 변경 이력이 같을 때만 이전 이미지로 자동 복구하도록 구성했습니다.</p>
       <EvidenceLinks items={ymsOperations} />
       <div className="table-scroll"><table>

@@ -155,7 +155,7 @@ test('실제 시연 파일을 재생하고 이전 사례 주소를 새 소속으
 });
 
 test('프로젝트에 귀속된 모든 기술 사례가 자체 도식과 근거를 제공한다', async ({ page }) => {
-  for (const [project, expectedCount] of [['creature', 8], ['study-room', 3], ['yms', 3]]) {
+  for (const [project, expectedCount] of [['creature', 8], ['study-room', 3], ['yms', 5]]) {
     await page.goto('/#/projects/' + project);
     const links = page.locator('.case-list').getByRole('link');
     await expect(links).toHaveCount(expectedCount);
@@ -381,7 +381,7 @@ test('두 팀 프로젝트는 설계 증빙을 먼저 보여주고 협업과 기
   }
 });
 
-test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례가 YMS로 돌아온다', async ({ page }) => {
+test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 다섯 사례가 YMS로 돌아온다', async ({ page }) => {
   const main = page.getByRole('main');
   const outline = page.getByRole('navigation', { name: '포트폴리오 구성' });
   await page.goto('/');
@@ -401,7 +401,7 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
   await expect(main).not.toContainText('완료 프로젝트');
   await expect(main.getByRole('link', { name: '설계 문서 목록' })).toHaveAttribute('href', /\/docs\/index\.md$/);
   await expect(main.getByRole('link', { name: '전체 설계 목록 원본(HTML)' })).toHaveAttribute('href', /wireframes\/index\.html$/);
-  for (const id of ['ownership', 'settlement', 'publication']) {
+  for (const id of ['schedule', 'budget', 'ownership', 'settlement', 'publication']) {
     await main.locator('.case-list a[href="#/projects/yms/cases/' + id + '"]').click();
     await page.reload();
     await expect(main.locator('.decision-diagram')).toBeVisible();
@@ -419,14 +419,39 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
   await expect(page).toHaveURL(/#\/projects\/yms$/);
 });
 
-test('YMS 로컬 시연 화면 여섯 장의 캡션과 원본을 확인하고 키보드로 확대한다', async ({ page }) => {
+test('YMS에서 제작 경험과 실제 화면을 연결하고 두 역할과 시연 데이터를 구분한다', async ({ page }) => {
+  await page.goto('/#/projects');
+  await expect(page.locator('.project-yms')).toContainText(/편집자.*채널을 운영.*예산/);
+  await page.locator('.project-yms h3 a').click();
+  const main = page.locator('.yms-detail');
+  await expect(main.locator('.lead')).toContainText(/저녁마다.*마감표.*일정표/);
+  const story = main.locator('.yms-scenario');
+  await expect(story).toContainText(/17개.*68시간.*2주.*10분짜리.*수십만.*손익/);
+  await expect(story).toContainText(/가상 제작팀.*로컬 시연.*모의 응답/);
+  await expect(main.locator('.section > h2').first()).toHaveAttribute('id', 'screens');
+  await expect(main.locator('#design').locator('..')).toContainText(/개인 프로필.*다른 팀.*장부.*혼자/);
+  await expect(main.locator('#process').locator('..')).toContainText(/Wiki.*Mock.*복사본.*REST 문서 한 곳/);
+  const stories = main.locator('section:not(:has(.case-list))');
+  for (const id of ['schedule', 'publication', 'budget', 'settlement']) {
+    await expect(stories.locator('a[href$="/cases/' + id + '"]')).toHaveCount(1);
+  }
+  const screens = main.locator('[data-gallery="features"]');
+  await expect(screens).toHaveCount(4);
+  for (const gallery of await screens.all()) await expect(gallery.locator('figure')).toHaveCount(2);
+  await expect(screens.last()).toContainText(/22만 원.*시리즈 전체 손익은 30만 원/);
+  await page.goto('/#/print');
+  await expect(page.getByRole('row').filter({ hasText: 'YMS' })).toContainText('마감표');
+});
+
+test('YMS 로컬 시연 화면 여덟 장의 캡션과 원본을 확인하고 키보드로 확대한다', async ({ page }) => {
   await page.goto('/#/projects/yms');
-  await page.getByRole('button', { name: '실제 기능 화면', exact: true }).click();
+  await page.getByRole('button', { name: '제작 경험과 화면', exact: true }).click();
+  await expect(page.locator('#screens')).toBeFocused();
   const figures = page.locator('[data-gallery="features"] figure');
-  await expect(figures).toHaveCount(6);
+  await expect(figures).toHaveCount(8);
   await expect(page.locator('.yms-cost')).toContainText('40만 원');
   await expect(page.locator('.yms-scenario')).toContainText('로컬 시연');
-  await expect(figures.nth(4)).toContainText('YouTube 모의 응답');
+  await expect(figures.first()).toContainText('YouTube 모의 응답');
   for (const figure of await figures.all()) {
     const image = figure.locator('button img');
     await image.scrollIntoViewIfNeeded();
@@ -488,12 +513,12 @@ test('YMS는 AI 구현 검토 후 재검증 결과와 EC2 배포별 근거를 �
 });
 
 for (const width of [360, 390, 412]) {
-  test(`YMS 시연 화면 여섯 장이 실제로 커지고 예시 설명을 유지한다 · ${width}px`, async ({ page }) => {
+  test(`YMS 시연 화면 여덟 장이 실제로 커지고 예시 설명을 유지한다 · ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#/projects/yms');
     const figures = page.locator('[data-gallery="features"] figure');
-    await expect(figures).toHaveCount(6);
+    await expect(figures).toHaveCount(8);
     for (const figure of await figures.all()) {
       const trigger = figure.locator('.exhibit-trigger');
       const caption = figure.locator('figcaption');
@@ -533,7 +558,7 @@ for (const [width, colorScheme, media] of [[1440, 'light', 'screen'], [390, 'dar
   test(`YMS 표와 도식이 잘리지 않는다 · ${width}px ${colorScheme} ${media}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ media, colorScheme, reducedMotion: 'reduce' });
-    for (const path of ['yms', 'yms/cases/ownership', 'yms/cases/settlement', 'yms/cases/publication']) {
+    for (const path of ['yms', 'yms/cases/schedule', 'yms/cases/budget', 'yms/cases/ownership', 'yms/cases/settlement', 'yms/cases/publication']) {
       await page.goto('/#/projects/' + path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
       await expect(page.locator(path === 'yms' ? '.yms-cost' : '.decision-diagram')).toBeVisible();
