@@ -262,7 +262,7 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
   await expect(main).toContainText('2026.07.22 기획 시작 · 2026.12 AWS EC2 배포');
   await expect(main).not.toContainText('완료 프로젝트');
   await expect(main.getByRole('link', { name: '설계 문서 목록' })).toHaveAttribute('href', /\/docs\/index\.md$/);
-  await expect(main.getByRole('link', { name: '화면 와이어프레임' })).toHaveAttribute('href', /wireframes\/index\.html$/);
+  await expect(main.getByRole('link', { name: '전체 설계 목록 원본(HTML)' })).toHaveAttribute('href', /wireframes\/index\.html$/);
   for (const id of ['ownership', 'settlement', 'publication']) {
     await main.locator('a[href="#/projects/yms/cases/' + id + '"]').click();
     await page.reload();
@@ -270,6 +270,8 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
     await expect(outline.locator('[aria-current="page"]')).toHaveAttribute('href', '#/projects/yms/cases/' + id);
     await main.getByRole('link', { name: '프로젝트의 기술 사례 목록' }).click();
     await expect(main.getByRole('heading', { level: 1 })).toHaveText(/YMS/);
+    await expect(main.locator('#decisions')).toBeFocused();
+    await expect(main.locator('.case-list a').first()).toBeInViewport();
   }
   await page.goto('/#/projects/yms/cases/payment');
   await main.getByRole('link', { name: '프로젝트 목록' }).click();
@@ -303,6 +305,81 @@ test('YMS 로컬 시연 화면 여섯 장의 캡션과 원본을 확인하고 �
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
+
+test('YMS 와이어프레임은 포트폴리오에서 설계 화면을 바꾸고 각 HTML 원본을 열 수 있다', async ({ page }) => {
+  await page.goto('/#/projects/yms');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.getByRole('link', { name: '화면 와이어프레임' }).click();
+  const section = page.locator('.yms-wireframes');
+  await expect(section.getByRole('heading')).toBeFocused();
+  await expect(section.getByRole('heading')).toBeInViewport();
+  const picker = section.getByRole('combobox', { name: '설계 화면' });
+  await expect(picker.locator('option')).toHaveCount(12);
+  for (const index of [7, 10, 11]) {
+    await picker.selectOption({ index });
+    const key = await picker.inputValue();
+    const image = section.getByRole('img');
+    await expect(image).toHaveAttribute('src', './evidence/' + key + '.png');
+    await image.evaluate((img) => img.decode());
+    await expect(section.getByRole('link', { name: '원본', exact: true })).toHaveAttribute('href',
+      new RegExp('/wireframes/' + key.split('/').pop() + '[.]html$'));
+  }
+  await section.locator('.exhibit-trigger').click();
+  await expect(page.getByRole('dialog')).toContainText('화면 설계 · 예시 데이터');
+  await page.keyboard.press('Escape');
+  await expect(section.locator('.exhibit-trigger')).toBeFocused();
+});
+
+test('YMS는 AI 구현 검토 후 재검증 결과와 EC2 배포별 근거를 구분한다', async ({ page }) => {
+  await page.goto('/#/projects/yms');
+  const process = page.locator('.process-steps');
+  await expect(process).toContainText('다섯 차례');
+  await expect(process).toContainText('서버 회귀 테스트');
+  await expect(process).toContainText('외부 조회는 한 번');
+  const table = page.locator('.yms-verification table');
+  for (const [topic, commit, run, comment] of [
+    ['백업과 복원', '8119b19', '49935953273', '7801658086'],
+    ['제작팀 협업', 'bba51a9', '50473889028', '7865330459'],
+    ['YouTube 연동', '10fbecb', '50505331176', '7869993871'],
+  ]) {
+    const row = table.getByRole('row').filter({ hasText: topic });
+    await expect(row.getByRole('link', { name: '배포 ' + commit })).toHaveAttribute('href',
+      'https://github.com/heebaek200/yms-project/actions/runs/' + run);
+    await expect(row.locator('a[href$="#issuecomment-' + comment + '"]')).toHaveCount(1);
+  }
+});
+
+for (const width of [360, 390, 412]) {
+  test(`YMS 시연 화면 여섯 장이 실제로 커지고 예시 설명을 유지한다 · ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#/projects/yms');
+    const figures = page.locator('[data-gallery="features"] figure');
+    await expect(figures).toHaveCount(6);
+    for (const figure of await figures.all()) {
+      const trigger = figure.locator('.exhibit-trigger');
+      const caption = figure.locator('figcaption');
+      await expect(caption).toContainText('로컬 시연 · 예시 데이터');
+      const initial = await trigger.locator('img').evaluate((img) => img.getBoundingClientRect().width);
+      await trigger.click();
+      const dialog = page.getByRole('dialog');
+      const image = dialog.getByRole('img');
+      await image.evaluate((img) => img.decode());
+      expect((await image.boundingBox()).width).toBeGreaterThan(initial * 2);
+      await expect(dialog).toContainText('로컬 시연 · 예시 데이터');
+      await expect(dialog).toContainText(await caption.locator('span').last().innerText());
+      await expect(dialog.getByRole('link', { name: '원본' })).toHaveAttribute('href', await caption.locator('a').getAttribute('href'));
+      const viewport = dialog.getByRole('region');
+      expect(await viewport.evaluate((el) => { el.scrollLeft = el.scrollWidth; return el.scrollLeft; })).toBeGreaterThan(0);
+      await dialog.getByRole('button', { name: '전체 보기' }).click();
+      expect(await viewport.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await dialog.getByRole('button', { name: '확대 보기' }).click();
+      expect((await image.boundingBox()).width).toBeGreaterThan(initial * 2);
+      await dialog.getByRole('button', { name: '닫기' }).click();
+      await expect(trigger).toBeFocused();
+    }
+  });
+}
 
 test('YMS 캡처를 불러오지 못해도 설명과 원본은 남는다', async ({ page }) => {
   await page.route('**/yms-team-settlement.png', (route) => route.abort());

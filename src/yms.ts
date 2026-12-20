@@ -15,13 +15,12 @@ export const yms: Project = {
   id: 'yms',
   title: 'YMS · 유튜브 제작 관리',
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
-  team: '개인 프로젝트 · 기획·설계·개발·배포',
+  team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
   summary: '영상 제작팀이 작업을 배정하고 검수하면, 완료한 작업을 편집자별 정산과 영상별 제작비에 함께 반영합니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '설계 문서 목록', url: source + 'docs/index.md' },
-    { label: '화면 와이어프레임', url: design + 'wireframes/index.html' },
     { label: '멤버와 권한 규칙', url: design + '요구사항.md#req-02-04-멤버-관리' },
   ],
 };
@@ -34,10 +33,31 @@ export const ymsSections = [
   ['verification', '배포와 검증'],
 ];
 
+/** 공개한 HTML 설계 원본을 브라우저에서 렌더링한 화면과 연결한다. */
+export const ymsWireframeIndex = design + 'wireframes/index.html';
+export const ymsWireframes: Capture[] = [
+  ['scr-01-auth', '로그인과 회원가입', '로그인과 가입, 이메일 인증, 약관 동의 화면을 구분했습니다.'],
+  ['scr-02-profile', '프로필 설정', '작업자를 검색할 때 쓸 직무를 프로필에서 여러 개 선택하도록 했습니다.'],
+  ['scr-03-workspace', '제작팀 선택과 초대', '참여 중인 제작팀과 아직 수락하지 않은 초대를 나눴습니다.'],
+  ['scr-04-workspace-admin', '제작팀 관리', '멤버별 직무와 권한, 인계해야 할 프로젝트 수를 한 줄에서 비교합니다.'],
+  ['scr-05-dashboard', '일정과 대시보드', '내 마감 일정과 관리자가 확인하는 제작팀 운영 현황을 구분했습니다.'],
+  ['scr-06-project-group', '프로젝트 그룹', '한 계약으로 제작한 여러 편의 작업비와 수익을 모아 봅니다.'],
+  ['scr-07-projects', '프로젝트 목록과 보관함', '진행 중인 프로젝트와 다시 열 수 있는 보관 프로젝트를 구분했습니다.'],
+  ['scr-08-project-detail', '프로젝트 상세와 협업', '검수 요청을 받은 작업에는 반려와 완료를, 진행 중인 작업에는 검수 요청을 배치했습니다.'],
+  ['scr-09-messenger', '협업 메신저', '참여한 프로젝트별로 대화를 나누고 대화 상대와 시간을 표시했습니다.'],
+  ['scr-10-finance', '비용과 수익', '장부에서 비용과 수익을 나누고 각 항목이 속하는 프로젝트를 표시했습니다.'],
+  ['scr-11-settlement', '정산 관리와 내 정산', '관리자는 확정 전에 작업과 합계를 대조하고, 작업자는 자신의 지급 내역을 확인합니다.'],
+  ['scr-12-analytics', '재무 분석', '같은 기간의 직접 비용과 작업비를 합산해 프로젝트별로 손익을 비교합니다.'],
+].map(([file, label, caption]) => ({
+  key: 'yms-wireframes/' + file, extension: 'png', label, caption,
+  context: '화면 설계 · 예시 데이터', source: design + 'wireframes/' + file + '.html',
+}));
+
 /** 로컬 시연에서 사용한 계정과 예시 금액을 해당 화면의 원본과 함께 제공한다. */
 function capture(file: string, label: string, caption: string): Capture {
   return {
     key: 'yms-' + file.slice(3), extension: 'png', label, caption,
+    context: '로컬 시연 · 예시 데이터',
     source: source + 'docs/images/scenarios/' + file + '.png',
   };
 }
@@ -54,7 +74,7 @@ export const ymsCaptures = [
 
 export const ymsProcess: Evidence[] = [
   { label: '화면에서 찾은 인계 문제', url: repository + '/issues/17#issuecomment-6287953250' },
-  { label: '백엔드 구현과 리뷰', url: repository + '/issues/82#issuecomment-7756758351' },
+  { label: '백엔드 리뷰와 회귀 테스트', url: repository + '/issues/82#issuecomment-7756758351' },
   { label: 'YMS 공통 API', url: repository + '/pull/41' },
   { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
   { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
@@ -64,14 +84,17 @@ export const ymsProcess: Evidence[] = [
 export const ymsOperations: Evidence[] = [
   { label: '채팅 재연결', url: repository + '/pull/112' },
   { label: '배포와 복구 절차', url: source + 'docs/deployment.md' },
-  { label: 'EC2 배포 기록', url: repository + '/actions/runs/50600456584' },
+  { label: '12월 20일 EC2 배포 기록', url: repository + '/actions/runs/50600456584' },
 ];
 
 export const ymsResults = [
   { environment: '로컬 · 통합 검증', result: 'Spring Boot와 MySQL을 연결하고 메일·YouTube는 모의 응답을 썼습니다. 두 브라우저 세션에서 대화를 복구하고 새 메시지를 받았습니다. 정산 확정과 지급 완료를 재요청한 뒤에도 개인 지급 내역은 한 건이었습니다.', evidence: { label: '통합 테스트', url: browserTest } },
-  { environment: 'EC2 · 백업과 복원', result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: { label: '복원 기록', url: repository + '/issues/90#issuecomment-7801658086' } },
-  { environment: 'EC2 · 제작팀 협업', result: '두 계정으로 초대와 수락을 진행하고, 한 계정이 배정한 작업을 다른 계정에서 확인했습니다.', evidence: { label: '두 계정 시연', url: repository + '/issues/94#issuecomment-7865330459' } },
-  { environment: 'EC2 · YouTube 연동', result: '실제 공개 영상을 등록해 지표를 동기화하고 게시물을 교체했다가 복원해 이전 지표와 이력이 남는 것을 확인했습니다.', evidence: { label: '공개 영상 검증', url: videoTest } },
+  { environment: 'EC2 · 백업과 복원', release: { label: '8119b19', url: repository + '/actions/runs/49935953273' },
+    result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: { label: '복원 기록', url: repository + '/issues/90#issuecomment-7801658086' } },
+  { environment: 'EC2 · 제작팀 협업', release: { label: 'bba51a9', url: repository + '/actions/runs/50473889028' },
+    result: '두 계정으로 초대와 수락을 진행하고, 한 계정이 배정한 작업을 다른 계정에서 확인했습니다.', evidence: { label: '두 계정 시연', url: repository + '/issues/94#issuecomment-7865330459' } },
+  { environment: 'EC2 · YouTube 연동', release: { label: '10fbecb', url: repository + '/actions/runs/50505331176' },
+    result: '실제 공개 영상을 등록해 지표를 동기화하고 게시물을 교체했다가 복원해 이전 지표와 이력이 남는 것을 확인했습니다.', evidence: { label: '공개 영상 검증', url: videoTest } },
 ];
 
 /** 각 업무 규칙에서 판단이 달라지는 지점과 실제 검증 환경을 사례별로 연결한다. */

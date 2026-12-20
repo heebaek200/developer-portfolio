@@ -6,6 +6,7 @@ export interface Capture {
   extension?: 'png';
   label: string;
   caption: string;
+  context?: string;
   source?: string;
   motion?: boolean;
 }
