@@ -88,6 +88,7 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
   await expect(summary.locator('a[href="https://heebaek.tistory.com/"]')).toBeVisible();
   await expect(summary).toContainText('혼자 쓰던 개발 방식을 팀에 가져갔더니');
+  await expect(summary.locator('.print-projects h3 + p')).toContainText(/공동 육성 팀.*이슈.*명세.*복사본.*YMS.*구현.*검증/);
   await expect(summary.locator('.print-projects table').last()).toContainText(/왜 영상 제작.*왜 설계를.*왜 개발 방식을/);
   await expect(summary.locator('section').first()).toContainText(/개발로 돌아왔습니다.*제작부터 정산까지.*설계.*AI.*검증/);
   await expect(summary).not.toContainText(/일단 의심|탈퇴 확인창|새 보드 설정/);
@@ -453,8 +454,8 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
     /YMS/, /동료.*자동화/, '다 같이 키우는 생명체', '스터디룸 예약 관리 시스템',
   ]);
   await expect(main.locator('.identity-practice')).toContainText(/일본.*6년 6개월.*검증 코드.*SQL.*관리 화면/);
-  await expect(main.locator('.project-creature')).toContainText(/스터디룸.*자동화.*리뷰.*팀원/);
-  await expect(main.locator('.project-study-room')).toContainText(/YMS.*팀.*다음 일.*완료 조건/);
+  await expect(main.locator('.project-creature')).toContainText(/스터디룸에 이어.*자동화.*리뷰.*팀원/);
+  await expect(main.locator('.project-study-room')).toContainText(/YMS.*처음으로 팀.*다음 일.*완료 조건/);
   await cards.first().click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
   await outline.getByRole('link', { name: 'Projects', exact: true }).click();
