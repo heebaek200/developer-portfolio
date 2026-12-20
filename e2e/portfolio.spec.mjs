@@ -83,6 +83,7 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
   await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
   await expect(summary.locator('a[href="https://heebaek.tistory.com/"]')).toBeVisible();
   await expect(summary).toContainText('Flyway');
+  await expect(summary).toContainText('개발로 돌아왔습니다');
   expect((await page.pdf({ preferCSSPageSize: true })).subarray(0, 4).toString()).toBe('%PDF');
 });
 
@@ -401,7 +402,7 @@ test('YMS는 개인 프로젝트와 개발 생산성에서 열리고 세 사례�
   await expect(main.getByRole('link', { name: '설계 문서 목록' })).toHaveAttribute('href', /\/docs\/index\.md$/);
   await expect(main.getByRole('link', { name: '전체 설계 목록 원본(HTML)' })).toHaveAttribute('href', /wireframes\/index\.html$/);
   for (const id of ['ownership', 'settlement', 'publication']) {
-    await main.locator('a[href="#/projects/yms/cases/' + id + '"]').click();
+    await main.locator('.case-list a[href="#/projects/yms/cases/' + id + '"]').click();
     await page.reload();
     await expect(main.locator('.decision-diagram')).toBeVisible();
     await expect(outline.locator('[aria-current="page"]')).toHaveAttribute('href', '#/projects/yms/cases/' + id);
@@ -584,6 +585,112 @@ test('이전 개발 생산성·About 주소는 새 정보 구조로 연결된다
   await page.goto('/#/about');
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'GitHub' })).toBeVisible();
+});
+
+test('개발 복귀 계기를 설명하고 직무별로 두 사례와 전체 프로젝트를 함께 제공한다', async ({ page }) => {
+  const main = page.getByRole('main');
+  await page.goto('/#/career');
+  await expect(main.locator('.lead')).toContainText(/편집자.*제작비.*개발로 돌아왔습니다/);
+  const roles = [
+    ['backend', 'Java 백엔드', '/projects/yms/cases/settlement', '/projects/study-room/cases/reservation'],
+    ['business', '업무 시스템', '/experiences/metadata-core', '/experiences/tenant-boundary'],
+    ['productivity', '개발 생산성·팀 리딩', '/projects/bootstrapper', '/projects/creature#process'],
+  ];
+  for (const [id, label, first, second] of roles) {
+    await page.goto('/');
+    const guide = main.getByRole('navigation', { name: '직무별 대표 사례' });
+    await guide.getByRole('link', { name: label }).click();
+    await expect(page).toHaveURL('/#/projects?focus=' + id);
+    await page.reload();
+    await expect(guide.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+    const links = main.locator('.role-cases a');
+    await expect(links).toHaveCount(2);
+    await expect(links.first()).toHaveAttribute('href', '#' + first);
+    await expect(links.last()).toHaveAttribute('href', '#' + second);
+    await expect(main.locator('.project-teaser')).toHaveCount(4);
+    await guide.getByRole('link', { name: '전체 보기' }).click();
+    await expect(links).toHaveCount(0);
+  }
+  await page.goto('/#/projects?focus=unknown');
+  await expect(main.locator('.role-cases')).toHaveCount(0);
+  await expect(main.locator('.project-teaser')).toHaveCount(4);
+});
+
+test('메타테이블 변경을 입력 속성과 서버 검증 예시에 동시에 반영한다', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/#/experiences/metadata-core');
+  const memo = page.getByRole('textbox', { name: /배송 메모/ });
+  const output = page.getByRole('status');
+  await expect(memo).toHaveAttribute('maxlength', '20');
+  await expect(output).toContainText('조건을 충족');
+  await page.getByRole('combobox', { name: '최대 길이' }).selectOption('10');
+  await expect(memo).toHaveAttribute('maxlength', '10');
+  await expect(memo).toHaveValue('경비실에 맡겨 주세요');
+  await expect(memo).toHaveAttribute('aria-invalid', 'true');
+  await expect(output).toContainText('10자까지');
+  await memo.fill('12345678901');
+  await expect(memo).toHaveValue('1234567890');
+  await expect(output).toContainText('조건을 충족');
+  await page.getByRole('button', { name: '비우기' }).click();
+  await expect(output).toContainText('입력해 주세요');
+  await page.getByRole('checkbox', { name: '필수 입력' }).uncheck();
+  await expect(memo).not.toHaveAttribute('required', '');
+  await expect(output).toContainText('조건을 충족');
+  await page.getByRole('button', { name: '예시 초기화' }).click();
+  await expect(memo).toHaveAttribute('maxlength', '20');
+  await expect(memo).toHaveAttribute('required', '');
+  await expect(memo).toHaveValue('경비실에 맡겨 주세요');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test('네 프로젝트 상단에서 기술 사례와 AI 검토 근거로 바로 이동한다', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const main = page.getByRole('main');
+  const links = main.getByRole('navigation', { name: '대표 기술 사례' }).getByRole('link');
+  for (const [id, targets] of [
+    ['study-room', ['/cases/reservation', '/cases/reservation-ownership']],
+    ['creature', ['/cases/scheduler', '/cases/photo-retention']],
+    ['yms', ['/cases/settlement', '#review']],
+    ['bootstrapper', ['#setup', '#review']],
+  ]) {
+    for (const [index, target] of targets.entries()) {
+      const root = '/#/projects/' + id;
+      await page.goto(root);
+      await expect(links).toHaveCount(2);
+      await expect(links.nth(index)).toBeInViewport();
+      await links.nth(index).click();
+      await expect(page).toHaveURL(root + target);
+      if (target.startsWith('#')) {
+        await expect(main.locator(target)).toBeFocused();
+        await page.reload();
+        await expect(main.locator(target)).toBeInViewport();
+      } else {
+        await expect(main.locator('article.case-' + id + ' .decision-diagram')).toBeVisible();
+      }
+    }
+    if (id === 'yms') await expect(main.locator('#review').locator('..')).toContainText(/저장 직전.*두 번째 요청자.*한 명뿐/);
+    if (id === 'bootstrapper') await expect(main).toContainText(/deletedViewId.*projectV2View.*세 개가 모두/);
+  }
+});
+
+test('기술별 구현 위치와 테스트 또는 실행 기록이 같은 행에서 열린다', async ({ page }) => {
+  await page.goto('/#/skills');
+  const main = page.getByRole('main');
+  for (const [code, result] of [
+    ['ReservationCreateService.java', 'ReservationCreateServiceTest/index.html'],
+    ['PhotoSubmissionCleanupWork.java', 'PhotoSubmissionCleanupWorkTest.java'],
+    ['TeamProjectStarter.ps1#L1059', 'TeamProjectStarter.ps1#L1130'],
+    ['WorkspaceContext.tsx', 'tests/browser/release.mjs'],
+    ['SettlementWriteService.java', 'SettlementConfirmationTest.java'],
+    ['chatSession.ts', 'chat.test.mjs'],
+    ['YoutubeSyncService.java', 'YoutubeSyncServiceTest.java'],
+    ['GoogleAuthService.java', 'GoogleAuthIntegrationTest.java'],
+    ['workflows/release.yml', 'actions/runs/50600456584'],
+  ]) {
+    const row = main.getByRole('row').filter({ has: page.locator('a[href*="' + code + '"]') });
+    await expect(row.locator('a[href*="' + result + '"]')).toHaveCount(1);
+    await expect(row.locator('a[href*="' + code + '"]')).toHaveAttribute('href', /\/blob\/[a-f0-9]{40}\/.+#L\d+-L\d+$/);
+  }
 });
 
 test('공개 페이지와 인쇄 요약에 내부 보고용 문구가 남아 있지 않다', async ({ page }) => {

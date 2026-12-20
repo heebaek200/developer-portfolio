@@ -157,6 +157,8 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
 .print-links dd { margin: 0; min-width: 0; }
 :is(.skills-detail, .print-summary) :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
 .skills-detail th:first-child { width: 31%; }
+.skills-detail > h2 { margin-top: 2.5rem; }
+.skills-detail td .links { gap: .25rem 1rem; margin: .45rem 0 0; font-size: .92rem; }
 
 /* 좁은 화면의 인쇄 미리보기는 프로젝트명, 역할, 결과를 차례로 읽는다. */
 @media screen and (max-width: 36rem) {
