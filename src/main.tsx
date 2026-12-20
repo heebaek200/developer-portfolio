@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
-import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamChange, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
+import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -17,12 +17,14 @@ import './practice.css';
 interface OutlineItem { url: string; label: ReactNode; children?: OutlineItem[] }
 
 // 목차, 홈 카드, 프로젝트 목록, 인쇄본에서 대표작과 프로젝트 분류를 공유한다.
+const flagshipProject = { ...yms, category: '개인 프로젝트', menuTitle: 'YMS', cover: ymsCover };
+const teamProjects = projects.map((project) => ({
+  ...project, category: '팀 프로젝트', menuTitle: project.title,
+  cover: dossiers[project.id].cover, summary: dossiers[project.id].strap,
+}));
 const portfolioProjects = [
-  { ...yms, category: '개인 프로젝트', menuTitle: 'YMS', cover: ymsCover },
-  ...projects.map((project) => ({
-    ...project, category: '팀 프로젝트', menuTitle: project.title,
-    cover: dossiers[project.id].cover, summary: dossiers[project.id].strap,
-  })),
+  flagshipProject,
+  ...teamProjects,
   { ...bootstrapper, category: '개인 프로젝트', menuTitle: bootstrapper.title, cover: setupCaptures[0] },
 ];
 
@@ -190,12 +192,19 @@ function Home() {
         <img src="./profile/portrait.jpg" alt={profile.name + ' 증명사진'} width={413} height={531} decoding="async" />
       </div>
     </header>
-    <ProjectCards featuredOnly />
+    <div className="project-exhibits">
+      <ProjectCard project={flagshipProject}>
+        <p>약 6년간 영상을 편집하고 채널을 운영하면서 마감표에 적은 일을 정산서에 또 적었습니다. <strong>그 일을 줄이고 싶어 개발로 돌아왔습니다.</strong></p>
+        <p>YMS에서 제작부터 정산까지 한 흐름으로 설계했습니다. 그런데 혼자 쓰던 작업 절차를 팀에 옮기니, 이번에는 제가 같은 설명을 반복하고 있었습니다.</p>
+      </ProjectCard>
+      <section className="identity-practice">
+        <h2>동료들이 매일 하던 일부터 자동화했습니다</h2>
+        <p>일본에서 업무 시스템을 개발한 6년 6개월 동안 동료들이 일하는 모습을 보며 공통 기능을 만들었습니다. 지금은 팀을 꾸릴 때마다 되풀이하는 준비도 줄이고 있습니다.</p>
+        <PracticePrinciples />
+      </section>
+      {teamProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
+    </div>
     <RoleGuide />
-    <section className="section identity-practice">
-      <h2>반복 업무를 줄인 범위</h2>
-      <PracticePrinciples />
-    </section>
     <section className="section">
       <h2>일하는 방식을 바꾼 질문들</h2>
       <ol className="practice-history">{practiceHistory.map((item) => <li key={item.label}>
@@ -219,28 +228,20 @@ function ProjectCover({ capture, priority }: { capture: Capture; priority: boole
   </div>;
 }
 
-/** 홈은 대표작과 두 팀의 사례를, 전체 목록은 개발 도구까지 같은 순서로 보여 준다. */
-function ProjectCards({ featuredOnly = false }: { featuredOnly?: boolean }) {
-  return <div className="project-exhibits">
-    {portfolioProjects.filter(({ id }) => !featuredOnly || id !== bootstrapper.id).map((project) => {
-      const flagship = project.id === yms.id;
-      return <article className={'project-teaser project-' + project.id} key={project.id}>
-        <div className="teaser-copy">
-          <p className="eyebrow">{flagship ? '대표작 · 개인 프로젝트 · 유튜브 제작 관리' : project.team}</p>
-          <h2><Link to={'/projects/' + project.id}>{flagship ? 'YMS · ' + ymsHeadline : project.title}</Link></h2>
-          {flagship ? <>
-            <p>{ymsTeamChange.study} <strong>{ymsTeamChange.creature}</strong></p>
-            <p>{project.summary}</p>
-            <Link className="teaser-design" to="/projects/yms#design">실무에서 쓰려면 왜 설계부터 다시 해야 했을까?</Link>
-          </> : <>
-            <p>{project.summary}</p>
-            <p className="teaser-stack">{project.stack}</p>
-          </>}
-        </div>
-        <ProjectCover capture={project.cover} priority={flagship} />
-      </article>;
-    })}
-  </div>;
+/** 홈에서는 제작 경험으로, 프로젝트 목록에서는 설계 범위로 대표작을 소개한다. */
+function ProjectCard({ project, children }: { project: typeof portfolioProjects[number]; children?: ReactNode }) {
+  const flagship = project.id === yms.id;
+  return <article className={'project-teaser project-' + project.id}>
+    <div className="teaser-copy">
+      <p className="eyebrow">{flagship ? '대표작 · 개인 프로젝트 · 유튜브 제작 관리' : project.team}</p>
+      <h2><Link to={'/projects/' + project.id}>{flagship ? 'YMS · ' + ymsHeadline : project.title}</Link></h2>
+      {children ?? <p>{project.summary}</p>}
+      {flagship
+        ? <Link className="teaser-design" to="/projects/yms#design">실무에서 쓰려면 왜 설계부터 다시 해야 했을까?</Link>
+        : <p className="teaser-stack">{project.stack}</p>}
+    </div>
+    <ProjectCover capture={project.cover} priority={flagship} />
+  </article>;
 }
 
 type TableValue = string | Evidence | { label: string; evidence: Evidence[] };
@@ -314,8 +315,13 @@ function SkillTable({ rows }: { rows: SkillExample[] }) {
 
 /** 활용 맥락별 기술을 표시한다. */
 function Skills() {
-  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="스터디룸에서는 Java와 JDBC로 동시 예약을 직접 제어했습니다. YMS에서는 제가 정산 확정 조건과 트랜잭션 범위를 정하고, AI가 작성한 Spring Boot 코드를 검토했습니다.">
+  return <article className="skills-detail"><Page title="기술과 활용 범위" lead="일본에서는 동료들이 화면마다 작성하던 검증 코드를 공통 기능으로 만들었습니다. 팀 프로젝트에서는 함께 쓸 코드와 개발 환경을 먼저 준비해 팀원들이 맡은 기능부터 시작할 수 있게 했습니다.">
     <DataTable headings={['맡은 일', '적용 경험과 기술']} rows={skills} />
+    <ul className="links">
+      <li><Link to="/experiences/metadata-core">협력사도 직접 쓰는 설정 도구</Link></li>
+      <li><Link to="/productivity/execution-contract">팀이 함께 쓴 공통 코드와 연동 예제</Link></li>
+      <li><Link to="/projects/bootstrapper#setup">협업 환경을 자동화한 범위</Link></li>
+    </ul>
     <section className="section">
       <h2>대표작 YMS · 개인 프로젝트</h2>
       <SkillTable rows={ymsSkills} />
@@ -355,11 +361,18 @@ function Productivity() {
   return <article className="design-practice">
     <header className="page-heading">
       <h1>설계와 AI 활용</h1>
-      <p className="lead"><strong>{profile.design}</strong> 한 화면을 보며 사용자의 일을 처음부터 끝까지 따라갑니다. 각자 맡은 기능이 어디서 이어지는지, 업무 규칙이 바뀌면 어떤 화면과 데이터가 함께 달라지는지 정합니다.</p>
-      <p>설계에서 정한 규칙은 구현을 맡기고 검토하는 기준으로도 씁니다. AI가 작성한 코드가 어디서 틀릴 수 있을지 먼저 생각하고, 그 상황을 재현해 설계대로 동작하는지 확인합니다.</p>
+      <p className="lead"><strong>{profile.design}</strong> 같은 업무 규칙을 화면 담당자와 서버 담당자에게 매번 따로 설명하면, 규칙이 바뀔 때마다 다시 모여서 서로의 작업을 맞춰야 합니다.</p>
+      <p>그래서 한 화면을 놓고 사용자의 일을 끝까지 따라갑니다. 함께 정한 규칙이 어느 화면과 데이터, API에 영향을 주는지 연결해 둡니다. 그 기준으로 AI에 구현을 맡기고, 제가 직접 동작을 검증합니다.</p>
     </header>
+    <section className="section practice-evolution">
+      <h2 id="evolution" tabIndex={-1}>프로젝트가 바뀔 때마다 무엇을 가져갔나</h2>
+      <ol className="work-changes">{workChanges.map(([label, problem, action, path]) =>
+        <li key={path}><Link to={path}>{label}</Link><span>{problem} <strong>{action}</strong></span></li>
+      )}</ol>
+    </section>
     <section className="section workflow-overview">
       <h2>팀이 함께 설계하고 각자 구현하는 방법</h2>
+      <p>두 팀을 거치며 매번 설명하던 작업 순서를 세 단계로 정리했습니다. 각 단계에서 팀이 함께 결정할 일과 AI에 맡길 일을 구분했습니다.</p>
       <nav className="workflow-map" aria-label="세 가지 개발 프로토콜">
         {protocols.map(({ id, title, goal }) => <Link key={id} to={'/productivity/' + id} aria-current={topic === id ? 'location' : undefined}>
           <strong>{title}</strong><span>{goal}</span>
@@ -383,7 +396,8 @@ function Productivity() {
     </section>
     <section className="section review-example">
       <h2 id="review-bottleneck" tabIndex={-1}>AI에 구현을 맡기기 전에 검토 기준부터 정합니다</h2>
-      <p>먼저 바꿀 동작과 그대로 지켜야 할 동작을 구분합니다. AI가 작성한 코드를 읽을 때는 작업이 중간에 멈췄을 때 사용자의 데이터가 어떤 상태로 남을지 살피고, 실패할 수 있는 조건을 직접 재현합니다.</p>
+      <p>영상을 편집할 때는 <Link to="/experiences/production-discovery">시청자 반응이 몰린 구간을 찾는 일</Link>을 도구에 맡겼습니다. 어떤 장면을 쓸지는 앞뒤 맥락을 보고 제가 결정했습니다.</p>
+      <p>지금은 구현을 AI에 맡겨도 <strong>어디까지 바꿔도 되는지는 제가 정합니다.</strong> 작업이 중간에 멈춘다면 어떤 데이터가 남아야 할지 먼저 정하고, 그 상황을 재현해 AI가 작성한 코드가 기준을 지키는지 확인합니다.</p>
       <h3>자동화가 실패해도 팀은 계속 일할 수 있어야 합니다</h3>
       <p>팀의 GitHub 작업 보드를 자동으로 설정하려고 AI에 구현을 맡겼습니다. 실행해 보니 기존 보기를 지우는 요청이 실패했습니다. AI가 실제 API 응답에 없는 <code>deletedViewId</code>를 사용했습니다.</p>
       <p><strong>필드만 고치면 다음번엔 삭제가 성공합니다. 그다음 새 보기 생성이 실패하면 어떨까요?</strong> 팀이 쓰던 보기는 이미 사라진 뒤입니다.</p>
@@ -391,16 +405,11 @@ function Productivity() {
       <Link to="/projects/bootstrapper#review">수정한 코드와 GitHub에서 확인한 결과</Link>
     </section>
     <section className="section">
-      <h2 id="evolution" tabIndex={-1}>프로젝트가 바뀔 때마다 무엇을 가져갔나</h2>
-      <ol className="work-changes">{workChanges.map(([label, problem, action, path]) =>
-        <li key={path}><Link to={path}>{label}</Link><span>{problem} <strong>{action}</strong></span></li>
-      )}</ol>
-    </section>
-    <section className="section">
       <h2 id={planning.id} tabIndex={-1}>{planning.title}</h2>
       <h3>같은 화면을 보며 팀이 함께 설계했습니다</h3>
       <p>공동 육성 팀에서 제가 먼저 맞추고 싶었던 건 각자 떠올린 서비스의 모습이었습니다. 한 화면을 놓고 누가 어떤 버튼을 누를 수 있는지, 성공하면 어디로 가는지, 실패하면 어떤 상태로 남는지를 함께 정했습니다.</p>
-      <p>첫날 만든 설계 초안에는 같은 규칙이 여러 문서에 등장했습니다. 한 곳만 고치면 팀원마다 다른 기준으로 구현할 수 있었습니다. 그래서 기존 기능 번호는 유지하고, 요구사항에는 사용자의 목표를, 업무 규칙에는 허용 조건을, API 문서에는 요청과 응답을 남겼습니다.</p>
+      <p>첫날 제가 놓친 건 각 규칙을 어디에 남길지였습니다. 같은 규칙이 여러 문서에 흩어져 있어 한 곳만 고치면 팀원마다 다른 기준으로 구현할 수 있었습니다. 기능 번호를 유지한 채 요구사항에는 목표를, 업무 규칙에는 허용 조건을, API 문서에는 요청과 응답을 남겼습니다.</p>
+      <p><Link to="/projects/creature/cases/contract">설계 문서를 정리하고도 이슈마다 같은 내용을 고치게 된 이유</Link></p>
       <Gallery items={[projectDesigns.creature.index]} kind="design-index" />
       <p>팀 워크숍에서는 처음 맡은 프론트엔드 업무의 기준을 파악하는 데 설계 문서가 도움이 됐다는 피드백을 받았습니다.</p>
       <EvidenceLinks items={workflowProof.design}>
@@ -442,7 +451,8 @@ function Productivity() {
     </section>
     <section className="section">
       <h2 id="team-review" tabIndex={-1}>병렬로 개발하니 이번에는 리뷰가 밀렸습니다</h2>
-      <p>공동 육성 팀에서는 제 작업을 멈추고 팀원의 다음 작업을 막는 변경부터 살폈습니다. <Link to="/projects/creature/cases/season-header">시즌 타이머 오류를 발견해 수정을 요청하고 다시 리뷰한 과정</Link></p>
+      <p>공통 기반을 먼저 준비하니 여러 기능을 동시에 개발할 수 있었습니다. 그런데 검토 요청도 한꺼번에 왔습니다. 제가 맡은 구현을 계속하면 팀원들이 저를 기다려야 했습니다.</p>
+      <p><strong>팀원의 다음 작업을 막는 변경부터 검토했습니다.</strong> 제 작업은 멈춘 지점과 남은 확인 사항을 적어 두고 다시 시작했습니다. <Link to="/projects/creature/cases/season-header">시즌 타이머 오류를 발견해 수정을 요청하고 다시 리뷰한 과정</Link></p>
       <DecisionDiagram diagram={reviewDiagram} />
       <Gallery items={[dossiers.creature.records[0]]} kind="records" />
       <EvidenceLinks items={workflowProof.review} />
@@ -457,9 +467,11 @@ function Productivity() {
 
 /** 직무별 바로가기와 대표작을 같은 프로젝트 목록에 제공한다. */
 function Projects() {
-  return <Page title="프로젝트" lead="대표작 YMS에서 먼저 익힌 설계와 리뷰 방식을 두 팀에 적용했습니다. 팀을 꾸릴 때마다 반복하던 준비 작업은 도구로 만들었습니다.">
+  return <Page title="프로젝트" lead="YMS에서 혼자 시험한 방식을 두 팀에 적용했습니다. 팀에서 생긴 문제는 다시 YMS를 설계할 때 풀었습니다.">
     <RoleGuide />
-    <ProjectCards />
+    <div className="project-exhibits">
+      {portfolioProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
+    </div>
   </Page>;
 }
 
@@ -526,13 +538,13 @@ function YmsProductionStory() {
   </>;
 }
 
-/** 팀에 적용한 결과와 세 가지 개발 판단을 기술 자료보다 먼저 보여 준다. */
+/** 첫 팀에서 받은 질문으로 시작해 세 가지 설계 판단과 다음 팀에서의 변화를 연결한다. */
 function YmsOpening() {
   return <>
     <header className="page-heading yms-opening">
       <p className="eyebrow">대표작 YMS · 개인 프로젝트 · 유튜브 제작 관리</p>
       <h1 id="process" tabIndex={-1}>{ymsHeadline}</h1>
-      <p className="lead">{ymsTeamChange.study} <strong>{ymsTeamChange.creature}</strong></p>
+      <p className="lead"><strong>“첫 이슈를 어디서 맡나요?”</strong> 제가 이슈를 쓰고 직접 구현할 때는 한 번도 나오지 않았던 질문입니다. 채팅에 쓴 답은 금방 묻혔습니다.</p>
     </header>
     <nav className="yms-decisions" aria-label="YMS 개발 과정">
       {ymsDecisions.map(({ id, label, answer }) =>
@@ -545,15 +557,16 @@ function YmsOpening() {
       <h2>제가 옆에서 설명하지 않아도 다음 일을 시작할 수 있을까?</h2>
       <p>8월부터 YMS에서 팀에 제안할 작업 방식을 먼저 써 봤습니다. 혼자서도 이슈에 완료 조건을 적고, 제 코드를 병합하기 전에 그 조건을 다시 확인했습니다. 예를 들어 편집본을 반려할 수 있어도 수정본을 다시 검수할 수 없다면 그 이슈는 끝난 게 아닙니다.</p>
       <ol className="process-steps">
-        <li><h3>9월 · 스터디룸 팀에서 “첫 이슈를 어디서 맡나요?”</h3>
-          <p>제가 이슈를 쓰고 직접 구현할 때는 나오지 않던 질문입니다. 채팅에 쓴 답은 금방 묻혔습니다. YMS 보드로 이슈 선택부터 PR 제출까지 시연하고, 순서를 팀 Wiki에 남겼습니다. 팀원들은 보드에서 각자의 진행 상황을 확인했고, 리뷰에서는 요구사항과 서로의 작업이 충돌하는 부분을 살폈습니다.</p>
+        <li><h3>9월 · 스터디룸 팀에서 작업을 고르는 법부터 공유했습니다</h3>
+          <p>첫 질문에 답하려고 YMS 보드에서 이슈 선택부터 PR 제출까지 시연하고, 순서를 팀 Wiki에 남겼습니다. 팀원들은 보드에서 다음 일을 골랐고, 리뷰에서는 요구사항과 서로의 작업이 충돌하는 부분을 살폈습니다.</p>
           <Link to="/projects/study-room#process">스터디룸에서 역할을 나누고 교차 테스트한 과정</Link></li>
         <li><h3>11월 · 공동 육성 팀에서 “서버가 완성될 때까지 무엇을 하면 되나요?”</h3>
           <p>다음 팀에서도 같은 준비가 필요해 <Link to="/projects/bootstrapper">저장소와 Wiki, 작업 보드 설정을 자동화하는 도구</Link>를 설계하고 팀에 적용했습니다. 이번에는 일을 맡고도 앞 작업을 기다리는 문제가 남았습니다.</p>
           <p>YMS에서 화면을 먼저 시험할 때 썼던 공통 API 클라이언트와 모의 응답(Mock)을 팀에 공유했습니다. 실제 서버에 연결하는 예제도 함께 제공해 화면과 서버를 동시에 개발할 수 있었습니다.</p>
           <Link to="/projects/creature#process">공동 육성에서 병렬로 개발하고 밀린 리뷰를 처리한 과정</Link></li>
-        <li><h3>12월 · 다시 YMS로 돌아와서 바꾼 것</h3>
-          <p>팀원이 이슈 하나만 읽고 시작할 수 있게 API 명세를 이슈마다 복사했습니다. 응답 필드가 바뀔 때마다 제가 복사본을 찾아다니며 고쳐야 했습니다. YMS 백엔드에서는 요청과 응답을 REST 문서 한 곳에 정의하고 구현·검증 명세에서 해당 절을 연결했습니다.</p></li>
+        <li><h3 id="contract" tabIndex={-1}>12월 · 다시 YMS로 돌아와서 바꾼 것</h3>
+          <p>공동 육성 팀에서 제가 이슈마다 복사한 API 명세가 새 일거리가 됐습니다. 응답 필드가 바뀔 때마다 복사본을 찾아다니며 고쳐야 했습니다.</p>
+          <p>YMS 백엔드에서는 요청과 응답을 REST 문서 한 곳에 정의했습니다. 예를 들어 정산 확정 조건은 검증표에 다시 쓰지 않고 해당 조항을 연결했습니다. 이제 구현할 때도, 결과를 검토할 때도 같은 기준을 봅니다.</p></li>
       </ol>
       <EvidenceLinks items={ymsTeamEvidence} />
       <Gallery items={[dossiers['study-room'].records[0], { ...dossiers.creature.records[0], label: '공동 육성 팀 작업 칸반' }]} kind="records" />
@@ -590,7 +603,7 @@ function YmsDetail() {
     <YmsOpening />
     <section className="section">
       <h2 id="motivation" tabIndex={-1}>영상 제작 6년의 경험에서 요구사항을 뽑았습니다</h2>
-      <p>다시 개발을 시작하면서 약 6년간 채널을 운영하고 외주 편집을 하며 매일 겪은 일을 주제로 골랐습니다. 일본에서 업무 시스템을 만들 때처럼, 이미 한 번 기록한 일을 왜 또 입력해야 하는지부터 살폈습니다.</p>
+      <p>약 6년간 제 채널을 운영하면서 다른 채널의 외주 편집도 맡았습니다. 다시 개발을 시작했을 때 가장 먼저 떠올린 건 매일 저녁 펼치던 작업 기록이었습니다.</p>
       <p>저녁마다 진행 중인 편집과 마감일을 모아 한 주의 일정을 다시 썼습니다. 편집자로서는 검수를 통과한 작업 중 얼마를 받을지, 운영자로서는 그 영상에 얼마를 썼는지 따로 계산했습니다.</p>
       <p><strong>마감표와 정산서, 제작비 장부에 같은 작업을 세 번 쓸 필요가 있을까요?</strong> 마감일을 정하면 일정표에 표시하고, 검수를 마치면 같은 편집비를 작업자의 정산 대상과 운영자의 제작비에 반영했습니다. 제가 두 역할로 일하며 따로 관리하던 기록이 YMS의 출발점입니다.</p>
       <Link to="#screens">당시 작업 방식과 설계에 반영한 사례</Link>
@@ -598,7 +611,8 @@ function YmsDetail() {
     <section className="section">
       <h2 id="design" tabIndex={-1}>실무형 서비스로 확장하려고 설계를 다시 짰습니다</h2>
       <p>처음에는 새 기술을 익히는 게 목표였습니다. 혼자 쓸 때는 채널과 수익 설정을 개인 프로필에 두면 충분했습니다. 강사의 조언으로 실제 배포를 목표로 바꾸고 나니 이 설계로는 제가 일했던 방식조차 담기 어려웠습니다. <strong>제 채널을 운영하는 제가 편집만 맡은 다른 팀의 장부까지 볼 수 있어야 할까요?</strong></p>
-      <p>블로그에 썼던 초기 설계를 저장소로 옮기면서, 한 사람이 여러 팀에 참여하는 상황을 기준으로 요구사항과 화면 설계, 데이터베이스와 API 명세를 다시 작성했습니다. 채널과 장부는 제작팀에 귀속시키고 직무는 담당자 검색에만 썼습니다.</p>
+      <p>일본에서 운송·창고 시스템을 개발할 때는 <Link to="/experiences/tenant-boundary">여러 고객사가 함께 쓰는 데이터에서 각 회사의 기록을 구분</Link>했습니다. 영상 제작에서는 같은 사람도 팀에 따라 운영자와 편집자를 오갑니다. 이번에는 어느 팀의 일인지, 그 팀에서 어떤 권한을 맡았는지까지 구분해야 했습니다.</p>
+      <p>블로그에 썼던 초기 설계를 저장소로 옮기면서 요구사항과 화면 설계, 데이터베이스와 API 명세를 다시 작성했습니다. 채널과 장부는 제작팀에 귀속시키고 직무는 담당자 검색에만 썼습니다.</p>
       <EvidenceLinks items={yms.evidence}>
         <li><Link to="#wireframes">화면 와이어프레임</Link></li>
       </EvidenceLinks>
@@ -833,9 +847,10 @@ function CaseNarrative({ item }: { item: Case }) {
 
 /** 사례 상세에 각 판단의 근거와 검증 조건을 덧붙인다. */
 function CaseDepth({ item }: { item: Case }) {
-  return item.details?.map(({ heading, paragraphs }) => <section className="case-expansion" key={heading}>
+  return item.details?.map(({ heading, paragraphs, link }) => <section className="case-expansion" key={heading}>
     <h2>{heading}</h2>
     {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    {link && <Link to={link.path}>{link.label}</Link>}
   </section>);
 }
 
@@ -912,7 +927,7 @@ function Print() {
     </header>
     <button className="quiet-button print-action" onClick={() => window.print()}>인쇄 또는 PDF 저장</button>
     <section className="section"><h2>설계와 AI 활용</h2>
-      <p>일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할에서 반복하던 일을 줄이고 싶어 개발로 돌아왔습니다. YMS에서는 제작부터 정산까지 업무 흐름을 직접 설계했습니다. AI를 활용해 구현한 결과를 리뷰와 테스트로 검증합니다.</p>
+      <p>영상 제작과 정산에 같은 일을 두 번 적는 수고를 줄이려고 개발로 돌아왔습니다. YMS에서 제작부터 정산까지 설계하고 AI가 구현한 결과를 직접 검증했습니다.</p>
     </section>
     <section className="section"><h2>반복 업무를 줄인 범위</h2><PracticePrinciples linked={false} /></section>
     <section className="section"><h2>경력·자격</h2><CareerSummary /><DataTable headings={['경험', '주요 업무']} rows={careerHighlights} /><p>{credentials.join(' / ')}</p></section>

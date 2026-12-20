@@ -13,16 +13,11 @@ const videoTest = repository + '/issues/96#issuecomment-7869993871';
 /** 홈과 프로젝트 목록에서 팀에 적용한 개발 경험을 같은 제목으로 소개한다. */
 export const ymsHeadline = '혼자 쓰던 개발 방식을 팀에 가져갔더니';
 
-export const ymsTeamChange = {
-  study: '스터디룸 팀에서는 누구나 다음 일을 찾을 수 있게 작업과 리뷰 절차를 정리했습니다.',
-  creature: '공동 육성 팀에서는 그 절차에 맞춰 협업 환경을 만드는 일까지 자동화했습니다.',
-};
-
 /** 사이트 목차, 첫 화면과 인쇄 요약에서 같은 세 가지 판단을 같은 순서로 보여 준다. */
 export const ymsDecisions = [
   { id: 'motivation', label: '영상 제작 6년을 개발로 잇다',
     question: '왜 영상 제작을 주제로 골랐나',
-    answer: '약 6년간 채널 운영자와 외주 편집자로 일했습니다. 양쪽에서 따로 관리하던 제작 일정과 정산을 한 흐름으로 연결하고 싶었습니다.' },
+    answer: '편집자로서 받을 돈과 운영자로서 쓴 돈을 계산하려면 같은 작업 기록을 거듭 찾아야 했습니다.' },
   { id: 'design', label: '실무형 서비스로 재설계',
     question: '왜 설계를 다시 짰나',
     answer: '학습용 프로젝트를 실제 배포할 서비스로 키우면서, 한 사람이 여러 팀에서 일할 수 있도록 장부와 권한을 팀별로 나눴습니다.' },
@@ -38,8 +33,8 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '일본에서 업무 시스템을 개발한 뒤 약 6년간 영상 편집과 채널 운영을 병행했습니다. 두 역할을 오가며 겪은 반복 업무를 줄이려고 제작부터 정산까지 하나의 시스템으로 설계했습니다.',
-  contribution: ymsTeamChange.study + ' ' + ymsTeamChange.creature,
+  summary: '한 사람이 여러 채널에서 운영자와 편집자로 일할 때, 어디까지 볼 수 있어야 할까요? 제작팀별로 장부와 권한을 나누고, 작업 배정부터 검수와 정산까지 화면과 데이터 구조를 다시 설계했습니다.',
+  contribution: '검수한 편집비를 편집자의 정산과 운영자의 제작비에 함께 반영했습니다. 팀별 장부와 권한을 나눠 EC2에 배포했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
     { label: '프로젝트 그룹 생성 규칙', url: design + '요구사항.md#req-04-01-선택적-프로젝트-그룹-생성' },
@@ -148,6 +143,8 @@ export const ymsTeamEvidence: Evidence[] = [
   { label: '스터디룸 팀 Wiki', url: 'https://github.com/heebaek200/study_room_reservation/wiki' },
   { label: 'YMS 공통 API', url: repository + '/pull/41' },
   { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
+  { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
+  { label: '계약을 참조하는 검증표', url: verification + '#L114' },
 ];
 
 export const ymsRequirements = design + '요구사항.md';
@@ -174,8 +171,6 @@ export const ymsProcess: Evidence[] = [
   { label: '인계 조건을 정한 이슈', url: repository + '/issues/17#issuecomment-6288118006' },
   { label: '인계 화면을 연결한 PR', url: repository + '/pull/66' },
   backendAssignment,
-  { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
-  { label: '계약을 참조하는 검증표', url: verification + '#L114' },
 ];
 
 export const ymsOperations: Evidence[] = [

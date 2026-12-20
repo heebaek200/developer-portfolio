@@ -35,6 +35,8 @@ export const experiences: ExperienceGroup[] = [
         verification: '공통 계층을 사용하는 기능의 개발자는 배차일이나 품목처럼 업무에 따라 달라지는 검색 조건에 집중할 수 있었습니다.',
         details: [
           { heading: '배차일을 바꿔도 고객사 범위는 유지됩니다', paragraphs: ['배차를 검색할 때는 날짜가 달라지고, 재고를 검색할 때는 품목이 달라집니다. 두 조회에 공통으로 필요한 고객사 조건을 한곳에 두어 기능별로 같은 조건을 다시 작성하는 일을 줄였습니다.'] },
+          { heading: '영상 제작팀의 장부를 설계할 때', paragraphs: ['일본에서는 고객사가 달라지면 볼 수 있는 데이터가 달라졌습니다. YMS에서는 같은 사람이 팀을 옮길 때마다 역할까지 바뀌었습니다. 그래서 먼저 어느 팀에서 어떤 일을 맡았는지 확인하도록 설계했습니다.'],
+            link: { label: 'YMS에서 제작팀별 장부와 권한을 나눈 이유', path: '/projects/yms#design' } },
         ],
         evidence: [],
       },
@@ -82,6 +84,8 @@ export const experiences: ExperienceGroup[] = [
         details: [
           { heading: '자동화는 탐색을, 사람은 해석을', paragraphs: ['방송 채팅에서 특정 반응 표현이 집중된 시간대를 공개 Python 도구로 찾았습니다. 반응이 많은 구간부터 실제 영상을 확인해, 채팅과 장면의 맥락이 맞는지 제가 판단했습니다.'] },
           { heading: '작업용 기록과 관계 분석을 구분', paragraphs: ['일상적인 후보 관리와 일정 기록은 Google Sheets에 뒀습니다. 여러 자료의 관계를 함께 봐야 할 때는 SQLite로 나눠 JOIN으로 비교했습니다.'] },
+          { heading: '지금도 직접 판단하는 일', paragraphs: ['편집할 장면을 고를 때는 채팅이 몰린 이유를 제가 확인했습니다. AI에 개발을 맡길 때도 어떤 동작을 지켜야 하는지 먼저 정하고, 작성된 코드가 그 조건을 지키는지 직접 확인합니다.'],
+            link: { label: '팀의 작업 보드를 교체할 때 제가 바꾼 순서', path: '/projects/bootstrapper#review' } },
         ],
         verification: '도구가 골라낸 후보를 영상에서 직접 확인한 뒤 편집에 사용할 장면을 결정했습니다.', evidence: [],
       },

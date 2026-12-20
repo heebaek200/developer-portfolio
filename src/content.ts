@@ -15,7 +15,7 @@ export interface Case {
   decision: string;
   verification: string;
   evidence: Evidence[];
-  details?: { heading: string; paragraphs: string[] }[];
+  details?: { heading: string; paragraphs: string[]; link?: { label: string; path: string } }[];
 }
 
 export interface Project {
@@ -59,7 +59,7 @@ export const projects: Project[] = [
   {
     id: 'study-room', title: '스터디룸 예약 관리 시스템', period: '2026.09.11–09.16',
     team: '팀 프로젝트(3인) · 팀장 겸 개발자', stack: 'Java 21 · JDK HttpServer · JDBC · MySQL',
-    summary: '스터디룸 예약·취소와 관리자 환불 처리를 연결한 웹 서비스입니다.',
+    summary: '스터디룸 예약과 취소, 관리자 환불 처리를 세 사람이 나눠 맡았습니다. YMS에서 혼자 쓰던 작업 절차를 팀에 도입하고, 각자 맡은 기능을 서로 교차 테스트했습니다.',
     contribution: '방 단위 잠금과 예약 시간 재검사를 구현했습니다. 같은 방과 시간에 몰린 동시 요청 8건 중 1건이 성공했습니다.',
     evidence: [
       { label: '실행 화면 및 소스', url: study },
@@ -135,6 +135,7 @@ export const career = [
 export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2021년 취득', 'PCCP Java Lv.3 · 2026년'];
 /** 웹과 인쇄본에서 기술을 실제 맡은 업무와 함께 소개한다. */
 export const skills = [
+  ['공통 기반 설계와 자동화', '검증 규칙과 협력사 설정 도구, GitHub 환경 자동화 · PHP, PowerShell'],
   ['업무 시스템 개발', '일본 운송·창고 SaaS의 입력 검증과 조회 처리 · PHP, FuelPHP, Laravel, jQuery, PostgreSQL'],
   ['백엔드 구현', '스터디룸 동시 예약 제어 직접 구현 · Java, JDBC, MySQL'],
   ['서버 설계와 검토', 'YMS 정산과 공동 육성의 가입 규칙 설계 및 구현 검토 · Spring Boot, Spring Data JPA, SQL'],

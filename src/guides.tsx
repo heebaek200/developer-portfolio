@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ymsHeadline } from './yms';
 import './guides.css';
 
 const roles = [
@@ -21,7 +20,7 @@ const roles = [
   {
     id: 'productivity', title: '설계와 팀 리딩',
     cases: [
-      ['YMS · ' + ymsHeadline, '/projects/yms', '영상 제작에 필요한 업무 규칙을 정리해 화면과 API를 설계했습니다. 화면에서 먼저 찾은 예외까지 명세에 담아 AI가 구현한 코드를 검토했습니다.'],
+      ['YMS · 설계와 AI 구현 검토', '/projects/yms', '영상 제작에 필요한 업무 규칙을 정리해 화면과 API를 설계했습니다. 화면에서 먼저 찾은 예외까지 명세에 담아 AI가 구현한 코드를 검토했습니다.'],
       ['GitHub Project Bootstrapper · 초기 설정 자동화', '/projects/bootstrapper', '새 프로젝트마다 반복하던 저장소 보호 규칙, Wiki, 작업 보드 설정을 두 단계로 묶었습니다.'],
       ['다 같이 키우는 생명체 · 팀 개발과 리뷰', '/projects/creature#process', '4인 팀의 팀장으로서 리뷰가 몰리면 팀원 PR을 먼저 검토하고, 제 작업을 재개할 지점은 체크리스트에 남겼습니다.'],
     ],
