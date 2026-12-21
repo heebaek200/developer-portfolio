@@ -317,6 +317,7 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
   await expect(page).toHaveURL(/#\/productivity$/);
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('설계와 AI 활용');
   await expect(main.locator('.page-heading')).toContainText(/함께 설계합니다.*규칙.*화면과 데이터.*AI에 구현.*직접 동작을 검증/);
+  await expect(main.getByRole('table').filter({ hasText: '개발 상황' })).toContainText(/스터디룸.*YMS · 화면 탐색.*YMS · 서버 구현/);
   await expect(main.locator('.workflow-map strong')).toHaveText([
     '프로젝트 초기 설계 프로토콜', '기반 고속 구현 프로토콜', '이슈 기반 구현 프로토콜',
   ]);
@@ -339,7 +340,7 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
   await expect(main).toContainText('JLPT N1 · 2021년 취득');
 });
 
-test('홈 상단은 이름과 직무, 한 문장과 원본 비율의 증명사진만 보여 준다', async ({ page }) => {
+test('홈 상단은 이름과 직무, 일본 개발 경력, 한 문장과 원본 비율의 증명사진만 보여 준다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const hero = page.locator('.identity-hero');
@@ -355,7 +356,7 @@ test('홈 상단은 이름과 직무, 한 문장과 원본 비율의 증명사�
     });
     expect(dimensions.rendered).toBeCloseTo(dimensions.original, 2);
     expect(dimensions.pageWidth).toBe(width);
-    await expect(hero).toHaveText('이희백 · 풀스택 웹 개발자 ' + homeHeadline, { useInnerText: true });
+    await expect(hero).toHaveText('이희백 · 풀스택 웹 개발자 일본 업무 시스템 개발 6년 6개월 ' + homeHeadline, { useInnerText: true });
     await expect(hero.locator('a, button')).toHaveCount(0);
   }
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', '풀스택 웹 개발자 이희백. ' + homeHeadline);
@@ -449,13 +450,14 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toHaveText('YMS · 혼자 쓰던 개발 방식을 팀에 가져갔더니');
   await expect(main.locator('.project-yms .teaser-design')).toHaveAttribute('href', '#/projects/yms#design');
-  await expect(main.locator('.project-yms')).toContainText(/6년간.*마감표.*정산서.*개발로 돌아왔습니다.*제작부터 정산까지.*설계.*같은 설명/);
+  await expect(main.locator('.project-yms')).toContainText(/6년간.*마감표.*정산서.*검수.*편집자의 정산.*운영자의 제작비.*같은 설명/);
   await expect(main.locator('.project-exhibits > :is(article, section) h2')).toHaveText([
     /YMS/, /동료.*자동화/, '다 같이 키우는 생명체', '스터디룸 예약 관리 시스템',
   ]);
-  await expect(main.locator('.identity-practice')).toContainText(/일본.*6년 6개월.*검증 코드.*SQL.*관리 화면/);
+  await expect(main.locator('.identity-practice')).toContainText(/일본.*검증 코드.*SQL.*관리 화면/);
   await expect(main.locator('.project-creature')).toContainText(/스터디룸에 이어.*자동화.*리뷰.*팀원/);
   await expect(main.locator('.project-study-room')).toContainText(/YMS.*처음으로 팀.*다음 일.*완료 조건/);
+  await expect(main.locator('.home-closing')).toContainText('다시 쓸 일이 없게 만드는 과정');
   await cards.first().click();
   await expect(page).toHaveURL(/#\/projects\/yms$/);
   await outline.getByRole('link', { name: 'Projects', exact: true }).click();
@@ -663,6 +665,7 @@ test('YMS는 AI 구현 검토 후 재검증 결과와 EC2 배포별 근거를 �
   await expect(process).toContainText('외부 조회는 한 번');
   await expect(process.locator('a[href$="/issues/82"]')).toHaveCount(1);
   await expect(page.locator('a[href$="/projects/5/views/7"]')).toHaveCount(1);
+  await expect(page.locator('.system-map')).toContainText(/React.*Caddy.*Spring Boot.*MySQL.*Google OIDC.*YouTube Data API/);
   const table = page.locator('.yms-verification table');
   for (const [topic, action, commit, run, comment] of [
     ['백업과 복원', '이미지 게시', '8119b19', '49935953273', '7801658086'],
@@ -803,6 +806,9 @@ test('개발 복귀 계기를 설명하고 직무별 대표 사례와 전체 프
   const main = page.getByRole('main');
   await page.goto('/#/career');
   await expect(main.locator('.lead')).toContainText(/편집자.*제작비.*개발로 돌아왔습니다/);
+  await expect(main.locator('.career-growth li')).toHaveCount(3);
+  await page.goto('/#/skills');
+  await expect(main.locator('.implementation-examples')).toContainText(/FuelPHP.*Laravel.*팀과 함께.*JDBC.*직접 구현.*AI/);
   const roles = [
     ['backend', 'Java 백엔드', '/projects/yms/cases/settlement', '/projects/study-room/cases/reservation'],
     ['business', '업무 시스템', '/experiences/metadata-core', '/experiences/tenant-boundary'],
