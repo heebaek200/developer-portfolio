@@ -593,12 +593,15 @@ test('현업과 팀에서 배운 판단을 다음 설계와 검토 지점까지 
     ['projects/creature/cases/contract', 'projects/yms#contract', 'contract'],
     ['experiences/tenant-boundary', 'projects/yms#design', 'design'],
     ['experiences/production-discovery', 'projects/bootstrapper#review', 'review'],
+    ['productivity', 'projects/yms#process', 'process'],
     ['productivity', 'projects/yms#contract', 'contract'],
   ]) {
     await page.goto('/#/' + source);
     await main.locator('a[href="#/' + destination + '"]').click();
     await expect(main.locator('#' + heading)).toBeFocused();
-    await expect(main.locator('#' + heading)).toBeInViewport();
+    const target = main.locator('#' + heading);
+    await expect(target).toBeInViewport({ ratio: 1 });
+    expect(Math.abs((await target.boundingBox()).y - 24)).toBeLessThan(1);
   }
 });
 
