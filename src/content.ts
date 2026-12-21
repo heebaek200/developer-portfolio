@@ -76,7 +76,7 @@ export const projects: Project[] = [
 
 export const cases: Case[] = [
   {
-    id: 'contract', title: '설계 문서의 책임과 변경 범위 정리', summary: '기능 규칙과 계약을 담당 문서에서 확인할 수 있도록 정리했습니다.',
+    id: 'contract', title: '같은 규칙이 여러 설계 문서에 있다면 어디를 고칠까?', summary: '기능 규칙과 계약을 담당 문서에서 확인할 수 있도록 정리했습니다.',
     outlineTitle: '문서가 둘, 정답도 둘?',
     problem: '첫날 네 명이 Codex와 함께 설계 초안을 만들었습니다. 다음 날 구현을 준비하면서 결정 과정과 최종 명세가 섞여 있고, 같은 규칙이 여러 문서에 흩어져 있다는 걸 발견했습니다.',
     decision: '초안을 만들 때 문서마다 어떤 내용을 남길지 제가 충분히 정하지 않았습니다. 요구사항에는 기능을, 업무 규칙에는 제약과 예외를, API 문서에는 요청과 응답을 모으고 기능 번호는 유지했습니다.',
@@ -91,7 +91,7 @@ export const cases: Case[] = [
     verification: 'Excel 체크리스트로 기존 동작을 수동 검증했습니다. 시간은 CSV 처리 프로그램 기준입니다.', evidence: [],
   },
   {
-    id: 'scheduler', title: '서버 재시작을 고려한 예약 작업', summary: '프로세스가 중단돼도 처리 대상을 다시 확인할 수 있도록 설계했습니다.',
+    id: 'scheduler', title: '서버가 꺼진 동안 시즌이 끝났다면?', summary: '프로세스가 중단돼도 처리 대상을 다시 확인할 수 있도록 설계했습니다.',
     outlineTitle: '서버가 꺼지면 작업은?',
     problem: '실행 시점을 메모리에만 의존하면 중단 중 만료된 작업을 놓칠 수 있었습니다.',
     decision: '저장된 상태를 기준으로 복구 대상을 확인하고 예약 작업과 정리 작업의 영향을 분리해 검토했습니다.',
@@ -103,7 +103,7 @@ export const cases: Case[] = [
     ],
   },
   {
-    id: 'websocket', title: 'WebSocket 재연결과 상태 복구', summary: '재접속 시 서버의 현재 상태를 다시 확인하는 흐름을 구성했습니다.',
+    id: 'websocket', title: '연결이 끊긴 동안 놓친 변화는 어떻게 복구할까?', summary: '재접속 시 서버의 현재 상태를 다시 확인하는 흐름을 구성했습니다.',
     outlineTitle: '소켓이 끊겼다. 그다음은?',
     problem: '연결이 끊긴 동안 발생한 이벤트를 클라이언트가 놓칠 수 있었습니다.',
     decision: 'REST 스냅샷으로 현재 상태를 확인하고 WebSocket 이벤트로 이후 변경을 받는 방식을 사용했습니다.',
@@ -111,7 +111,7 @@ export const cases: Case[] = [
     evidence: [{ label: 'WebSocket PR #90', url: creature + '/pull/90' }, { label: '연결 장애 QA-04', url: creature + '/blob/871c5bea7ae36dac5b4626ec5247a7d0bb880b9a/docs/test-results/QA-04-websocket.md?plain=1#L93-L99' }],
   },
   {
-    id: 'integrity', title: '동시 가입에서 그룹 정원과 단일 소속 보호', summary: '정원과 사용자당 활성 그룹 한 개라는 서로 다른 규칙을 DB 변경과 함께 지켰습니다.',
+    id: 'integrity', title: '마지막 한 자리에 두 사람이 동시에 가입하면?', summary: '정원과 사용자당 활성 그룹 한 개라는 서로 다른 규칙을 DB 변경과 함께 지켰습니다.',
     outlineTitle: '정원이 한 자리 남았을 때',
     problem: '남은 자리를 여러 사람이 동시에 요청하거나, 같은 사용자가 서로 다른 그룹에 동시에 가입할 수 있었습니다.',
     decision: '그룹의 정원 변경과 멤버십 생성을 한 트랜잭션으로 처리하고, 활성 소속의 유일성을 DB 제약으로 보호했습니다.',

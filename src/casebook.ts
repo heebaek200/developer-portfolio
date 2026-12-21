@@ -67,7 +67,7 @@ export const dossiers: Record<string, Dossier> = {
     cover: creatureHome,
     background: [
       '꾸준히 실천하기 어려운 일상 과제에 공동 목표를 더했습니다. 실명을 드러내지 않아도 일일·주간 퀘스트의 기여가 하나의 크리처 성장으로 쌓입니다.',
-      '공동 성장과 순위 경쟁은 무료 참여 영역으로 설계했고, 상점은 개인 아바타 꾸미기에 연결했습니다. 프로젝트 종료 후 워크숍에서는 성장 과정과 권한 차이를 발표에서 더 명확히 보여주자는 의견이 나왔습니다.',
+      '그룹은 한 시즌 동안 함께 키운 결과로, 개인은 자신의 활동으로 순위를 확인합니다. 공동 성장과 순위 경쟁은 무료로 참여할 수 있습니다.',
     ],
     flow: ['공개 그룹 가입 또는 생성', '일일·주간 퀘스트 참여', '기여도와 크리처 경험치 반영', '성장과 개인·그룹 순위 확인'],
     architecture: { title: '브라우저가 상태를 받는 경로와 서버가 상태를 바꾸는 경로', kind: 'comparison', columns: [
@@ -79,7 +79,7 @@ export const dossiers: Record<string, Dossier> = {
       ['그룹', '최대 20명, 활성 소속은 사용자당 1개. 탈퇴·강퇴 후 24시간 동안 재가입이 제한됩니다.'],
       ['퀘스트와 성장', '체크인과 사진 인증 결과를 보상 및 성장 상태에 반영합니다.'],
       ['상점', '개인 아바타 꾸미기 구매·환불 흐름을 테스트 PG에서 구현했습니다.'],
-      ['권한', '그룹 주 관리자와 부 관리자의 운영 범위를 서비스 전체 관리자 권한과 분리했습니다.'],
+      ['권한', '주 관리자는 부 관리자를 지정하거나 대표 권한을 넘깁니다. 부 관리자는 소속 그룹의 운영을 돕고, 서비스 관리자는 전체 회원을 관리합니다.'],
     ],
     roles: [
       ['제가 맡은 팀 운영', '공동 설계, 설계 문서 보완, 이슈 분담, PR 리뷰와 일일 리포트 운영'],
@@ -215,7 +215,7 @@ const detailedCases: Record<string, Pick<ProjectCase, 'role' | 'diagram' | 'deta
 interface AdditionalCase extends ProjectCase { project: string }
 const extraCases: AdditionalCase[] = [
   {
-    project: 'creature', id: 'photo-retention', title: '실패한 사진 정리를 다음 작업에서 격리', outlineTitle: '사진 삭제 하나가 실패하면?',
+    project: 'creature', id: 'photo-retention', title: '삭제에 실패한 사진 100장이 뒤의 200장을 막는다면?', outlineTitle: '사진 삭제 하나가 실패하면?',
     summary: '실패 항목이 후속 정리를 계속 밀어내는 위험을 다뤘습니다.',
     problem: '재시도 항목을 앞에서 계속 처리하면 삭제가 실패하는 사진이 다른 정리를 지연시킬 수 있었습니다.',
     decision: '재시도와 신규 처리 기회를 나누고, 대상의 실행권과 만료를 확인했습니다. 파일 I/O를 DB 트랜잭션 밖에서 처리하고 결과 확정 전에 소유권을 다시 확인했습니다.',
@@ -236,7 +236,7 @@ const extraCases: AdditionalCase[] = [
     ],
   },
   {
-    project: 'creature', id: 'payment', title: '테스트 PG 결제 확정과 환불 결과 복구', outlineTitle: '결제 결과가 늦게 오면?',
+    project: 'creature', id: 'payment', title: '결제 알림이 두 번 오거나 환불 응답이 늦으면?', outlineTitle: '결제 결과가 늦게 오면?',
     summary: '외부 알림의 도착 순서와 관계없이 서버가 확인한 상태를 지급·환불의 기준으로 삼았습니다.',
     problem: '브라우저 복귀, Webhook 재시도, 관리자 환불의 결과가 서로 다른 시점에 도착할 수 있었습니다.',
     decision: '구매는 서버가 PG 상태와 주문 정보를 대조한 뒤 확정하고, 이미 반영된 주문에 다시 지급하지 않도록 했습니다. 팀원이 구현한 환불 흐름은 외부 호출이 불명확하면 PG 조회로 최종 결과를 판별합니다.',
@@ -260,7 +260,7 @@ const extraCases: AdditionalCase[] = [
     ],
   },
   {
-    project: 'creature', id: 'season-header', title: '시즌 타이머 갱신 문제를 코드 리뷰에서 발견', outlineTitle: '시즌이 끝났는데 헤더는 그대로',
+    project: 'creature', id: 'season-header', title: '시즌이 바뀌었는데 왜 이전 타이머가 남았을까?', outlineTitle: '시즌이 끝났는데 헤더는 그대로',
     summary: '팀원의 PR에서 최초 실행과 이후 갱신이 같은 플래그에 묶여 있던 동작을 추적했습니다.',
     problem: '공통 헤더가 처음 받은 시즌 정보만 사용해 시간을 다시 계산했습니다. 시즌이 바뀌어도 새 시즌을 조회하거나 기존 타이머를 교체할 경로가 없었습니다.',
     decision: '재조회 시점과 타이머 정리를 분리해 달라고 요청했습니다. 팀원은 시즌 추적기를 별도 모듈로 옮기고 시즌 종료·페이지 진입·탭 복귀에 최신 정보를 확인하는 경로를 추가했습니다.',
@@ -280,7 +280,7 @@ const extraCases: AdditionalCase[] = [
     ],
   },
   {
-    project: 'creature', id: 'qa', title: '부화 전 퀘스트 완료 차단을 QA 후속 작업으로 정리', outlineTitle: '기간이 남았는데 왜 완료가 막힐까?',
+    project: 'creature', id: 'qa', title: '기간이 남았는데 왜 부화 전 퀘스트가 막힐까?', outlineTitle: '기간이 남았는데 왜 완료가 막힐까?',
     summary: 'QA에서 발견된 실패를 시즌 상태, 그룹 상태, 화면 안내의 세 가지 변경 조건으로 나눴습니다.',
     problem: '공통 시즌과 퀘스트 기간이 유효해도, 그룹이 부화 준비 상태이면 완료 요청이 막혔습니다. 화면에는 실제 거절 사유와 다른 기간 종료 안내가 떴습니다.',
     decision: '이슈에 공통 시즌·퀘스트 기간·그룹 상태를 분리해 판단하고 준비 중인 그룹에서도 유효한 완료와 보상을 허용하는 조건을 정리했습니다. 수정 PR은 체크인과 퀘스트 처리의 공통 조건 및 화면 오류 안내를 함께 다뤘습니다.',
