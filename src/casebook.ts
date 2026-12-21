@@ -53,7 +53,7 @@ export const teamSkills: SkillExample[] = [
   ['Spring Boot · 스케줄러', '공동 육성에서 사진 삭제가 반복해서 실패해도 새 작업이 밀리지 않도록 신규 대상과 재시도 대상을 번갈아 처리했습니다.', [
     { label: '정리 대상 병합', url: creatureSource + 'src/main/java/com/team/sharedcreature/quest/application/PhotoSubmissionCleanupWork.java#L252-L265' },
     { label: '반복 실패 100건과 후속 200건 테스트', url: creatureSource + 'src/test/java/com/team/sharedcreature/quest/application/PhotoSubmissionCleanupWorkTest.java#L409-L451' },
-    { label: '수정과 회귀 테스트 기록', url: creature + '/pull/86#issuecomment-6811204249' },
+    { label: '연속 실패 후 새 작업 처리 결과', url: creature + '/pull/86#issuecomment-6810259979' },
   ]],
 ];
 
@@ -146,7 +146,7 @@ export const dossiers: Record<string, Dossier> = {
       { key: 'study-admin', label: '관리자 홈', caption: '공간·회원·예약·환불 관리 진입점', source: studyRef + encodeURIComponent('4관리자 화면.png') },
     ],
     records: [
-      { key: 'study-roadmap', size: [2526, 1269], extension: 'png', label: '스터디룸 GitHub Projects 로드맵', caption: '인증, 예약 동시성, 환불, 공통 라우팅과 화면 작업을 이슈·담당·일정으로 추적한 실제 로드맵', source: 'https://github.com/users/heebaek200/projects/5' },
+      { key: 'study-roadmap', size: [2526, 1269], extension: 'png', label: '스터디룸 GitHub Projects 로드맵', caption: '인증, 예약 동시성, 환불, 공통 라우팅과 화면 작업을 이슈·담당·일정으로 추적한 실제 로드맵', source: 'https://github.com/users/heebaek200/projects/5/views/7' },
     ],
     qa: [
       ['같은 방·겹치는 시간', '동시 요청 8건 중 1건 성공', '통과'],

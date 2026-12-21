@@ -22,7 +22,7 @@ function Exhibit({ item }: { item: Capture }) {
 
   const description = <>
     {item.context && <span className="exhibit-context">{item.context}</span>}
-    <span>{item.caption}</span>{item.source && <> <a href={item.source}>원본</a></>}
+    <span>{item.caption}</span>{item.source && <> <a href={item.source}>{item.source.endsWith('.html') ? 'HTML 소스' : '원본'}</a></>}
   </>;
 
   /** 다시 열면 스크롤과 배율을 최초 확대 상태로 되돌린다. */

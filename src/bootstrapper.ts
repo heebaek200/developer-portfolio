@@ -7,7 +7,7 @@ const repository = 'https://github.com/heebaek200/github-project-bootstrapper';
 export const bootstrapper = {
   id: 'bootstrapper',
   title: 'GitHub Project Bootstrapper',
-  period: '2026년 9월 최초 공개',
+  period: '2026년 9월 초기 버전',
   team: '개인 프로젝트 · 기획·설계·검증',
   stack: 'Windows PowerShell 5.1 · WPF · GitHub CLI',
   summary: '팀 프로젝트를 시작할 때마다 반복하던 GitHub 저장소, Wiki, Projects와 팀원 권한 설정을 자동화했습니다.',
@@ -53,6 +53,6 @@ export const bootstrapperProof: Evidence[] = [
   { label: 'PowerShell 실행 코드', url: repository + '/blob/main/TeamProjectStarter.ps1' },
   { label: '생성되는 Wiki 템플릿', url: repository + '/tree/main/wiki' },
   { label: '팀 코드 컨벤션 템플릿', url: repository + '/blob/main/templates/convention.md' },
-  { label: '최초 공개 커밋', url: repository + '/commit/217c0a1' },
+  { label: '초기 공개 버전', url: repository + '/commit/217c0a1' },
   { label: 'Spring Boot 초기화 확장', url: repository + '/commit/045b57e' },
 ];

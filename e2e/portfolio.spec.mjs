@@ -469,7 +469,7 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
   await expect(main).not.toContainText('완료 프로젝트');
   await expect(main.getByRole('link', { name: '설계 문서 목록' })).toHaveAttribute('href', /\/docs\/index\.md$/);
   await expect(main.locator('.yms-wireframes')).toContainText(/화면 13종.*제작팀 정산과 내 정산.*12장/);
-  await expect(main.getByRole('link', { name: '전체 설계 목록 원본(HTML)' })).toHaveAttribute('href', /wireframes\/index\.html$/);
+  await expect(main.getByRole('link', { name: '전체 설계 목록 HTML 소스' })).toHaveAttribute('href', /wireframes\/index\.html$/);
   for (const id of ['schedule', 'budget', 'ownership', 'settlement', 'publication']) {
     await main.locator('.case-list a[href="#/projects/yms/cases/' + id + '"]').click();
     await page.reload();
@@ -478,7 +478,7 @@ test('YMS는 홈·프로젝트 목록과 설계 사례에서 열리고 다섯 �
     await expect(outline.locator('a[href*="/yms/cases/"]')).toHaveCount(0);
     await expect(main.locator('.case-review dt')).toHaveText(['제가 정한 규칙', 'AI에 맡긴 구현', '직접 검토한 조건']);
     await expect(main.locator('.case-review dd').last()).toContainText('?');
-    await expect(main.locator('.case-review a')).toHaveAttribute('href', /yms-project\/issues\/82$/);
+    await expect(main.locator('a[href$="/issues/82"]')).toHaveCount(0);
     await main.getByRole('link', { name: '프로젝트의 기술 사례 목록' }).click();
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('혼자 쓰던 개발 방식을 팀에 가져갔더니');
     await expect(main.locator('#decisions')).toBeFocused();
@@ -646,7 +646,7 @@ test('YMS 와이어프레임은 포트폴리오에서 설계 화면을 바꾸고
     const image = section.getByRole('img');
     await expect(image).toHaveAttribute('src', './evidence/' + key + '.png');
     await image.evaluate((img) => img.decode());
-    await expect(section.getByRole('link', { name: '원본', exact: true })).toHaveAttribute('href',
+    await expect(section.getByRole('link', { name: 'HTML 소스', exact: true })).toHaveAttribute('href',
       new RegExp('/wireframes/' + key.split('/').pop() + '[.]html$'));
   }
   await section.locator('.exhibit-trigger').click();
@@ -661,14 +661,16 @@ test('YMS는 AI 구현 검토 후 재검증 결과와 EC2 배포별 근거를 �
   await expect(process).toContainText('다섯 차례');
   await expect(process).toContainText('서버 회귀 테스트');
   await expect(process).toContainText('외부 조회는 한 번');
+  await expect(process.locator('a[href$="/issues/82"]')).toHaveCount(1);
+  await expect(page.locator('a[href$="/projects/5/views/7"]')).toHaveCount(1);
   const table = page.locator('.yms-verification table');
-  for (const [topic, commit, run, comment] of [
-    ['백업과 복원', '8119b19', '49935953273', '7801658086'],
-    ['제작팀 협업', 'bba51a9', '50473889028', '7865330459'],
-    ['YouTube 연동', '10fbecb', '50505331176', '7869993871'],
+  for (const [topic, action, commit, run, comment] of [
+    ['백업과 복원', '이미지 게시', '8119b19', '49935953273', '7801658086'],
+    ['제작팀 협업', '이미지 게시', 'bba51a9', '50473889028', '7865330459'],
+    ['YouTube 연동', '배포', '10fbecb', '50505331176', '7869993871'],
   ]) {
     const row = table.getByRole('row').filter({ hasText: topic });
-    await expect(row.getByRole('link', { name: '배포 ' + commit })).toHaveAttribute('href',
+    await expect(row.getByRole('link', { name: action + ' ' + commit })).toHaveAttribute('href',
       'https://github.com/heebaek200/yms-project/actions/runs/' + run);
     await expect(row.locator('a[href$="#issuecomment-' + comment + '"]')).toHaveCount(1);
   }

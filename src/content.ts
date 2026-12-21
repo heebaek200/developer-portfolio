@@ -68,7 +68,7 @@ export const projects: Project[] = [
     contribution: '방 단위 잠금과 예약 시간 재검사를 구현했습니다. 같은 방과 시간에 몰린 동시 요청 8건 중 1건이 성공했습니다.',
     evidence: [
       { label: '실행 화면 및 소스', url: study },
-      { label: '통합 테스트 리포트', url: 'https://heebaek200.github.io/study_room_reservation/' },
+      { label: '예약 동시성 통합 테스트 3건', url: 'https://heebaek200.github.io/study_room_reservation/' },
       { label: '예약 동시성 PR #33', url: study + '/pull/33' },
     ],
   },
@@ -81,7 +81,7 @@ export const cases: Case[] = [
     problem: '첫날 네 명이 Codex와 함께 설계 초안을 만들었습니다. 다음 날 구현을 준비하면서 결정 과정과 최종 명세가 섞여 있고, 같은 규칙이 여러 문서에 흩어져 있다는 걸 발견했습니다.',
     decision: '초안을 만들 때 문서마다 어떤 내용을 남길지 제가 충분히 정하지 않았습니다. 요구사항에는 기능을, 업무 규칙에는 제약과 예외를, API 문서에는 요청과 응답을 모으고 기능 번호는 유지했습니다.',
     verification: 'PR #46에서 세 문서의 중복을 정리했습니다. 이후 설계 절차에도 문서별 필수 항목을 정하고, 초안을 검토할 때 중복된 규칙과 빠진 계약을 함께 점검하도록 했습니다.',
-    evidence: [{ label: '설계 문서 정리 PR #46', url: creature + '/pull/46' }],
+    evidence: [{ label: '설계 문서 정리 PR #46', url: creature + '/pull/46/files' }],
   },
   {
     id: 'legacy', title: '레거시 CSV 처리 프로그램 재설계', summary: 'CSV를 처리할 때 거듭하던 형 변환과 복사를 줄이고, 기존 Excel 출력 형식을 유지했습니다.',
@@ -126,8 +126,8 @@ export const cases: Case[] = [
     outlineTitle: '동시 예약 8건, 성공 1건',
     problem: '같은 공간에서 겹치는 시간으로 동시에 요청하면 두 요청이 모두 예약 가능하다고 판단할 수 있었습니다.',
     decision: '공간 행을 잠그고 같은 트랜잭션 내에서 시간 겹침을 재확인했습니다.',
-    verification: '저장된 팀 통합 테스트 리포트에서 같은 공간·시간대 동시 요청 8건 중 1건이 성공했습니다.',
-    evidence: [{ label: '통합 테스트 리포트', url: 'https://heebaek200.github.io/study_room_reservation/' }, { label: 'PR #33', url: study + '/pull/33' }],
+    verification: '예약 생성 통합 테스트에서 같은 공간·시간대 동시 요청 8건 중 1건이 성공했습니다.',
+    evidence: [{ label: '예약 동시성 통합 테스트 3건', url: 'https://heebaek200.github.io/study_room_reservation/' }, { label: 'PR #33', url: study + '/pull/33' }],
   },
 ];
 
