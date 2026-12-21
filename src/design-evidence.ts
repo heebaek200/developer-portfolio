@@ -6,7 +6,7 @@ const wiki = study + '/wiki';
 const creature = 'https://github.com/heebaek200/shared-creature-game';
 const docs = creature + '/blob/main/docs/';
 const creatureContract: Capture = {
-  key: 'creature-ai-contract', extension: 'png', label: '공동 육성 팀에서 AI에 맡긴 화면 개발 범위',
+  key: 'creature-ai-contract', size: [680, 275], extension: 'png', label: '공동 육성 팀에서 AI에 맡긴 화면 개발 범위',
   caption: '화면을 구성하는 방식과 폴더 구조를 팀에서 정하고, 페이지 이동 기능은 공통 기반을 마련할 때 구현하도록 AI에 맡겼습니다.',
 };
 
@@ -22,10 +22,10 @@ interface DesignEvidence {
 export const projectDesigns: Record<string, DesignEvidence> = {
   'study-room': {
     intro: '세 사람이 서로 다른 기능을 맡기 전에 권한, 예약 상태와 화면 흐름을 Wiki에 합의했습니다. 이 문서를 기준으로 작업 이슈를 쪼개고 PR과 교차 테스트에서 같은 조건을 확인했습니다.',
-    index: { key: 'study-design-index', extension: 'png', label: '스터디룸 Wiki 설계 문서 목록', caption: '요구사항, 권한, 데이터 모델, 사용자 시나리오와 화면을 구현 전에 정의했습니다.', source: wiki + '#문서' },
+    index: { key: 'study-design-index', size: [1210, 617], extension: 'png', label: '스터디룸 Wiki 설계 문서 목록', caption: '요구사항, 권한, 데이터 모델, 사용자 시나리오와 화면을 구현 전에 정의했습니다.', source: wiki + '#문서' },
     documents: [
-      { key: 'study-database', extension: 'png', label: '데이터베이스 설계서', caption: '회원·공간·예약·환불의 데이터와 상태를 정의했습니다.', source: wiki + '/데이터베이스-설계서-및-ERD' },
-      { key: 'study-permission-matrix', extension: 'png', label: '권한별 기능 매트릭스', caption: '회원 본인의 예약 변경과 관리자 업무를 나눠 화면·서버 권한의 기준을 만들었습니다.', source: wiki + '/권한별-기능-매트릭스' },
+      { key: 'study-database', size: [1340, 1340], extension: 'png', label: '데이터베이스 설계서', caption: '회원·공간·예약·환불의 데이터와 상태를 정의했습니다.', source: wiki + '/데이터베이스-설계서-및-ERD' },
+      { key: 'study-permission-matrix', size: [1453, 1000], extension: 'png', label: '권한별 기능 매트릭스', caption: '회원 본인의 예약 변경과 관리자 업무를 나눠 화면·서버 권한의 기준을 만들었습니다.', source: wiki + '/권한별-기능-매트릭스' },
     ],
     trace: { title: '예약 설계가 팀의 구현 기준이 된 과정', kind: 'timeline', columns: [
       { label: '공동 설계', steps: ['권한·업무 규칙·화면·클래스 책임 합의'] },
@@ -40,12 +40,12 @@ export const projectDesigns: Record<string, DesignEvidence> = {
   },
   creature: {
     intro: '설계 문서의 목차에 요구사항, 업무 규칙, 화면, API, 데이터베이스와 클래스 책임을 연결했습니다. 팀원은 구현 안내서에서 담당 기능의 계약을 찾고, AI는 같은 설계와 구조화된 실행 계약을 함께 참조했습니다.',
-    index: { key: 'creature-design-index', extension: 'png', label: '공동 육성 설계 문서 목록', caption: '팀원들이 구현 안내서와 설계 문서, 기술 검증 자료를 한곳에서 찾도록 정리했습니다.', source: docs + 'index.md' },
+    index: { key: 'creature-design-index', size: [950, 990], extension: 'png', label: '공동 육성 설계 문서 목록', caption: '팀원들이 구현 안내서와 설계 문서, 기술 검증 자료를 한곳에서 찾도록 정리했습니다.', source: docs + 'index.md' },
     documents: [
-      { key: 'creature-database', extension: 'png', label: '계정·그룹 운영 ERD', caption: '회원과 그룹 소속의 관계 및 제약을 데이터 설계에서 확인합니다.', source: docs + 'database-design.md' },
-      { key: 'creature-wireframes', extension: 'png', label: '크리처 홈 와이어프레임', caption: '공동 성장, 기여도, 퀘스트 진입의 화면 구성을 합의한 설계 시안입니다.', source: docs + 'design/wireframes/creature.html' },
-      { key: 'creature-convention', extension: 'png', label: '팀 코드 컨벤션', caption: '공통 실행 환경과 코드 작성·리뷰 기준을 정리했습니다.', source: docs + 'convention.md' },
-      { key: 'creature-gantt-draft', extension: 'png', label: '간트 차트 초안', caption: '공통 기반이 준비된 뒤 기능 작업의 선후 관계와 예상 일정을 논의한 초안입니다.', source: docs + 'shared-creature-game_day1-10_schedule.md' },
+      { key: 'creature-database', size: [1520, 620], extension: 'png', label: '계정·그룹 운영 ERD', caption: '회원과 그룹 소속의 관계 및 제약을 데이터 설계에서 확인합니다.', source: docs + 'database-design.md' },
+      { key: 'creature-wireframes', size: [2532, 1375], extension: 'png', label: '크리처 홈 와이어프레임', caption: '공동 성장, 기여도, 퀘스트 진입의 화면 구성을 합의한 설계 시안입니다.', source: docs + 'design/wireframes/creature.html' },
+      { key: 'creature-convention', size: [1610, 1190], extension: 'png', label: '팀 코드 컨벤션', caption: '공통 실행 환경과 코드 작성·리뷰 기준을 정리했습니다.', source: docs + 'convention.md' },
+      { key: 'creature-gantt-draft', size: [1370, 951], extension: 'png', label: '간트 차트 초안', caption: '공통 기반이 준비된 뒤 기능 작업의 선후 관계와 예상 일정을 논의한 초안입니다.', source: docs + 'shared-creature-game_day1-10_schedule.md' },
       creatureContract,
     ],
     trace: { title: '그룹 생성 요구사항 REQ-GRP-001을 따라가는 법', kind: 'timeline', columns: [
@@ -65,9 +65,9 @@ export const projectDesigns: Record<string, DesignEvidence> = {
 
 export const contractCaptures = {
   team: creatureContract,
-  files: { key: 'workflow-files', extension: 'png', label: '단계별로 정리한 개발 절차', caption: '위에서부터 초기 설계, 공통 규칙, 기반 구현, 이슈별 구현 문서입니다. 세 단계에서 함께 지킬 규칙은 한 곳에서 관리합니다.' },
-  design: { key: 'workflow-contract', extension: 'png', label: '프로젝트 초기 설계 프로토콜 발췌', caption: '기존 문서가 있으면 팀에서 정한 규칙을 먼저 읽고, 결정이 남은 부분만 질문하도록 했습니다.' },
-  foundation: { key: 'workflow-contract-2', extension: 'png', label: '기반 고속 구현 프로토콜 발췌', caption: '인증과 요청 처리도 팀에서 공통으로 쓰기로 한 범위만 구현하도록 정했습니다.' },
+  files: { key: 'workflow-files', size: [320, 231], extension: 'png', label: '단계별로 정리한 개발 절차', caption: '위에서부터 초기 설계, 공통 규칙, 기반 구현, 이슈별 구현 문서입니다. 세 단계에서 함께 지킬 규칙은 한 곳에서 관리합니다.' },
+  design: { key: 'workflow-contract', size: [1450, 264], extension: 'png', label: '프로젝트 초기 설계 프로토콜 발췌', caption: '기존 문서가 있으면 팀에서 정한 규칙을 먼저 읽고, 결정이 남은 부분만 질문하도록 했습니다.' },
+  foundation: { key: 'workflow-contract-2', size: [1360, 395], extension: 'png', label: '기반 고속 구현 프로토콜 발췌', caption: '인증과 요청 처리도 팀에서 공통으로 쓰기로 한 범위만 구현하도록 정했습니다.' },
 } satisfies Record<string, Capture>;
 
 export const contractExample = `environment.mysql-profiles:

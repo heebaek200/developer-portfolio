@@ -37,7 +37,8 @@ function Exhibit({ item }: { item: Capture }) {
     {failed
       ? <p className="exhibit-unavailable" role="status">캡처를 불러오지 못했습니다.</p>
       : <button type="button" className="exhibit-trigger" ref={trigger} onClick={show} aria-label={item.label + (item.motion ? ' 시연 보기' : ' 이미지 확대')}>
-        <img loading="lazy" decoding="async" src={imageSource} alt={item.label} onError={() => setFailed(true)} />
+        <img loading="lazy" decoding="async" width={item.size?.[0]} height={item.size?.[1]}
+          src={imageSource} alt={item.label} onError={() => setFailed(true)} />
         <span className="exhibit-action" aria-hidden="true">{item.motion ? '시연 보기' : '이미지 확대'}</span>
       </button>}
     <figcaption><strong>{item.label}</strong>{description}</figcaption>

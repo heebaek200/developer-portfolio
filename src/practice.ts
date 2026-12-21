@@ -45,8 +45,8 @@ export const workChanges = [
 ];
 
 export const setupCaptures: Capture[] = [
-  { key: 'bootstrapper-project', extension: 'png', label: '저장소 준비 화면', caption: '사전 점검과 저장소 초기 설정을 한 화면에서 수행', source: bootImages + 'Screenshot_1.png' },
-  { key: 'bootstrapper-stack', extension: 'png', label: 'Wiki·Projects 구성 화면', caption: '작업 보드와 문서 공간을 팀의 공통 시작점으로 준비', source: bootImages + 'Screenshot_2.png' },
+  { key: 'bootstrapper-project', size: [1233, 1183], extension: 'png', label: '저장소 준비 화면', caption: '사전 점검과 저장소 초기 설정을 한 화면에서 수행', source: bootImages + 'Screenshot_1.png' },
+  { key: 'bootstrapper-stack', size: [1240, 1185], extension: 'png', label: 'Wiki·Projects 구성 화면', caption: '작업 보드와 문서 공간을 팀의 공통 시작점으로 준비', source: bootImages + 'Screenshot_2.png' },
 ];
 
 export const reviewDiagram: Diagram = {

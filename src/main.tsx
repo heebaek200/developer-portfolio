@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useMatch, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
 import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
@@ -101,7 +101,7 @@ function SiteOutline({ pathname }: { pathname: string }) {
 function Layout() {
   const [theme, setTheme] = useState(readTheme);
   const { pathname, search, hash, key } = useLocation();
-  const sectionVisit = hash && key;
+  const topic = useMatch('/productivity/:topic')?.params.topic;
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -113,8 +113,9 @@ function Layout() {
     document.title = pathname === '/' || !title ? '이희백 · 개발자 포트폴리오' : title + ' · 이희백';
     const initial = first.current;
     first.current = false;
-    // 해시 라우터 안의 절 링크는 페이지를 다시 열어도 읽던 제목에 포커스를 둔다.
-    const section = hash && document.getElementById(hash.slice(1));
+    // 같은 링크를 다시 눌러도 경로형 목차와 해시 링크가 한 번만 이동하도록 처리한다.
+    const id = hash.slice(1) || topic;
+    const section = id && document.getElementById(id);
     if (section && main.current?.contains(section)) {
       section.focus({ preventScroll: true });
       section.scrollIntoView({ block: 'start' });
@@ -123,7 +124,7 @@ function Layout() {
     if (initial) return;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [pathname, search, hash, sectionVisit]);
+  }, [pathname, search, hash, topic, key]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -346,15 +347,6 @@ function Skills() {
 function Productivity() {
   const { topic } = useParams();
   const selected = productivityTopics.find((item) => item.id === topic);
-  useEffect(() => {
-    if (!selected) return;
-    const frame = requestAnimationFrame(() => {
-      const heading = document.getElementById(selected.id);
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: 'start' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [selected]);
   if (topic && !selected) return <NotFound recovery="/productivity" label="설계와 AI 활용으로" />;
 
   const [planning, foundation, implementation] = protocols;

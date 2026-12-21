@@ -45,7 +45,7 @@ export const bootstrapperArchitecture: Diagram = {
 };
 
 export const bootstrapperNotes: Capture[] = [
-  { key: 'bootstrapper-design-notes', extension: 'png', label: '팀 개발 절차의 초기 메모', caption: '환경 준비부터 공동 설계, 공통 개발, 업무 분담까지 팀의 작업 순서를 기록했습니다.' },
+  { key: 'bootstrapper-design-notes', size: [1070, 759], extension: 'png', label: '팀 개발 절차의 초기 메모', caption: '환경 준비부터 공동 설계, 공통 개발, 업무 분담까지 팀의 작업 순서를 기록했습니다.' },
 ];
 
 export const bootstrapperProof: Evidence[] = [
