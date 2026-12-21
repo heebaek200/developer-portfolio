@@ -83,15 +83,15 @@ export const contractExample = `environment.mysql-profiles:
 
 export const workflowProof = {
   design: [
-    { label: '공동 육성 설계 PR #7', url: creature + '/pull/7' },
-    { label: '설계 문서 개선 PR #46', url: creature + '/pull/46' },
+    { label: '초기 설계 변경 파일 · PR #7', url: creature + '/pull/7/files' },
+    { label: '설계 문서 변경 비교 · PR #46', url: creature + '/pull/46/files' },
   ],
   foundation: [
     { label: '공통 기반 PR #10', url: creature + '/pull/10' },
     { label: '팀원용 구현 안내서', url: docs + 'implementation-guide.md' },
   ],
   review: [
-    { label: 'API 변경 이슈 #60', url: creature + '/issues/60' },
+    { label: 'WebSocket 계약 확정 · #60', url: creature + '/issues/60#issuecomment-6646653248' },
     { label: '스케줄러 검토 PR #86', url: creature + '/pull/86' },
     { label: '시즌 타이머 리뷰 PR #95', url: creature + '/pull/95' },
     { label: '퀘스트 QA 후속 PR #137', url: creature + '/pull/137' },

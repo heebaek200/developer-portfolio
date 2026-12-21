@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useMatch, useParams } from 'react-router-dom';
 import { career, credentials, profile, projects, skills, type Case, type Evidence, type SkillExample } from './content';
 import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook';
-import { backendAssignment, yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
+import { yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
@@ -480,7 +480,7 @@ function YmsWireframes() {
           {ymsWireframes.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
-      <a href={ymsWireframeIndex}>전체 설계 목록 원본(HTML)</a>
+      <a href={ymsWireframeIndex}>전체 설계 목록 HTML 소스</a>
     </div>
     <Gallery items={[current]} kind="design" />
   </section>;
@@ -558,7 +558,7 @@ function YmsOpening() {
           <Link to="/projects/creature#process">공동 육성에서 병렬로 개발하고 밀린 리뷰를 처리한 과정</Link></li>
         <li><h3 id="contract" tabIndex={-1}>12월 · 다시 YMS로 돌아와서 바꾼 것</h3>
           <p>공동 육성 팀에서 제가 이슈마다 복사한 API 명세가 새 일거리가 됐습니다. 응답 필드가 바뀔 때마다 복사본을 찾아다니며 고쳐야 했습니다.</p>
-          <p>YMS 백엔드에서는 요청과 응답을 REST 문서 한 곳에 정의했습니다. 예를 들어 정산 확정 조건은 검증표에 다시 쓰지 않고 해당 조항을 연결했습니다. 이제 구현할 때도, 결과를 검토할 때도 같은 기준을 봅니다.</p></li>
+          <p>YMS 백엔드에서는 요청과 응답을 REST 문서 한 곳에 정의했습니다. 정산 검증표에는 정산 API를 다룬 13장을 연결하고, 확정 요청이 들어왔을 때 어떤 조건에서 처리를 멈출지는 13.5절에 정리했습니다.</p></li>
       </ol>
       <EvidenceLinks items={ymsTeamEvidence} />
       <Gallery items={[dossiers['study-room'].records[0], { ...dossiers.creature.records[0], label: '공동 육성 팀 작업 칸반' }]} kind="records" />
@@ -643,7 +643,7 @@ function YmsDetail() {
         <thead><tr><th>환경과 기록</th><th>확인한 동작</th></tr></thead>
         <tbody>{ymsResults.map(({ environment, release, result, evidence }) => <tr key={environment}>
           <th scope="row">{environment}
-            {release && <a href={release.url}>배포 <code>{release.label}</code></a>}
+            {release && <a href={release.url}>{release.action} <code>{release.label}</code></a>}
             <a href={evidence.url}>{evidence.label}</a>
           </th>
           <td>{result}</td>
@@ -857,7 +857,7 @@ function ProjectCaseDetail() {
     <Page title={item.title} lead={item.summary}>
       {item.review ? <dl className="case-review">
         <div><dt>제가 정한 규칙</dt><dd>{item.role}</dd></div>
-        <div><dt><a href={backendAssignment.url}>AI에 맡긴 구현</a></dt><dd>{item.review.delegation}</dd></div>
+        <div><dt>AI에 맡긴 구현</dt><dd>{item.review.delegation}</dd></div>
         <div><dt>직접 검토한 조건</dt><dd>{item.review.check}</dd></div>
       </dl> : <p className="meta">{item.role}</p>}
       <DecisionDiagram diagram={item.diagram} />
@@ -929,7 +929,7 @@ function Print() {
       <DataTable headings={['프로젝트', '역할', '기여와 결과']} rows={portfolioProjects.map((project): TableRow =>
         [link(project.title, '/projects/' + project.id), project.team, project.contribution])} />
       <h3>대표작 YMS · {ymsHeadline}</h3>
-      <p>공동 육성 팀에서 동료가 이슈만 읽고도 일을 시작할 수 있게 명세를 복사했다가, 변경 때마다 복사본을 찾아 고쳤습니다. YMS로 돌아와서는 구현과 검증이 한 문서의 같은 조항을 참조하게 했습니다.</p>
+      <p>공동 육성 팀에서 동료가 이슈만 읽고도 일을 시작할 수 있게 명세를 복사했다가, 변경 때마다 복사본을 찾아 고쳤습니다. YMS로 돌아와서는 구현에 쓰는 API 명세를 한 곳에 두고 검증표에서 해당 장을 연결했습니다.</p>
       <DataTable headings={['개발 과정에서 던진 질문', '제가 내린 판단']} rows={ymsDecisions.map(({ question, answer }) => [question, answer])} />
     </section>
     <section className="section"><h2>대표 사례</h2><DataTable headings={['사례', '요약']} rows={examples} /></section>

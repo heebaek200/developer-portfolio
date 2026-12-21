@@ -61,7 +61,7 @@ export const ymsSkills: SkillExample[] = [
   ]],
   ['Spring Boot · JPA · MySQL', '정산 대상을 잠그고 금액을 다시 확인한 뒤 하나의 트랜잭션에서 확정했습니다. 작업별 고유 제약으로 중복 정산을 막았습니다.', [
     { label: '정산 대상 잠금', url: services + 'settlement/service/SettlementWriteService.java#L133-L152' },
-    { label: '완료 시각 변경 테스트', url: tests + 'settlement/service/SettlementConfirmationTest.java#L65-L106' },
+    { label: '완료 시각 변경 테스트', url: tests + 'settlement/service/SettlementConfirmationTest.java#L86-L106' },
   ]],
   ['WebSocket · STOMP', '채팅 재접속 후 구독이 준비되면 REST로 대화 이력을 다시 읽어 누락된 메시지를 채웠습니다.', [
     { label: '구독과 이력 복구', url: frontend + 'src/chat/chatSession.ts#L144-L168' },
@@ -143,8 +143,8 @@ export const ymsTeamEvidence: Evidence[] = [
   { label: '스터디룸 팀 Wiki', url: 'https://github.com/heebaek200/study_room_reservation/wiki' },
   { label: 'YMS 공통 API', url: repository + '/pull/41' },
   { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
-  { label: '정산 확정 계약', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
-  { label: '계약을 참조하는 검증표', url: verification + '#L114' },
+  { label: '정산 확정 조건 · 13.5절', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
+  { label: '정산 API 13장을 참조한 검증표', url: verification + '#L114' },
 ];
 
 export const ymsRequirements = design + '요구사항.md';
@@ -163,14 +163,12 @@ export const ymsDesignTrail = [
     decision: '멤버 제외와 소유권 이전을 동시에 요청해도 팀을 떠난 사람이 소유자로 남지 않는지 확인했습니다.' },
 ];
 
-export const backendAssignment = { label: '백엔드 구현 범위', url: repository + '/issues/82' };
-
 export const ymsProcess: Evidence[] = [
   { label: '화면에서 찾은 인계 문제', url: repository + '/issues/17#issuecomment-6287953250' },
   { label: '백엔드 리뷰와 회귀 테스트', url: repository + '/issues/82#issuecomment-7756758351' },
   { label: '인계 조건을 정한 이슈', url: repository + '/issues/17#issuecomment-6288118006' },
   { label: '인계 화면을 연결한 PR', url: repository + '/pull/66' },
-  backendAssignment,
+  { label: '백엔드 구현 범위', url: repository + '/issues/82' },
 ];
 
 export const ymsOperations: Evidence[] = [
@@ -182,11 +180,11 @@ export const ymsOperations: Evidence[] = [
 export const ymsResults = [
   { environment: '로컬 · 통합 검증', result: 'Spring Boot와 MySQL을 연결하고 메일·YouTube는 모의 응답을 썼습니다. 두 브라우저 세션에서 대화를 복구하고 새 메시지를 받았습니다. 정산 확정과 지급 완료를 재요청한 뒤에도 개인 지급 내역은 한 건이었습니다.', evidence: { label: '통합 테스트', url: browserTest } },
   { environment: '로컬 · 접근 권한 변경', result: '프로젝트 편집 권한을 조회로 바꾼 뒤 참여를 종료했습니다. 열어 둔 상세 화면으로 돌아오자 서버가 접근을 거부했고(403), 영상이 사라지며 목록으로 이동했습니다.', evidence: { label: 'EDIT → VIEW → 참여 종료', url: browserTest } },
-  { environment: 'EC2 · 백업과 복원', release: { label: '8119b19', url: repository + '/actions/runs/49935953273' },
+  { environment: 'EC2 · 백업과 복원', release: { action: '이미지 게시', label: '8119b19', url: repository + '/actions/runs/49935953273' },
     result: 'MySQL 백업을 별도 데이터베이스에 복원했습니다. 동일한 이미지로 서비스를 기동해 Flyway 이력과 서버 준비 상태를 확인했습니다.', evidence: restore },
-  { environment: 'EC2 · 제작팀 협업', release: { label: 'bba51a9', url: repository + '/actions/runs/50473889028' },
+  { environment: 'EC2 · 제작팀 협업', release: { action: '이미지 게시', label: 'bba51a9', url: repository + '/actions/runs/50473889028' },
     result: '두 계정으로 초대와 수락을 진행하고, 한 계정이 배정한 작업을 다른 계정에서 확인했습니다.', evidence: { label: '두 계정 시연', url: repository + '/issues/94#issuecomment-7865330459' } },
-  { environment: 'EC2 · YouTube 연동', release: { label: '10fbecb', url: repository + '/actions/runs/50505331176' },
+  { environment: 'EC2 · YouTube 연동', release: { action: '배포', label: '10fbecb', url: repository + '/actions/runs/50505331176' },
     result: '실제 공개 영상을 등록해 지표를 동기화하고 게시물을 교체했다가 복원해 이전 지표와 이력이 남는 것을 확인했습니다.', evidence: { label: '공개 영상 검증', url: videoTest } },
 ];
 
@@ -266,7 +264,8 @@ export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review'
       { label: '인계 정책 결정', url: repository + '/issues/17#issuecomment-6288118006' },
       { label: '멤버 목록에서 인계하기', url: repository + '/pull/66' },
       { label: '서버의 재확인 시점', url: services + 'project/service/ProjectWorkspaceDepartureService.java#L63-L94' },
-      { label: '소유권 경합 테스트', url: verification + '#L101' },
+      { label: '보관 프로젝트 인계와 이력 테스트', url: tests + 'project/controller/ProjectMembershipApiTest.java#L137-L167' },
+      { label: '소유권 경합 검증 기록', url: verification + '#L101' },
     ],
   },
   {

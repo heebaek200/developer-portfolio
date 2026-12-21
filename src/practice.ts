@@ -41,7 +41,7 @@ export const workChanges = [
   ['YMS 초기', '팀에 제안할 개발 방식을 먼저 혼자 써 봤습니다.', '이슈에 완료 조건을 적고 제 코드를 합치기 전에 그 조건대로 동작하는지 확인했습니다.', '/projects/yms#process'],
   ['스터디룸', '제가 옆에 없어도 팀원이 다음 일을 시작할 수 있어야 했습니다.', 'YMS 보드로 시연하고 작업 선택부터 리뷰까지 팀의 절차로 남겼습니다.', '/projects/study-room#process'],
   ['공동 육성', '팀을 새로 꾸리면서 같은 준비를 또 해야 했습니다.', '환경 설정을 자동화하고 화면과 서버를 동시에 개발할 수 있게 공통 기반을 만들었습니다.', '/projects/creature#process'],
-  ['YMS 백엔드', '팀원을 위해 이슈에 복사해 둔 API 명세를 매번 찾아다니며 고쳤습니다.', '요청과 응답은 한 문서에만 쓰고 구현과 검증에 같은 조항을 연결했습니다.', '/projects/yms#contract'],
+  ['YMS 백엔드', '팀원을 위해 이슈에 복사해 둔 API 명세를 매번 찾아다니며 고쳤습니다.', '요청과 응답은 한 문서에만 쓰고 검증표에서 해당 API 문서를 참조했습니다.', '/projects/yms#contract'],
 ];
 
 export const setupCaptures: Capture[] = [
@@ -89,8 +89,8 @@ export const projectProcesses: Record<string, ProjectProcess> = {
     evidence: [
       { label: '공동 육성 Projects 보드', url: 'https://github.com/users/heebaek200/projects/12' },
       { label: '일일 리포트 Discussions', url: creature + '/discussions' },
-      { label: '설계 리팩터링 PR #46', url: creature + '/pull/46' },
-      { label: 'API 계약 변경 이슈 #60', url: creature + '/issues/60' },
+      { label: '설계 리팩터링 PR #46', url: creature + '/pull/46/files' },
+      { label: 'WebSocket 계약 확정 · #60', url: creature + '/issues/60#issuecomment-6646653248' },
       { label: '통합 QA 기록', url: creature + '/tree/main/docs/test-results' },
       { label: '업무 규칙', url: creature + '/blob/main/docs/business-rules.md' },
       { label: 'DB 설계', url: creature + '/blob/main/docs/database-design.md' },
@@ -116,7 +116,7 @@ export const projectProcesses: Record<string, ProjectProcess> = {
       { label: '예약 동시성 이슈 #8', url: study + '/issues/8' },
       { label: '교차 테스트 이슈 #12', url: study + '/issues/12' },
       { label: '테스트 결과 게시 PR #53', url: study + '/pull/53' },
-      { label: '공동 설계와 작업 규칙 Wiki', url: study + '/wiki' },
+      { label: '팀 작업 순서 · Wiki', url: study + '/wiki/작업-순서' },
     ],
   },
 };
