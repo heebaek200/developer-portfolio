@@ -559,6 +559,33 @@ test('YMS에서 제작 경험과 실제 화면을 연결하고 두 역할과 시
   await expect(ymsRow).not.toContainText(/스터디룸|공동 육성/);
 });
 
+for (const width of [1280, 390]) {
+  test(`설계 이미지가 늦게 표시돼도 이동한 제목은 그대로 남는다 · ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    await page.route('**/evidence/creature-*.png', async (route) => {
+      await pending;
+      await route.continue();
+    });
+    await page.goto('/#/projects/study-room/cases/reservation');
+    await page.locator('main a[href="#/projects/creature#process"]').click();
+    const target = page.locator('main #process');
+    await expect(target).toBeFocused();
+    const top = (await target.boundingBox()).y;
+    release();
+    await page.locator('[data-gallery^="design"] .exhibit-trigger img').evaluateAll(async (images) => {
+      for (const image of images) image.loading = 'eager';
+      await Promise.all(images.map((image) => image.decode()));
+    });
+    await expect(target).toBeInViewport({ ratio: 1 });
+    expect(Math.abs((await target.boundingBox()).y - top)).toBeLessThan(1);
+    await page.reload();
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test('현업과 팀에서 배운 판단을 다음 설계와 검토 지점까지 따라간다', async ({ page }) => {
   const main = page.getByRole('main');
   for (const [source, destination, heading] of [

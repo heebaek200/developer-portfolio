@@ -140,7 +140,9 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
   text-align: start;
   background: var(--surface);
 }
-.exhibit-trigger img, .film-trigger img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--paper); }
+/* 원본 크기를 지정한 문서는 다운로드 전에도 같은 비율로 자리를 차지한다. */
+.exhibit-trigger img, .film-trigger img { display: block; max-width: 100%; height: auto; object-fit: contain; background: var(--paper); }
+.exhibit-trigger img:not([width]), .film-trigger img { width: 100%; aspect-ratio: 4 / 3; }
 .exhibit-trigger:hover, .film-trigger:hover { border-color: var(--accent); }
 .exhibit-action, .film-trigger span { padding: .1rem .4rem; color: var(--accent); font-weight: 700; font-size: .875rem; }
 .exhibit figcaption { padding-inline: .2rem; }
@@ -159,8 +161,7 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
 /* 원본보다 작은 공간에서는 축소하고, 짧은 문서와 파일 목록은 불필요하게 확대하지 않는다. */
 [data-gallery^="design"] { grid-template-columns: minmax(0, 1fr); }
 [data-gallery^="design"] .exhibit-trigger { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
-[data-gallery^="design"] .exhibit-trigger img { width: auto; max-width: 100%; aspect-ratio: auto; }
-[data-gallery="setup"] .exhibit-trigger img { aspect-ratio: auto; }
+[data-gallery="setup"] .exhibit-trigger img { width: 100%; }
 /* 목록과 표는 촬영 배율이 달라 본문 글자 크기와 한 화면에서 읽을 수 있는 높이에 맞춘다. */
 [data-capture="creature-design-index"] { max-width: 39rem; }
 [data-capture="study-database"] { max-width: 46rem; }
@@ -193,6 +194,7 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
   border: 1px solid var(--line);
   border-radius: .35rem;
 }
+.yms-wireframes .exhibit-trigger { width: 100%; }
 .yms-wireframes .exhibit-trigger img { aspect-ratio: 1200 / 989; }
 .yms-verification code { white-space: nowrap; font-size: 1em; }
 @media print {

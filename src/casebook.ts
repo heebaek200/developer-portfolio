@@ -4,6 +4,8 @@ import { yms, ymsCases } from './yms';
 export interface Capture {
   key: string;
   extension?: 'png';
+  /** 원본 비율로 표시할 때 로딩 전에도 확보할 너비와 높이. */
+  size?: [number, number];
   label: string;
   caption: string;
   context?: string;
@@ -94,7 +96,7 @@ export const dossiers: Record<string, Dossier> = {
       { key: 'creature-ranks', label: '개인·그룹 랭킹', caption: '시즌별 개인 순위와 그룹 순위를 확인', source: creatureRef + 'images/demos/08-rankings.gif', motion: true },
     ],
     records: [
-      { key: 'github-projects-kanban', label: '작업 칸반', caption: '설계 보완, 기능 구현, QA의 진행 상태를 공유', source: creatureRef + 'images/github-projects-kanban.png' },
+      { key: 'github-projects-kanban', size: [1448, 881], label: '작업 칸반', caption: '설계 보완, 기능 구현, QA의 진행 상태를 공유', source: creatureRef + 'images/github-projects-kanban.png' },
       { key: 'github-discussions-reports', label: '일일 리포트', caption: 'GitHub Discussions에 작업 흐름을 날짜별로 기록', source: creatureRef + 'images/github-discussions-reports.png' },
     ],
     qa: [
@@ -144,7 +146,7 @@ export const dossiers: Record<string, Dossier> = {
       { key: 'study-admin', label: '관리자 홈', caption: '공간·회원·예약·환불 관리 진입점', source: studyRef + encodeURIComponent('4관리자 화면.png') },
     ],
     records: [
-      { key: 'study-roadmap', extension: 'png', label: '스터디룸 GitHub Projects 로드맵', caption: '인증, 예약 동시성, 환불, 공통 라우팅과 화면 작업을 이슈·담당·일정으로 추적한 실제 로드맵', source: 'https://github.com/users/heebaek200/projects/5' },
+      { key: 'study-roadmap', size: [2526, 1269], extension: 'png', label: '스터디룸 GitHub Projects 로드맵', caption: '인증, 예약 동시성, 환불, 공통 라우팅과 화면 작업을 이슈·담당·일정으로 추적한 실제 로드맵', source: 'https://github.com/users/heebaek200/projects/5' },
     ],
     qa: [
       ['같은 방·겹치는 시간', '동시 요청 8건 중 1건 성공', '통과'],
