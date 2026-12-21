@@ -73,7 +73,7 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
 .yms-decisions strong { display: flex; align-items: center; gap: .35rem; color: var(--accent); font-size: 1.05rem; letter-spacing: -.025em; }
 .yms-decisions a:hover strong, .yms-decisions a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
 .yms-detail .yms-transfer { margin-top: 2.6rem; padding-top: 0; border: none; }
-.yms-detail h2[id] { scroll-margin-top: 1.5rem; }
+.yms-detail :is(h1, h2, h3)[id] { scroll-margin-top: 1.5rem; }
 .yms-detail .yms-review { margin-top: 2.2rem; }
 @media screen and (max-width: 48rem) {
   .yms-opening h1 { font-size: clamp(1.78rem, 8.8vw, 3.4rem); }
