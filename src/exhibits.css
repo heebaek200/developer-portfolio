@@ -168,6 +168,7 @@ main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { an
 /* 목록과 표는 촬영 배율이 달라 본문 글자 크기와 한 화면에서 읽을 수 있는 높이에 맞춘다. */
 /* 전체 보드는 한 행에 배치하고 긴 설계표는 실사 항목을 먼저 보여 준다. 확대 시에는 원본 전체를 표시한다. */
 [data-capture="stockflow/project-domains"] { grid-column: 1 / -1; }
+[data-capture="stockflow/sdd-masked"] .exhibit-trigger { width: 100%; }
 [data-capture="stockflow/sdd-masked"] .exhibit-trigger img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 17%; }
 [data-capture="creature-design-index"] { max-width: 39rem; }
 [data-capture="study-database"] { max-width: 46rem; }
@@ -246,13 +247,20 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 .decision-columns > li { border-top: 3px solid var(--accent); background: var(--paper); padding: .6rem .7rem; overflow-wrap: anywhere; }
 .decision-columns ol { padding-inline-start: 1.3rem; margin: .3rem 0 0; }
 .decision-columns ol > li + li { margin-top: .35rem; }
-.sequence-table { counter-reset: sequence; border-collapse: separate; border-spacing: .55rem .35rem; }
-.sequence-table :is(th, td) { width: 50%; }
+/* 참여자 수에 맞춰 열을 균등하게 나눠 마지막 열의 한 글자 줄바꿈을 막는다. */
+.sequence-table { table-layout: fixed; counter-reset: sequence; border-collapse: separate; border-spacing: .55rem .35rem; }
+.sequence-table :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
 .sequence-table th { color: var(--accent); }
 .sequence-table td { background: var(--paper); border: 0; padding: .65rem; border-radius: .3rem; }
 .sequence-table tbody tr { counter-increment: sequence; }
 .sequence-table tbody td:first-child::before { content: counter(sequence, decimal-leading-zero) " "; font-variant-numeric: tabular-nums; color: var(--accent); padding-inline-end: .35rem; }
 .sequence-table tbody tr:last-child td:last-child { font-weight: 750; }
+
+@media (max-width: 33rem) {
+  .decision-diagram[data-kind="lanes"] { padding-inline: .45rem; }
+  .sequence-table { border-spacing: .2rem .35rem; }
+  .sequence-table :is(th, td) { padding: .55rem .35rem; font-size: .9375rem; }
+}
 
 @media (min-width: 43.01rem) {
   .decision-diagram[data-kind="timeline"] .decision-columns { gap: 1.15rem; }

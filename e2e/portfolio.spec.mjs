@@ -412,6 +412,47 @@ test('프로젝트 목록은 실제 제품 화면을 대표 이미지로 사용�
   }
 });
 
+test('홈과 프로젝트 목록의 StockFlow 카드는 서비스 목적과 본인 역할을 먼저 설명한다', async ({ page }) => {
+  for (const path of ['/', '/#/projects']) {
+    await page.goto(path);
+    const card = page.locator('main .project-stockflow .teaser-copy');
+    await expect(card).toContainText(/매장별 재고와 소비량.*발주량을 추천.*팀장.*공동 설계와 업무 분담.*발주 추세와 추천 이력/);
+    await expect(card).not.toContainText(/점원 로그인|이슈를 열어/);
+  }
+});
+
+test('실사 설계·실사 충돌의 3열과 동시 예약의 2열 표는 모든 열을 같은 폭으로 표시한다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [path, count] of [['stockflow', 3], ['stockflow/cases/stocktake', 3], ['study-room/cases/reservation', 2]]) {
+    await page.goto('/#/projects/' + path);
+    const table = page.locator('main .sequence-table');
+    await expect(table.locator('thead th')).toHaveCount(count);
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const columns = await table.evaluate((el) => Array.from(el.rows[0].cells, (cell) => cell.offsetWidth));
+      expect(Math.max(...columns) - Math.min(...columns), path + ' ' + width).toBeLessThanOrEqual(1);
+      expect(await table.evaluate((el) => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true);
+    }
+  }
+});
+
+test('StockFlow 설계표 이미지를 늦게 받아도 표와 본문의 위치가 유지된다', async ({ page }) => {
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  await page.route('**/evidence/stockflow/sdd-masked.png', async (route) => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto('/#/projects/stockflow');
+  const preview = page.locator('[data-capture="stockflow/sdd-masked"] .exhibit-trigger img');
+  await preview.scrollIntoViewIfNeeded();
+  const before = await preview.boundingBox();
+  release();
+  await preview.evaluate((img) => img.decode());
+  const after = await preview.boundingBox();
+  expect(Math.abs(before.height - after.height)).toBeLessThan(1);
+});
+
 test('StockFlow는 공동 설계와 업무 분담을 실제 시험·리뷰 사례로 연결한다', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
