@@ -56,7 +56,7 @@ export const projects: Project[] = [
     id: 'stockflow', title: 'StockFlow', period: '2026.11–12',
     team: '팀 프로젝트(5인) · 팀장 겸 개발자', stack: 'Java 21 · Spring Boot · MySQL · Redis · React · AWS',
     summary: '소상공인이 매장 재고를 기록하고 다음 발주량을 정하는 서비스입니다. 팀장으로서 다섯 명이 합의한 규칙을 서버와 화면 작업으로 나누고, 두 담당자가 함께 시험할 조건을 정했습니다.',
-    contribution: '재고·발주 서비스의 공동 설계와 업무 분담을 이끌고, 공통 인증과 발주 이력 화면을 개발했습니다. AWS에서 서버 교체와 실패 시 복구를 자동화했습니다.',
+    contribution: '재고·발주 서비스를 공동 설계하고 공통 인증과 발주 이력 화면을 개발했습니다. AWS 시연 환경의 정상 배포 시험에서 683건, 실패 복구 시험에서 844건의 HTTPS 요청이 모두 재로그인 없이 성공했습니다.',
     evidence: [
       { label: 'StockFlow 저장소', url: stockflow },
       { label: '제가 맡은 작업과 리뷰', url: stockflowDocs + 'contributions/heebaek200.md' },

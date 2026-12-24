@@ -149,11 +149,19 @@ export const stockflowDossier: Dossier = {
 };
 
 export const stockflowSkills: SkillExample[] = [
+  ['Spring Security · JWT · Redis', 'StockFlow의 공통 인증을 구현하고 서버 두 대에서 로그인 상태를 공유했습니다. 점주가 점원의 조회 권한을 회수하자 양쪽 서버가 다음 요청부터 접근을 차단했습니다.', [
+    { label: '공통 인증과 세션 관리', url: repo + '/pull/20' },
+    { label: '두 서버의 권한 회수 시험', url: repo + '/pull/168' },
+  ]],
+  ['React · JavaScript', 'StockFlow의 월별 발주 추세와 추천 이력을 구현했습니다. 품목을 삭제해도 유효한 발주가 남아 있으면 과거 발주량을 조회할 수 있게 했습니다.', [
+    { label: '발주 화면과 조회 조건 수정', url: repo + '/pull/211#issuecomment-7827760165' },
+    { label: '팀원의 재시험 결과', url: repo + '/pull/211#issuecomment-7827851787' },
+  ]],
   ['Spring · HikariCP', 'StockFlow의 동시 조회 실패를 재현하고 동료가 권한 검사와 조회를 분리한 뒤 같은 조건에서 다시 시험했습니다.', [
     { label: '실패 재현과 원인', url: repo + '/pull/214#issuecomment-7828699968' },
     { label: '수정 전후 비교', url: repo + '/pull/214#pullrequestreview-6405321353' },
   ]],
-  ['AWS · Docker · Redis', 'StockFlow 시연 서버 두 대를 순서대로 교체하고, 상태 검사에 실패하면 이전 이미지로 복구하도록 구성했습니다.', [
+  ['GitHub Actions · Docker · AWS', 'StockFlow 시연 서버 두 대를 순서대로 교체하고, 상태 검사에 실패하면 이전 이미지로 복구하도록 구성했습니다.', [
     { label: '서버 교체 코드', url: source + 'deploy/demo/rollout.py' },
     { label: '로그인 유지와 복구 시험', url: deployment },
   ]],

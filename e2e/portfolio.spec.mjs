@@ -83,6 +83,8 @@ test('화면 폭별 넘침, 테마 유지, 인쇄 레이아웃을 확인한다',
     await expect(summary.locator('a[href="' + root + 'index.html#/projects/' + path + '"]')).toHaveCount(1);
   }
   await expect(summary.locator('a[href*="/cases/"], a[href*="/experiences/"]')).toHaveCount(6);
+  const stockflow = summary.locator('.print-projects tr').filter({ hasText: 'StockFlow' });
+  await expect(stockflow).toContainText(/팀 프로젝트\(5인\).*AWS 시연 환경.*정상 배포 시험에서 683건.*실패 복구 시험에서 844건.*HTTPS 요청.*재로그인 없이/);
   await expect(summary.locator('.print-projects tbody a').first()).toHaveAttribute('href', root + 'index.html#/projects/yms');
   await expect(summary.locator('a[href*="/cases/"]').first()).toHaveAttribute('href', /yms\/cases\/ownership$/);
   await expect(summary.locator('a[href="' + root + '"]')).toBeVisible();
@@ -428,6 +430,9 @@ test('StockFlow는 공동 설계와 업무 분담을 실제 시험·리뷰 사�
   await expect(main.locator('.case-stockflow')).toContainText(/저는 PR 리뷰.*동료가 권한 검사.*20건 중 18건.*같은 20건 모두 성공/);
   await page.goto('/#/projects/stockflow/cases/rollout');
   await expect(main).toContainText(/683건 중 683건.*844건 중 844건.*한 번 로그인/);
+  await page.goto('/#/skills');
+  await expect(main.getByRole('row').filter({ hasText: '공통 인증과 세션 관리' })).toContainText(/JWT.*Redis.*권한.*차단/);
+  await expect(main.getByRole('row').filter({ hasText: '발주 화면과 조회 조건 수정' })).toContainText(/React.*발주 추세.*추천 이력/);
 });
 
 test('세 팀 프로젝트는 설계 증빙을 먼저 보여주고 협업과 기능 화면을 유지한다', async ({ page }) => {
