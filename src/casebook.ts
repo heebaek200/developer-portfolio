@@ -1,4 +1,5 @@
 import { cases as originalCases, type Case, type Evidence, type SkillExample } from './content';
+import { stockflowCases, stockflowDossier, stockflowSkills } from './stockflow';
 import { yms, ymsCases } from './yms';
 
 export interface Capture {
@@ -20,7 +21,7 @@ export interface Diagram {
   transitions?: { from: string; trigger: string; to: string }[];
 }
 
-interface Dossier {
+export interface Dossier {
   strap: string;
   cover: Capture;
   background: string[];
@@ -46,6 +47,7 @@ const report = 'https://heebaek200.github.io/study_room_reservation/com.studyroo
 
 /** 테스트 결과와 구현 파일을 프로젝트의 같은 버전에 연결한다. */
 export const teamSkills: SkillExample[] = [
+  ...stockflowSkills,
   ['Java · JDBC · MySQL', '스터디룸에서 방을 잠근 뒤 예약 시간이 겹치는지 확인하는 로직을 직접 구현했습니다. 테스트 작성은 AI에 맡기고 실행 결과를 팀에 공유했습니다.', [
     { label: '방 잠금과 예약 저장', url: studySource + 'src/main/java/com/studyroom/reservation/service/ReservationCreateService.java#L48-L92' },
     { label: '동시 예약 테스트 결과', url: report },
@@ -62,6 +64,7 @@ const studyRooms: Capture = { key: 'study-rooms', label: '스터디룸 목록', 
 
 /** 실제 실행 기록에서 화면과 연결되는 설명 및 원본을 정의한다. */
 export const dossiers: Record<string, Dossier> = {
+  stockflow: stockflowDossier,
   creature: {
     strap: '스터디룸에 이어 새 팀을 꾸릴 때는 협업 환경 설정부터 자동화했습니다. 화면과 서버를 동시에 개발하니 이번엔 리뷰가 밀렸습니다. 제 작업을 멈추고 팀원의 다음 작업에 필요한 코드부터 검토했습니다.',
     cover: creatureHome,
@@ -342,6 +345,7 @@ const caseIdsByProject: Record<string, string[]> = {
 /** 프로젝트의 사례만 취합하고 기존 제목과 근거는 원본 데이터에서 가져온다. */
 export function getProjectCases(projectId: string): ProjectCase[] {
   if (projectId === yms.id) return ymsCases;
+  if (projectId === 'stockflow') return stockflowCases;
   return (caseIdsByProject[projectId] ?? []).flatMap((id) => {
     const extra = extraCases.find((item) => item.id === id && item.project === projectId);
     if (extra) return [extra];

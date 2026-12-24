@@ -10,6 +10,7 @@
   color: #fff8e7;
   border-radius: .65rem;
 }
+.project-teaser.project-stockflow { background: #243b60; }
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
 /* 대표작은 제목과 팀에 도입한 내용을 먼저 읽도록 본문에 더 넓은 폭을 준다. */
@@ -24,7 +25,8 @@
 .project-yms .teaser-copy .eyebrow { margin-top: 0; }
 .project-yms .teaser-copy strong { color: #ffdbc0; }
 .project-exhibits + .guide-links { margin-top: 2rem; }
-main .project-exhibits .project-teaser.project-yms { animation: none; }
+/* 제목을 누르는 동안 포커스가 바뀌어도 링크 위치를 유지한다. */
+main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { animation: none; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }
 .project-teaser .eyebrow, .teaser-stack { color: #d1ded4; font-size: .875rem; }
 .project-teaser a { color: inherit; text-decoration-thickness: .07em; }
@@ -40,6 +42,7 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
   background: #eaf1ee;
 }
 .project-cover img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center top; }
+.project-stockflow .project-cover img { aspect-ratio: 888 / 596; object-fit: contain; }
 .project-creature .project-cover img { aspect-ratio: 5 / 4; object-position: center 22%; }
 
 /* YMS의 예시 장부에서는 작업비 두 건과 직접 비용이 한 편의 제작비로 합산된다. */
@@ -163,6 +166,9 @@ main .project-exhibits .project-teaser.project-yms { animation: none; }
 [data-gallery^="design"] .exhibit-trigger { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
 [data-gallery="setup"] .exhibit-trigger img { width: 100%; }
 /* 목록과 표는 촬영 배율이 달라 본문 글자 크기와 한 화면에서 읽을 수 있는 높이에 맞춘다. */
+/* 전체 보드는 한 행에 배치하고 긴 설계표는 실사 항목을 먼저 보여 준다. 확대 시에는 원본 전체를 표시한다. */
+[data-capture="stockflow/project-domains"] { grid-column: 1 / -1; }
+[data-capture="stockflow/sdd-masked"] .exhibit-trigger img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 17%; }
 [data-capture="creature-design-index"] { max-width: 39rem; }
 [data-capture="study-database"] { max-width: 46rem; }
 [data-capture="creature-ai-contract"] { max-width: 37rem; }

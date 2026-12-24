@@ -304,7 +304,8 @@ function Career() {
       <p><Link to="/projects/yms">YMS에서 두 팀으로 이어진 개발 방식 보기</Link></p>
     </section>
     <section className="section"><h2>학력·교육·자격</h2><p>동아대학교 컴퓨터공학과 학사 · 2014년 졸업</p>
-      <p>공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026년 7월 입과</p>
+      <p>코리아AI아카데미 · 공공데이터 융합 생성형 AI 활용 풀스택 개발자 양성과정 · 2026.07–2027.01</p>
+      <p>스터디룸 예약 관리 시스템, 다 같이 키우는 생명체, <Link to="/projects/stockflow#process">StockFlow</Link>까지 세 프로젝트에서 팀장을 맡았습니다. StockFlow에서는 다섯 명이 함께 설계하고, 각자 만든 기능을 연결해 시험할 조건을 정했습니다.</p>
       <ul>{credentials.map((item) => <li key={item}>{item}</li>)}</ul>
     </section>
   </Page>;
@@ -340,6 +341,7 @@ function Skills() {
         <li><Link to="/projects/yms#verification">YMS 배포와 환경별 검증 기록 보기</Link></li>
       </ul>
     <h2>현업과 팀 프로젝트, 개발 도구의 구현 사례</h2>
+    <p><Link to="/projects/stockflow/cases/connection-pool">Spring · 동시 조회에서 DB 연결이 부족했던 이유</Link></p>
     <p><Link to="/projects/creature/cases/photo-retention">Spring · 사진 정리와 재시도</Link></p>
     <SkillTable rows={[...teamSkills, ['PowerShell · GitHub CLI', 'GitHub Project Bootstrapper의 설정 순서를 설계하고 Codex가 작성한 코드를 실제 GitHub 프로젝트에서 검증했습니다.', bootstrapperReview]]} />
     <p><Link to="/projects/bootstrapper#review">PowerShell로 GitHub 설정을 자동화한 방법</Link></p>
@@ -417,6 +419,7 @@ function Productivity() {
       <Gallery items={[projectDesigns.creature.index]} kind="design-index" />
       <p>처음 프론트엔드를 맡은 팀원이 설계 문서를 어떻게 활용했는지는 <Link to="/projects/creature#process">공동 육성 팀의 워크숍 피드백</Link>에 담았습니다.</p>
       <EvidenceLinks items={workflowProof.design}>
+        <li><Link to="/projects/stockflow#design">StockFlow의 실사 화면과 저장 조건을 나눈 과정</Link></li>
         <li><Link to="/projects/creature#design">공동 육성의 설계서와 그룹 생성 사례</Link></li>
         <li><Link to="/projects/study-room#design">스터디룸의 권한표와 데이터 설계</Link></li>
       </EvidenceLinks>
@@ -471,7 +474,7 @@ function Productivity() {
 
 /** 직무별 바로가기와 대표작을 같은 프로젝트 목록에 제공한다. */
 function Projects() {
-  return <Page title="프로젝트" lead="YMS에서 혼자 시험한 방식을 두 팀에 적용했습니다. 팀에서 생긴 문제는 다시 YMS를 설계할 때 풀었습니다.">
+  return <Page title="프로젝트" lead="YMS에서 시작한 설계 방식을 팀 프로젝트에 적용했습니다. StockFlow에서는 다섯 명이 정한 매장 업무 규칙을 화면과 서버로 나눠 구현하고 함께 시험했습니다.">
     <RoleGuide />
     <div className="project-exhibits">
       {portfolioProjects.map((project) => <ProjectCard key={project.id} project={project} />)}
@@ -759,10 +762,16 @@ function ProjectDetail() {
       <h2 id="design" tabIndex={-1}>설계 문서에서 시작한 개발</h2>
       <p>{design.intro}</p>
       <Gallery items={[design.index]} kind="design-index" />
+      {project.id === 'stockflow' && <>
+        <h3>다섯 명이 함께 결정할 범위를 어떻게 정했을까?</h3>
+        <p>첫 리뷰에서 품목 유형을 바꾸는 조건까지 논의가 넓어졌습니다. 저는 결정을 미루면 여러 담당자가 코드를 다시 써야 하는지부터 따졌습니다. 가입과 인증, 결제 승인 중 취소와 환불 순서, 환경별 DB 제약을 먼저 정리하고 개별 기능에서 판단할 일곱 가지는 해당 작업으로 나눴습니다.</p>
+        <p>재고 실사도 화면과 서버가 함께 결정할 일이었습니다. 두 이슈에 같은 기능 번호 INV-004를 붙이고, 저장을 거절했을 때 화면에 남길 입력값과 DB에 남기지 않아야 할 기록을 구분했습니다.</p>
+      </>}
       <h3>대표 문서와 구현 기준</h3>
       <Gallery items={design.documents} kind="design" />
       <DecisionDiagram diagram={design.trace} />
       <EvidenceLinks items={design.links} />
+      {project.id === 'stockflow' && <p><Link to="/projects/stockflow/cases/stocktake">실사 중 출고를 재현해 3g 차이에서 1g만 조정한 과정</Link></p>}
     </section>
     <section className="section project-process">
       <h2 id="process" tabIndex={-1}>프로젝트 추진 절차</h2>
@@ -772,6 +781,7 @@ function ProjectDetail() {
         <h3>{phase}</h3><p>{description}</p>
       </li>)}</ol>
       <p className="process-lesson">{process.learning}</p>
+      {project.id === 'stockflow' && <p><Link to="/projects/stockflow/cases/entitlement">점원 계정 이슈의 병합 순서와 종료 조건</Link></p>}
       {project.id === 'creature' && <>
         <h3>처음 맡은 업무에서 무엇이 도움이 됐을까?</h3>
         <p>팀 워크숍에서 <strong>설계 문서 덕분에 처음 맡은 프론트엔드 업무의 기준을 파악할 수 있었다는 의견이 나왔습니다.</strong> 팀원들은 일일 리포트로 다음 작업을 정리하고, 코드 리뷰에서 작성자가 놓친 문제를 발견한 경험도 공유했습니다.</p>
@@ -822,7 +832,7 @@ function ProjectDetail() {
     </section>
     <section className="section">
       <h2 id="verification" tabIndex={-1}>테스트 결과</h2>
-      <DataTable headings={['테스트 영역', '확인한 동작', project.id === 'study-room' ? '결과' : '원본']} rows={dossier.qa} />
+      <DataTable headings={['테스트 영역', '확인한 동작', project.id === 'stockflow' ? '시험 환경' : project.id === 'study-room' ? '결과' : '원본']} rows={dossier.qa} />
       <EvidenceLinks items={dossier.qaLinks} />
       <p>{dossier.reflection}</p>
     </section>
