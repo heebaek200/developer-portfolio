@@ -85,7 +85,7 @@ for (const width of [1280, 390]) {
       }
     }
     console.log({ width, routes: routes.size, links: seen.size, destinations: destinations.size, sections, jumps, failures });
-    expect(jumps).toBe(18);
+    expect(jumps).toBe(25);
     expect(failures).toEqual([]);
   });
 }

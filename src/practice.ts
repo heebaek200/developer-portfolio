@@ -1,3 +1,4 @@
+import { stockflowProcess } from './stockflow';
 import type { Capture, Diagram } from './casebook';
 import type { Evidence } from './content';
 
@@ -15,7 +16,7 @@ export const practicePrinciples = [
 export const practiceHistory = [
   { label: '일본 실무', heading: '모든 개발자가 매번 기억해야 하는 규칙은 어디에 둘까?', detail: '고객사별 데이터를 구분하는 조건을 기능마다 챙겨야 했습니다. 팀과 함께 데이터 조회 구조를 다시 설계해 어느 기능에서든 같은 규칙을 따르도록 했습니다.', path: '/experiences/tenant-boundary' },
   { label: '영상 제작·콘텐츠 운영', heading: '어디까지 자동화하고 어떤 판단을 직접 할까?', detail: '시청자 반응이 집중된 구간을 찾는 일은 도구에 맡겼습니다. 어떤 장면을 쓸지는 제가 영상의 앞뒤 맥락을 보고 결정했습니다.', path: '/experiences/production-discovery' },
-  { label: '개인 프로젝트 YMS와 두 팀 프로젝트', heading: '함께 설계한 뒤 각자 개발하려면 무엇이 필요할까?', detail: '혼자 개발하던 YMS에서 화면을 먼저 만들어 요구사항을 점검했습니다. 공동 육성 팀에서는 화면과 서버 사이에 주고받을 데이터를 먼저 정해 두 작업을 동시에 시작할 수 있게 했습니다.', path: '/projects/yms' },
+  { label: '개인 프로젝트 YMS와 팀 프로젝트', heading: '함께 설계한 뒤 각자 개발하려면 무엇이 필요할까?', detail: '혼자 개발하던 YMS에서 화면을 먼저 만들어 요구사항을 점검했습니다. 공동 육성 팀에서는 화면과 서버 사이에 주고받을 데이터를 먼저 정해 두 작업을 동시에 시작할 수 있게 했습니다.', path: '/projects/yms' },
 ];
 
 /** 공개 목차에서는 절차를 처음 보는 사람도 목적을 바로 읽을 수 있도록 쓴다. */
@@ -42,6 +43,7 @@ export const workChanges = [
   ['스터디룸', '제가 옆에 없어도 팀원이 다음 일을 시작할 수 있어야 했습니다.', 'YMS 보드로 시연하고 순서를 Wiki에 남기자 팀원들이 다음 이슈를 직접 골랐습니다.', '/projects/study-room#process'],
   ['공동 육성', '팀을 새로 꾸리면서 같은 준비를 또 해야 했습니다.', '환경 설정을 자동화하고 연동 예제를 공유해 화면과 서버 개발을 동시에 시작했습니다.', '/projects/creature#process'],
   ['YMS 백엔드', '같은 API의 설명이 이슈마다 달라질 수 있었습니다.', '요청과 응답은 한 문서에만 쓰고 검증표에서 해당 API 문서를 참조했습니다.', '/projects/yms#contract'],
+  ['StockFlow', '점포 목록을 수정하다가 점원 목록 문서에 제한 조건이 들어갔습니다.', '공통 규칙을 한 곳에 두고, 팀원과 목록 API 15개와 화면의 페이지 이동 기준을 통일했습니다.', '/projects/stockflow/cases/pagination'],
 ];
 
 export const setupCaptures: Capture[] = [
@@ -59,7 +61,7 @@ export const reviewDiagram: Diagram = {
 };
 
 
-interface ProjectProcess {
+export interface ProjectProcess {
   lead: string;
   steps: string[][];
   learning: string;
@@ -67,8 +69,9 @@ interface ProjectProcess {
   implementation: Evidence[];
 }
 
-/** 두 프로젝트의 실제 작업 방식과 협업 자료를 연결한다. */
+/** 팀 프로젝트의 실제 작업 방식과 협업 자료를 연결한다. */
 export const projectProcesses: Record<string, ProjectProcess> = {
+  stockflow: stockflowProcess,
   creature: {
     lead: '스터디룸에서 만들었던 이슈·PR 협업 방식을 반복 가능한 환경과 명세로 발전시켰습니다. 팀장으로 초기화와 공동 설계를 정리하고, 칸반·일일 리포트·QA가 이어지도록 운영했습니다.',
     steps: [

@@ -1,3 +1,4 @@
+import { stockflowDesign } from './stockflow';
 import type { Capture, Diagram } from './casebook';
 import type { Evidence } from './content';
 
@@ -10,7 +11,7 @@ const creatureContract: Capture = {
   caption: '화면을 구성하는 방식과 폴더 구조를 팀에서 정하고, 페이지 이동 기능은 공통 기반을 마련할 때 구현하도록 AI에 맡겼습니다.',
 };
 
-interface DesignEvidence {
+export interface DesignEvidence {
   intro: string;
   index: Capture;
   documents: Capture[];
@@ -20,6 +21,7 @@ interface DesignEvidence {
 
 /** 설계 문서에서 실제 기능과 검증까지 따라갈 수 있는 프로젝트별 근거. */
 export const projectDesigns: Record<string, DesignEvidence> = {
+  stockflow: stockflowDesign,
   'study-room': {
     intro: '세 사람이 서로 다른 기능을 맡기 전에 권한, 예약 상태와 화면 흐름을 Wiki에 합의했습니다. 이 문서를 기준으로 작업 이슈를 쪼개고 PR과 교차 테스트에서 같은 조건을 확인했습니다.',
     index: { key: 'study-design-index', size: [1210, 617], extension: 'png', label: '스터디룸 Wiki 설계 문서 목록', caption: '요구사항, 권한, 데이터 모델, 사용자 시나리오와 화면을 구현 전에 정의했습니다.', source: wiki + '#문서' },

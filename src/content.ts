@@ -48,7 +48,21 @@ export const profile = {
   portfolio: 'https://heebaek200.github.io/developer-portfolio/',
 };
 
+const stockflow = 'https://github.com/heebaek200/stockflow';
+const stockflowDocs = stockflow + '/blob/7942e66b1def4b7395fa15058bacceac40ad4081/docs/';
+
 export const projects: Project[] = [
+  {
+    id: 'stockflow', title: 'StockFlow', period: '2026.11–12',
+    team: '팀 프로젝트(5인) · 팀장 겸 개발자', stack: 'Java 21 · Spring Boot · MySQL · Redis · React · AWS',
+    summary: '소상공인이 매장 재고를 기록하고 다음 발주량을 정하는 서비스입니다. 팀장으로서 다섯 명이 합의한 규칙을 서버와 화면 작업으로 나누고, 두 담당자가 함께 시험할 조건을 정했습니다.',
+    contribution: '재고·발주 서비스의 공동 설계와 업무 분담을 이끌고, 공통 인증과 발주 이력 화면을 개발했습니다. AWS에서 서버 교체와 실패 시 복구를 자동화했습니다.',
+    evidence: [
+      { label: 'StockFlow 저장소', url: stockflow },
+      { label: '제가 맡은 작업과 리뷰', url: stockflowDocs + 'contributions/heebaek200.md' },
+      { label: '48초 시연 영상', url: stockflowDocs + 'assets/scenarios/stockflow-demo.mp4' },
+    ],
+  },
   {
     id: 'creature', title: '다 같이 키우는 생명체', period: '2026.10.30–11.23 · 약 3.5주',
     team: '팀 프로젝트(4인) · 팀장 겸 개발자', stack: 'Spring Boot · MySQL · Vite · WebSocket',
@@ -134,7 +148,7 @@ export const cases: Case[] = [
 export const career = [
   ['2014.07–2020.12', '일본 · 시스템 엔지니어', '운송·창고 SaaS의 화면 구성과 입력 검증 공통화, Laravel 기반 재설계'],
   ['약 6년', '영상 편집·채널 운영', '콘텐츠 기획·제작, 사용자 반응 분석, 데이터 기반 작업 효율화'],
-  ['2026.07 입과', '풀스택 개발자 교육', 'Java·Spring Boot 웹 개발, 팀 프로젝트 관리와 AI 활용'],
+  ['2026.07–2027.01', '풀스택 개발자 교육', 'Java·Spring Boot 웹 개발, 팀 프로젝트 3건에서 설계와 개발 주도'],
 ];
 
 export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2021년 취득', 'PCCP Java Lv.3 · 2026년'];
@@ -145,7 +159,7 @@ export const skills = [
   ['백엔드 구현', '스터디룸 동시 예약 제어 직접 구현 · Java, JDBC, MySQL'],
   ['서버 설계와 검토', 'YMS 정산과 공동 육성의 가입 규칙 설계 및 구현 검토 · Spring Boot, Spring Data JPA, SQL'],
   ['화면 개발', 'YMS와 공동 육성의 화면 연동 · React, TypeScript, JavaScript, HTML/CSS, Vite, WebSocket'],
-  ['배포와 복원', 'YMS 웹·API 배포와 DB 복원 확인 · GitHub Actions, Docker, AWS EC2'],
+  ['배포와 복원', 'YMS DB 복원, StockFlow 서버 순차 교체·복구 · GitHub Actions, Docker, AWS EC2'],
   ['팀 개발 운영', '작업 배정, API 변경 공유와 코드 리뷰 · Git, GitHub Issues·Projects·PR'],
   ['언어와 제작 도구', '일본어 업무 커뮤니케이션, Premiere Pro, After Effects, Excel·Sheets'],
 ];
