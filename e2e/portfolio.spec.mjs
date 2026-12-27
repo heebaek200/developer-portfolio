@@ -340,7 +340,7 @@ test('홈에서 설계와 AI 활용을 탐색하고 자격증은 경력에 표�
   await page.goto('/#/career');
   await expect(main.getByRole('heading', { name: '업무 시스템과 복잡한 화면' })).toBeVisible();
   await expect(main.getByRole('heading', { name: '프리랜서 영상 편집·채널 운영' })).toBeVisible();
-  await expect(main).toContainText('JLPT N1 · 2021년 취득');
+  await expect(main).toContainText('JLPT N1 · 2022년 취득');
 });
 
 test('홈 상단은 이름과 직무, 일본 개발 경력, 한 문장과 원본 비율의 증명사진만 보여 준다', async ({ page }) => {

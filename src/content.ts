@@ -151,7 +151,7 @@ export const career = [
   ['2026.07–2027.01', '풀스택 개발자 교육', 'Java·Spring Boot 웹 개발, 팀 프로젝트 3건에서 설계와 개발 주도'],
 ];
 
-export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2021년 취득', 'PCCP Java Lv.3 · 2026년'];
+export const credentials = ['정보처리기사 · 2014년 최종 합격', 'JLPT N1 · 2022년 취득', 'PCCP Java Lv.3 · 2026년'];
 /** 웹과 인쇄본에서 기술을 실제 맡은 업무와 함께 소개한다. */
 export const skills = [
   ['공통 기반 설계와 자동화', '검증 규칙과 협력사 설정 도구, GitHub 환경 자동화 · PHP, PowerShell'],
