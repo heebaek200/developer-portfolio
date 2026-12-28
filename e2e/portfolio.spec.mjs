@@ -140,8 +140,9 @@ test('이미지 확대를 키보드로 닫으면 포커스가 돌아온다', asy
 test('팀 프로젝트에서 실제 기능 화면을 모두 디코딩한다', async ({ page }) => {
   for (const project of ['stockflow', 'creature', 'study-room']) {
     await page.goto('/#/projects/' + project);
-    await page.getByRole('button', { name: '실제 기능 화면', exact: true }).click();
-    await expect(page.getByRole('heading', { name: '실제 기능 화면' })).toBeFocused();
+    const title = project === 'stockflow' ? '시연 영상과 기능 화면' : '실제 기능 화면';
+    await page.getByRole('button', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { name: title })).toBeFocused();
     const images = page.locator('[data-gallery="features"] .exhibit-trigger img');
     await expect(images).toHaveCount(project === 'stockflow' ? 6 : 4);
     for (const image of await images.all()) {

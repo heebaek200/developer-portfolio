@@ -60,7 +60,7 @@ export const projects: Project[] = [
     evidence: [
       { label: 'StockFlow 저장소', url: stockflow },
       { label: '제가 맡은 작업과 리뷰', url: stockflowDocs + 'contributions/heebaek200.md' },
-      { label: '48초 시연 영상', url: stockflowDocs + 'assets/scenarios/stockflow-demo.mp4' },
+      { label: '팀 시연 영상과 장면별 설명', url: stockflow + '/blob/b311db6ab24a80ed1e897dbca449e1756977ec08/README.md#walkthroughs' },
     ],
   },
   {

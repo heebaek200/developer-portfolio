@@ -6,6 +6,7 @@ import { dossiers, getProjectCases, teamSkills, type Capture } from './casebook'
 import { yms, ymsCaptures, ymsCover, ymsDecisions, ymsDesignTrail, ymsHeadline, ymsRequirements, ymsOperations, ymsProcess, ymsResults, ymsSections, ymsSkills, ymsSync, ymsTeamEvidence, ymsWireframeIndex, ymsWireframes } from './yms';
 import { experienceDiagrams, experiences } from './experiences';
 import { DecisionDiagram, Gallery, GrowthFilm, mediaPath } from './exhibits';
+import { StockFlowCaseDemo, StockFlowDemos } from './StockFlowDemos';
 import { careerChapters, careerHighlights, careerStages, contentCareer } from './career-detail';
 import { bootstrapper, bootstrapperArchitecture, bootstrapperDecisions, bootstrapperNotes, bootstrapperProof, bootstrapperReview, bootstrapperSteps } from './bootstrapper';
 import { contractCaptures, contractExample, projectDesigns, workflowProof } from './design-evidence';
@@ -754,10 +755,11 @@ function ProjectDetail() {
   const process = projectProcesses[project.id];
   const projectCases = getProjectCases(project.id);
   const featured = projectCases.find((item) => item.id === dossier.featuredCase);
+  const screensTitle = project.id === 'stockflow' ? '시연 영상과 기능 화면' : '실제 기능 화면';
   return <Page title={project.title} lead={project.summary}>
     <ul className="project-facts"><li>{project.period}</li><li>{project.team}</li><li>{project.stack}</li></ul>
     <CaseShortcuts project={project.id} />
-    <ProjectSections />
+    <ProjectSections sections={projectSections.map(([id, label]) => [id, id === 'screens' ? screensTitle : label])} />
     <section className="section">
       <h2 id="design" tabIndex={-1}>설계 문서에서 시작한 개발</h2>
       <p>{design.intro}</p>
@@ -815,8 +817,12 @@ function ProjectDetail() {
       </section>}
     </section>
     <section className="section">
-      <h2 id="screens" tabIndex={-1}>실제 기능 화면</h2>
-      <p className="meta">테스트 환경의 실제 UI입니다. 시연에는 테스트 계정과 예시 데이터가 사용됐습니다.</p>
+      <h2 id="screens" tabIndex={-1}>{screensTitle}</h2>
+      {project.id === 'stockflow' ? <>
+        <StockFlowDemos />
+        <h3>매장별 추천 근거와 점원의 입력 화면</h3>
+        <p>본점의 원두 추천량은 영상에서 7,800g, 아래 화면에서 7,400g입니다. 두 시연에서 7일간 예상한 소모량이 각각 약 8,855g과 8,468g으로 달랐습니다.</p>
+      </> : <p className="meta">테스트 환경의 실제 UI입니다. 시연에는 테스트 계정과 예시 데이터가 사용됐습니다.</p>}
       <Gallery items={dossier.captures} />
       {project.id === 'creature' && <GrowthFilm />}
     </section>
@@ -900,6 +906,7 @@ function ProjectCaseDetail() {
       <CaseNarrative item={item} />
       <CaseDepth item={item} />
       <EvidenceLinks items={item.evidence} />
+      {project.id === 'stockflow' && <StockFlowCaseDemo caseId={item.id} />}
       <Link className="case-return" to={'/projects/' + project.id + '#decisions'}>프로젝트의 기술 사례 목록</Link>
     </Page>
   </article>;

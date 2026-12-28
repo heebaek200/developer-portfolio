@@ -1,0 +1,78 @@
+/* 동영상은 선택한 한 편만 표시하고 로딩 전에도 재생 영역의 비율을 유지한다. */
+.sf-demos { margin-block: 1rem 2.25rem; word-break: keep-all; overflow-wrap: anywhere; }
+.sf-demos :is(button, select) { border-radius: .4rem; min-height: 2.75rem; }
+.sf-demos button:hover, .sf-picker select:hover { border-color: var(--accent); }
+.sf-picker { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.3rem 0 .8rem; }
+.sf-picker button, .sf-picker select {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: .94rem;
+  padding: .6rem .8rem;
+  cursor: pointer;
+}
+.sf-picker button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.sf-picker select { max-width: 100%; min-width: 0; margin-inline-start: auto; }
+.sf-picker button span, .sf-chapters span { font-variant-numeric: tabular-nums; font-size: .9em; }
+.sf-film { margin: 0; }
+.sf-stage { position: relative; }
+.sf-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.sf-play span {
+  display: grid;
+  place-items: center;
+  width: clamp(3.25rem, 6vw, 4.5rem);
+  aspect-ratio: 1;
+  padding-inline-start: .2rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  background: rgb(10 32 50 / 86%);
+  color: white;
+}
+.sf-play:is(:hover, :focus-visible) span { background: #0c6459; }
+.sf-film video, .sf-unavailable {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: .55rem;
+  background: #0b2034;
+  color: white;
+}
+.sf-unavailable { display: grid; place-items: center; padding: 1rem; }
+.sf-film figcaption { display: flex; gap: .5rem 1.5rem; align-items: center; margin-top: .8rem; flex-wrap: wrap; }
+.sf-film figcaption p { flex: 1 1 23rem; margin: 0; color: var(--ink); }
+.sf-links { display: flex; gap: 1rem; align-items: center; font-size: .925rem; flex-wrap: wrap; }
+.sf-chapters { display: flex; gap: .25rem 1rem; flex-wrap: wrap; margin-top: .8rem; border-block: 1px solid var(--line); padding: .4rem 0; }
+.sf-chapters button { background: transparent; border: 0; padding: .35rem .2rem; font-size: .94rem; }
+.sf-chapters button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.sf-chapters span { color: var(--accent); font-weight: 700; margin-right: .2rem; }
+
+/* 정지 화면을 선택했을 때만 GIF를 열어 본문에서 자동 반복 재생을 피한다. */
+.sf-demos h3 { margin: 2rem 0 .8rem; }
+.sf-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+.sf-stories .sf-gif-open { display: grid; align-content: start; gap: .5rem; padding: .55rem; text-align: start; }
+.sf-stories .sf-gif-open img { width: 100%; height: auto; border-radius: .2rem; }
+.sf-stories .sf-gif-open span { color: var(--accent); font-size: .9rem; font-weight: 700; }
+.sf-gif { width: min(96vw, 71rem); max-width: 96vw; max-height: 94dvh; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: .5rem; }
+.sf-gif::backdrop { background: rgb(12 18 22 / 72%); }
+.sf-gif header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+.sf-gif header button { flex: none; }
+.sf-gif img { display: block; margin: 1rem auto; max-height: 68dvh; max-width: 100%; }
+.sf-gif p { margin-block: .75rem 0; }
+@media (max-width: 47rem), (min-width: 53.01rem) and (max-width: 65rem) {
+  .sf-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sf-picker button { padding: .45rem .2rem; font-size: .9rem; }
+  .sf-picker button span { display: block; }
+  .sf-picker select { grid-column: 1 / -1; width: 100%; }
+  .sf-stories { grid-template-columns: minmax(0, 1fr); }
+  .sf-chapters { column-gap: .65rem; }
+}
