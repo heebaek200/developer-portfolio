@@ -1,67 +1,121 @@
-/* 제목의 두 가운데 줄에서 동료 개발자와 사용자를 위해 개선한 점을 강조한다. */
+/* 두 번째 선택을 강조하고 사진 옆에 경력과 소개를 함께 둔다. */
 .identity-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-content: center;
-  gap: clamp(.85rem, 1.5vw, 1.25rem) clamp(1rem, 3vw, 2.35rem);
-  min-height: clamp(18rem, 46svh, 31rem);
+  gap: 1.1rem 1.5rem;
+  padding-block: clamp(1rem, 3.75vh, 2.2rem) 1rem;
   container-type: inline-size;
+  word-break: keep-all;
 }
 .identity-hero .eyebrow { margin: 0; align-self: center; }
+.identity-hero .eyebrow span { display: inline-block; color: var(--muted); }
+.identity-hero .eyebrow span::before { content: '· '; }
 .identity-hero h1 {
-  grid-column: 1;
   margin: 0;
-  font-size: min(3.72cqw, 2.25rem);
-  line-height: 1.4;
-  text-wrap: balance;
+  font-size: min(5.1cqw, 2.92rem);
+  line-height: 1.24;
+  letter-spacing: -.061em;
 }
-.identity-hero h1 span { display: block; }
-.identity-hero h1 span:not(:first-child, :last-child) { color: var(--accent); }
+.identity-hero h1 em { color: var(--accent); font-style: normal; }
+.identity-copy { font-size: 1.075rem; line-height: 1.84; letter-spacing: -.018em; text-wrap: pretty; }
+.identity-copy p { margin: 0; }
+.identity-copy p + p { margin-top: .6rem; }
 .identity-portrait {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1 / 4;
   align-self: center;
-  width: min(19cqw, 10.5rem);
+  width: min(18cqw, 10rem);
   padding: .4rem;
   border: 1px solid var(--line);
   border-radius: .5rem;
   background: var(--surface);
 }
 .identity-portrait img { display: block; width: 100%; height: auto; border-radius: .25rem; }
-
-/* 좁은 화면에서는 사진을 이름 옆으로 옮겨 문장에 전체 폭을 쓴다. */
-@media (max-width: 36rem) {
-  .identity-hero { min-height: clamp(15rem, 36svh, 21rem); }
-  .identity-hero h1 { grid-column: 1 / -1; font-size: min(6.5cqw, 2rem); }
-  .identity-portrait { grid-row: 1; width: clamp(4rem, 22cqw, 6rem); padding: .25rem; }
+.identity-links {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem 1.55rem;
+  font-size: .96rem;
+  font-weight: 650;
 }
+.identity-links a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+.identity-links a:last-child { padding: .46rem .85rem; border-radius: .32rem; color: var(--paper); background: var(--accent); text-decoration: none; }
+.identity-links a:hover { text-decoration: underline; text-decoration-thickness: .12em; }
 
-/* 홈 본문에서 작업 방식과 그 변화를 함께 소개한다. */
-.identity-practice {
-  padding: clamp(1.2rem, 4vw, 2.5rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-}
-.identity-practice h2 { word-break: keep-all; text-wrap: balance; }
-.practice-principles { margin: 1.05rem 0 0; }
-.practice-principles > div {
+/* 팀 프로젝트의 도입과 맺음말을 첫 문장과 같은 서체로 구분한다. */
+.home-teams, .home-closing { word-break: keep-all; overflow-wrap: anywhere; }
+.home-teams { padding-block: 1.4rem .05rem; }
+.home-teams p { margin: .55rem 0 0; }
+.home-closing { margin-top: 3.2rem; }
+.home-teams h2, .home-closing h2 { font-family: "Nanum Myeongjo", "Batang", Georgia, serif; line-height: 1.5; letter-spacing: -.04em; text-wrap: balance; }
+.practice-history { margin: 1.75rem 0 0; list-style: none; padding: 0; }
+.practice-history > li {
   display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
-  gap: .45rem 1rem;
+  grid-template-columns: 9.8rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 1rem;
   border-top: 1px solid var(--line);
-  padding: .85rem 0;
+  break-inside: avoid;
 }
-.practice-principles dt { color: var(--accent); font-weight: 750; }
-.practice-principles dd { margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
-.practice-history, .process-steps {
+.practice-history span { font-size: .94rem; font-weight: 600; color: var(--muted); }
+.practice-history h3 { font-size: 1.08rem; font-weight: 650; margin: 0; }
+.practice-history p { margin: 0; }
+
+/* 좁은 화면에서는 소개 문단의 줄바꿈을 브라우저에 맡기고 사진만 이름 옆에 둔다. */
+@container (max-width: 46rem) {
+  .identity-copy br { display: none; }
+}
+@container (max-width: 39rem) {
+  .identity-hero .eyebrow { font-size: .88rem; }
+  .identity-hero .eyebrow span { display: block; font-size: .84rem; }
+  .identity-hero .eyebrow span::before { content: none; }
+  .identity-portrait { grid-row: 1; width: clamp(4rem, 22cqw, 6rem); padding: .25rem; }
+  .identity-hero h1, .identity-copy { grid-column: 1 / -1; }
+  .identity-hero h1 { font-size: 6.65cqw; }
+  .identity-copy { font-size: 1rem; }
+  .identity-links { font-size: .88rem; gap: .5rem 1rem; }
+  .identity-links a:last-child { padding: .35rem .5rem; }
+}
+@container (max-width: 20rem) {
+  .identity-links { font-size: .825rem; column-gap: .55rem; }
+  .identity-links a:last-child { padding-inline: .4rem; }
+  .identity-hero .eyebrow span { font-size: .8rem; }
+}
+@media (max-width: 43rem) {
+  .identity-hero { padding-top: 1rem; gap: .7rem; }
+  .practice-history > li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+}
+
+/* 높이가 짧은 화면에서도 바로가기 다음에 대표작을 이어 읽을 수 있게 한다. */
+@media screen and (max-height: 47rem) {
+  .identity-hero { padding-block: .9rem .5rem; row-gap: .75rem; }
+  .home-projects { margin-top: .8rem; }
+}
+@media screen and (max-height: 38rem) and (max-width: 43rem) {
+  .identity-hero { padding-block: 0 .5rem; row-gap: .5rem; }
+  .identity-portrait { width: 3.6rem; }
+  .identity-copy { line-height: 1.65; }
+  .identity-copy p + p { margin-top: .3rem; }
+  .identity-copy strong { font-size: .9em; }
+  .home-projects { margin-top: 1rem; }
+}
+@media screen and (max-width: 22rem) {
+  .identity-copy { font-size: .94rem; letter-spacing: -.035em; }
+  .home-projects .teaser-copy { padding: 1rem; }
+  .home-projects .eyebrow { font-size: .815rem; }
+}
+
+/* 설계와 AI 활용 페이지의 절차는 시간순으로 잇는다. */
+.process-steps {
   list-style: none;
   margin: 1.6rem 0;
   padding-inline-start: 1.15rem;
   border-inline-start: 2px solid var(--line);
 }
-.practice-history > li, .process-steps > li { position: relative; margin-block: 0 1.25rem; }
-.practice-history > li::before, .process-steps > li::before {
+.process-steps > li { position: relative; margin-block: 0 1.25rem; }
+.process-steps > li::before {
   content: '';
   position: absolute;
   inset-inline-start: -1.45rem;
@@ -71,115 +125,70 @@
   background: var(--accent);
   border-radius: 50%;
 }
-.practice-history :is(p, h3), .process-steps :is(p, h3) { margin: 0 0 .25rem; }
-.practice-history h3, .process-steps h3, .career-chapter h3 { font-size: 1.1rem; }
+.process-steps :is(p, h3) { margin: 0 0 .25rem; }
+.process-steps h3 { font-size: 1.1rem; }
 
 /* 협업 증빙 영역에서는 보드의 날짜와 이슈명이 읽히도록 가로 폭을 유지한다. */
 .project-process [data-gallery="records"] .exhibit:first-child,
 [data-gallery="records"] .exhibit:only-child { grid-column: 1 / -1; }
 [data-gallery="records"] .exhibit:first-child .exhibit-trigger img { width: 100%; }
 .process-lesson { padding: .8rem 1rem; border-inline-start: 3px solid var(--accent); background: var(--surface); }
-/* 연월은 한 줄에 두고, 좁은 화면에서는 업무가 기간과 역할 아래로 이어진다. */
+/* 경력 연표의 날짜를 한 줄에 유지한다. */
 @media screen {
   .career-summary :is(th, td) { word-break: keep-all; }
   .career-summary th { white-space: nowrap; }
 }
 @media screen and (max-width: 42rem) {
   .career-summary thead { position: absolute; clip-path: inset(50%); }
-  .career-summary tbody tr {
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: .4rem .65rem;
-    padding-block: 1rem;
-    border-block-end: 1px solid var(--line);
-  }
   .career-summary tbody :is(th, td) { border: 0; padding: 0; }
   .career-summary td:last-child { grid-column: 1 / -1; color: var(--muted); }
 }
-.career-chapter { margin-top: 2.1rem; }
-.career-chapter h3 { margin-bottom: .35rem; }
 
-/* 설계와 AI 활용을 한 눈에 살펴보고 각 프로토콜과 실제 설계 원문으로 이동한다. */
-.design-practice { word-break: keep-all; overflow-wrap: anywhere; }
-.design-practice .lead { max-width: 47rem; }
-.design-practice .lead strong { color: var(--ink); }
-.design-practice .section h2, .design-practice .section h3 { text-wrap: balance; }
-.design-practice .section > h3 { margin: 1.5rem 0 .5rem; }
-.design-practice :is(.practice-evolution, .workflow-overview) { border-top: 0; padding-top: 0; margin-block: 2rem; }
-.design-practice .design-trace { border-top: 0; padding-top: 0; }
-.workflow-map { border-block: 1px solid var(--line); }
-.workflow-map a, .design-trail li {
+/* 경험담은 한 줄이 너무 길어지지 않게 하고, 삽화와 자료는 본문 폭에 맞춘다. */
+.design-practice { max-width: 47rem; word-break: keep-all; overflow-wrap: anywhere; }
+.design-practice > section { margin-top: clamp(2.3rem, 5vw, 3.8rem); }
+.design-practice > section + section { border-top: 1px solid var(--line); padding-top: clamp(1.8rem, 4vw, 2.6rem); }
+.design-practice > .practice-opening { margin-top: 1.8rem; }
+.design-practice :is(h2, h3) { text-wrap: balance; line-height: 1.4; scroll-margin-top: 1.5rem; }
+.design-practice h2 { letter-spacing: -.035em; }
+.design-practice .practice-opening h2 { color: var(--accent); }
+.design-practice section > p { line-height: 1.8; font-size: clamp(1rem, 1.2vw, 1.1rem); text-wrap: pretty; }
+.design-practice section > h3 { margin: 2rem 0 .6rem; }
+.practice-sketch { display: block; width: min(100%, 39rem); margin: 1.45rem auto; height: auto; border-radius: .4rem; }
+:root[data-theme="light"] .practice-sketch { mix-blend-mode: multiply; }
+:is(.design-practice, .yms-detail) blockquote {
+  padding-inline-start: 1.2rem;
+  margin: 1.5rem 0;
+  border-inline-start: 3px solid var(--accent);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+/* 본문에서는 사례를 먼저 읽고, 연결된 개발 기록과 프로토콜은 필요한 대목에서 펼친다. */
+:is(.design-practice, .yms-detail, .case-yms) details { margin-top: 1.4rem; border-top: 1px solid var(--line); }
+:is(.design-practice, .yms-detail, .case-yms) summary { cursor: pointer; color: var(--accent); padding-block: .9rem; font-weight: 650; }
+:is(.design-practice, .yms-detail, .case-yms) summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+:is(.design-practice, .yms-detail) details + details { margin-top: 0; }
+:is(.design-practice, .yms-detail, .case-yms) details[open] { padding-bottom: 1rem; }
+.design-practice th:first-child { width: 24%; }
+.practice-protocol summary h3 { display: inline; color: inherit; font-size: 1.1rem; }
+.practice-protocol summary span { display: block; margin: .25rem 0 0 1.25rem; font-weight: 400; color: var(--muted); }
+.practice-protocol .process-steps h4 { margin: 0 0 .25rem; }
+.design-trail { list-style: none; margin: 1.5rem 0; padding: .35rem 1.15rem; background: var(--surface); border-left: 3px solid var(--accent); }
+.design-trail li {
   display: grid;
-  grid-template-columns: 15.5rem minmax(0, 1fr);
+  grid-template-columns: 7.5rem minmax(0, 1fr);
   align-items: center;
   gap: .5rem 1.25rem;
-  padding: .95rem 0;
-}
-.workflow-map a { color: var(--ink); text-decoration: none; }
-.workflow-map strong { color: var(--accent); font-size: 1.04rem; letter-spacing: -.025em; }
-.workflow-map a + a, .design-trail li + li { border-top: 1px solid var(--line); }
-.workflow-map a:is(:hover, :focus-visible, [aria-current]) strong { text-decoration: underline; text-underline-offset: .25em; }
-.design-trail { list-style: none; margin: 1.5rem 0; padding: .35rem 1.15rem; background: var(--surface); border-left: 3px solid var(--accent); }
-.design-trail li { grid-template-columns: 7.5rem minmax(0, 1fr); padding-block: .75rem; }
-.design-trail a { font-weight: 700; }
-/* 같은 순서로 제시한 사례의 배경, 결정과 기여를 좁은 화면에서는 세로로 읽는다. */
-.design-feedback { color: var(--muted); font-size: .95rem; }
-.design-practice :is(.design-trace, .review-example) { margin-block: 2rem; }
-.design-practice .review-example { padding-top: 2rem; }
-.design-practice :is(h2, h3)[id] { scroll-margin-top: 1rem; }
-.work-changes { list-style: none; padding: 0; margin-block: 1.5rem 2.5rem; }
-.case-review { background: var(--surface); border-inline-start: 3px solid var(--accent); padding: .25rem 1.25rem; }
-.work-changes li, .case-review > div {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: .25rem 1rem;
   padding-block: .75rem;
 }
-.work-changes li + li, .case-review > div + div { border-top: 1px solid var(--line); }
-.work-changes a, .case-review dt { font-weight: 700; }
-.work-changes span { color: var(--muted); }
-.work-changes strong { display: block; color: var(--ink); font-weight: 600; }
-.case-review dd { margin: 0; }
-@media (max-width: 43rem) {
-  .work-changes li, .case-review > div { grid-template-columns: 1fr; }
-  .case-review { padding-inline: 1rem; }
-}
-.protocol-notes summary { cursor: pointer; color: var(--accent); font-weight: 650; padding-block: .65rem; }
+.design-trail li + li { border-top: 1px solid var(--line); }
+.design-trail a { font-weight: 700; }
+
+/* 문제와 해결 뒤에 이어지는 추가 기술 설명을 구분한다. */
 .case-expansion { margin-block: 1.6rem; padding-block-start: 1.2rem; border-block-start: 1px solid var(--line); }
 .case-expansion :is(h2, h3) { margin: 0 0 .65rem; }
 
-
-/* 경력은 이름과 함께 읽히게 하고 첫 문장에는 별도 요소를 넣지 않는다. */
-.identity-hero .eyebrow span { display: inline-block; color: var(--muted); }
-.identity-hero .eyebrow span::before { content: '· '; }
-@media (max-width: 36rem) {
-  .identity-hero .eyebrow { font-size: .88rem; word-break: keep-all; }
-  .identity-hero .eyebrow span { display: block; font-size: .84rem; }
-  .identity-hero .eyebrow span::before { content: none; }
-}
-.home-closing {
-  margin: 3rem 0 0;
-  padding: 2rem 0;
-  border-top: 1px solid var(--accent);
-  color: var(--accent);
-  font: 700 clamp(1.3rem, 2.2vw, 1.85rem)/1.6 Georgia, serif;
-  word-break: keep-all;
-  text-wrap: balance;
-}
-
-/* 업무 범위가 커진 순서와 직접 구현 사례를 한 줄기 흐름으로 읽는다. */
-.career-growth, .implementation-examples { padding: 0; list-style: none; margin: 1.6rem 0 2rem; }
-.career-growth { counter-reset: stage; border-left: 2px solid var(--accent); }
-.career-growth li { position: relative; padding: 0 0 1.4rem 3.2rem; counter-increment: stage; }
-.career-growth li:last-child { padding-bottom: 0; }
-.career-growth li::before { content: counter(stage, decimal-leading-zero); position: absolute; left: .9rem; color: var(--accent); font-weight: 700; }
-.career-growth h3 { margin: 0; font-size: 1.14rem; }
-.career-growth p { margin: .35rem 0 0; }
-.implementation-examples li { display: grid; grid-template-columns: 10rem 1fr; gap: .5rem; border-bottom: 1px solid var(--line); padding: .9rem 0; }
-.implementation-examples a { font-weight: 700; }
-@media (max-width: 40rem) {
-  .implementation-examples li { grid-template-columns: 1fr; }
-}
 
 /* EC2 경계 안의 세 컨테이너와 브라우저, 외부 서비스를 구분한다. */
 .system-map { container-type: inline-size; margin: 2rem 0; text-align: center; word-break: keep-all; font-size: .94rem; }
@@ -210,13 +219,10 @@
 .contract-example pre { margin: .8rem 0 0; padding: .8rem; overflow-wrap: anywhere; white-space: pre-wrap; background: var(--paper); }
 
 @media (max-width: 43rem) {
-  .practice-principles > div { grid-template-columns: minmax(0, 1fr); }
-  .workflow-map a, .design-trail li { grid-template-columns: minmax(0, 1fr); gap: .25rem; font-size: .93rem; padding-block: .75rem; }
-  .workflow-map strong { font-size: 1rem; }
-  .design-practice .page-heading { margin-bottom: 1.35rem; }
+  .design-trail li { grid-template-columns: minmax(0, 1fr); gap: .25rem; font-size: .93rem; }
 }
 
 @media print {
-  .identity-practice, .process-lesson { background: none; }
-  .practice-principles > div { break-inside: avoid; }
+  .identity-links { display: none; }
+  .process-lesson { background: none; }
 }

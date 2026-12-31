@@ -8,8 +8,8 @@ test('첫 화면에서 영상과 GIF를 내려받지 않고 선택한 장면부�
     if (/\.(?:gif|mp4)$/.test(request.url())) loads.push(request.url());
   });
   await page.goto('/#/projects/stockflow');
-  await expect(page.locator('main img').first()).toHaveAttribute('alt', 'StockFlow 설계 문서 목록');
-  await page.getByRole('button', { name: '시연 영상과 기능 화면' }).click();
+  await expect(page.locator('main img').first()).toHaveAttribute('alt', 'StockFlow 4주 일정표');
+  await page.locator('#portfolio-outline a[href$="stockflow#screens"]').click();
   const player = page.locator('.sf-film video');
   const picker = page.locator('.sf-picker button');
   await expect(player).toHaveAttribute('preload', 'none');
@@ -71,5 +71,5 @@ test('재생 오류가 나도 선택한 MP4와 GIF 원본 및 기능 화면을 �
   await expect(dialog.getByRole('status')).toBeVisible();
   await expect(dialog.getByRole('link')).toHaveAttribute('href', /stockflow-walkthrough[.]gif$/);
   await dialog.getByRole('button', { name: '재생 종료' }).click();
-  await expect(page.locator('[data-gallery="features"] img')).toHaveCount(6);
+  await expect(page.locator('[data-gallery="features"] img')).toHaveCount(4);
 });

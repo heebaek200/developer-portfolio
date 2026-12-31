@@ -1,0 +1,66 @@
+/* 본문은 한 줄기로 읽고, 설계서와 개별 기록만 필요한 자리에서 펼친다. */
+.creature-story { max-width: 47rem; container-type: inline-size; word-break: keep-all; overflow-wrap: anywhere; }
+.creature-story .creature-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin: 0; color: var(--muted); font-size: .875rem; }
+.creature-byline strong { color: var(--accent); font-size: 1.25rem; letter-spacing: -.035em; }
+.creature-story :is(h1, h2, summary)[id] { scroll-margin-top: 1.5rem; }
+.creature-story h1 { font-size: clamp(1.45rem, 7.25cqw, 3.35rem); margin: .38em 0 .6em; }
+.creature-story > section { margin-top: clamp(2.3rem, 5vw, 3.4rem); padding-top: clamp(1.6rem, 4vw, 2.4rem); border-top: 1px solid var(--line); }
+.creature-story > section > h2 { font-size: clamp(1.35rem, 4.4cqw, 1.9rem); line-height: 1.38; letter-spacing: -.045em; text-wrap: balance; margin-bottom: .85em; }
+.creature-story > :is(header, section) > p:not(.creature-byline, .meta) { font-size: clamp(1rem, 1.22vw, 1.1rem); line-height: 1.8; margin-block: .88em; text-wrap: pretty; }
+.creature-story blockquote { margin: 1.5em 0; padding-inline-start: 1.1em; border-inline-start: .2rem solid var(--accent); font-size: 1.1rem; line-height: 1.8; font-weight: 650; color: var(--accent); }
+.creature-story details { border-top: 1px solid var(--line); }
+.creature-story > section > details { margin-top: 1.35rem; }
+.creature-story summary { padding: .9rem 0; font-weight: 650; color: var(--accent); cursor: pointer; }
+.creature-story summary:hover { text-decoration: underline; }
+.creature-story .links, .creature-story .meta { font-size: .94rem; }
+.creature-story .links { row-gap: .65rem; }
+.creature-story .creature-closing > :is(h2, p:last-child) { color: var(--accent); }
+.creature-notes { margin: 1.65rem auto; }
+.creature-notes .practice-sketch { margin-block: 0; width: 100%; }
+.creature-notes figcaption { margin-top: .75rem; text-align: center; }
+.creature-story > footer { margin-top: 3rem; }
+.creature-picks { margin-bottom: 1.6rem; }
+.creature-picks p { font-size: 1.1rem; font-weight: 700; margin: 0 0 .55rem; }
+.creature-picks ul { list-style: none; padding: 0; margin: 0; }
+.creature-picks a { display: inline-block; padding-block: .45rem; }
+
+/* 원본 1448 × 881 보드에서 33번 카드와 본문 속 확대 보기가 같은 위치를 가리킨다. */
+.creature-board { position: relative; text-align: center; display: flow-root; container-type: inline-size; margin-top: 1.65rem; }
+.creature-board .exhibit-grid { margin: 0; }
+.creature-board .exhibit-trigger { position: relative; padding: 0; border: 0; gap: 0; }
+.creature-board .exhibit-action { position: absolute; right: .4rem; bottom: .4rem; background: var(--paper); border: 1px solid var(--line); border-radius: .25rem; }
+.creature-board > a { display: inline-block; padding-block: .65rem; font-size: .94rem; }
+.creature-board > a::before {
+  content: "";
+  position: absolute;
+  inset: calc(325 / 1448 * 100cqw) auto auto calc(1097 / 1448 * 100%);
+  width: calc(321 / 1448 * 100%);
+  aspect-ratio: 321 / 119;
+  border-radius: .25rem;
+  box-shadow: 0 0 0 2px #a3432a;
+}
+.creature-board > a:is(:hover, :focus-visible)::before { box-shadow: 0 0 0 3px #a3432a; background: #b4432117; }
+.creature-board:has(.exhibit-unavailable) > a::before { display: none; }
+.creature-issue { display: block; position: relative; max-width: 27rem; aspect-ratio: 340 / 134; overflow: hidden; margin: 1.4rem auto; border-radius: .4rem; }
+.creature-issue img { position: absolute; width: calc(1448 / 340 * 100%); height: auto; left: calc(-1086 / 340 * 100%); top: calc(-317 / 134 * 100%); }
+
+/* 두 장씩 이어 보는 시연과 원본 링크. 제어 버튼은 실제 녹화 영상 바깥에 둔다. */
+.creature-story .exhibit figcaption, .creature-story .growth-film figcaption { text-wrap: pretty; text-align: center; }
+.creature-story .exhibit figcaption strong { display: inline; margin-right: .45rem; }
+.creature-story [data-gallery="features"] figcaption strong { display: block; margin: 0; }
+.creature-story [data-gallery="features"] .exhibit-trigger { justify-items: center; padding: 0 0 .45rem; border-radius: .5rem; overflow: hidden; }
+.creature-story [data-gallery="features"] .exhibit-trigger img { aspect-ratio: 1; object-fit: contain; background: var(--surface); }
+.creature-story .growth-film { margin: 1.7rem auto; }
+.creature-story .film-trigger { justify-items: center; }
+.creature-story .film-trigger img { aspect-ratio: 16 / 9; }
+.creature-story [data-capture="github-discussions-reports"] { max-width: 33rem; margin-inline: auto; }
+@container (max-width: 34rem) {
+  .creature-story [data-gallery="features"] { max-width: 22rem; grid-template-columns: minmax(0, 1fr); margin-inline: auto; }
+  .creature-story [data-gallery="features"] .exhibit-trigger img { aspect-ratio: auto; }
+  .creature-story details :is(th, td) { font-size: .9rem; padding: .7rem .45rem .7rem 0; }
+  .creature-story details tr > :first-child { min-width: 4.6rem; }
+}
+@media print {
+  .creature-story figure, .creature-issue { break-inside: avoid; }
+  .creature-story .exhibit-action { display: none; }
+}

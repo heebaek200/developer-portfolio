@@ -1,0 +1,90 @@
+/* 같은 건물로 돌아온 두 시기를 삽화의 양쪽에서 한눈에 읽게 한다. */
+.career-story { max-width: 47rem; container-type: inline-size; word-break: keep-all; overflow-wrap: anywhere; }
+.career-story .eyebrow { font-size: .92rem; }
+.career-story h1 { font-size: clamp(1.55rem, 6.6cqw, 3.1rem); }
+.career-story h2 { font-size: clamp(1.35rem, 4.2cqw, 1.9rem); letter-spacing: -.04em; line-height: 1.4; text-wrap: balance; }
+.career-story > section { margin-top: clamp(2.2rem, 5.5cqw, 3rem); }
+.career-story :is(header, section) > p { margin: .82em 0 0; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.8; text-wrap: pretty; }
+.career-story p.career-note { border-left: .2rem solid var(--accent); color: var(--accent); padding-left: 1em; font-weight: 650; margin-block: 1.2em; }
+.career-classroom { margin: 1.3rem 0 1.6rem; }
+.career-classroom .practice-sketch { width: 100%; margin: 0; }
+.career-classroom figcaption { text-align: center; color: var(--ink); font-weight: 650; font-size: clamp(1rem, 2.5cqw, 1.2rem); margin-top: .8rem; text-wrap: balance; }
+
+/* 연표와 학력은 날짜를 같은 위치에 두고 작은 화면에서는 기간부터 한 줄씩 읽는다. */
+.career-story .career-summary, .career-records dl { font-size: .94rem; }
+.career-story .career-summary, .career-records dl, .career-work { border-bottom: 1px solid var(--line); }
+.career-records dl > div, .career-story .career-summary tbody tr {
+  display: grid;
+  grid-template-columns: 9.2em minmax(0, 1fr);
+  gap: .18em 1.2em;
+  padding-block: .9em;
+  border-top: 1px solid var(--line);
+}
+.career-story .career-summary thead { position: absolute; clip-path: inset(50%); }
+.career-story .career-summary tbody :is(th, td) { padding: 0; border: 0; }
+.career-story .career-summary td:first-of-type { font-size: 1rem; font-weight: 650; }
+.career-story .career-summary td:last-child { grid-column: 2; color: var(--muted); }
+.career-story .career-summary th, .career-records dt { font-variant-numeric: tabular-nums; font-weight: 650; }
+.career-records dd { margin: 0; }
+.career-records h2 { font-size: 1.35rem; }
+
+/* 각 업무표와 경험 링크를 함께 펼치고, 접은 상태에서도 분야와 기술을 알 수 있게 한다. */
+.career-work { margin: 1.55rem 0; }
+.career-work details { border-top: 1px solid var(--line); }
+.career-work summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(1rem, 2.5cqw, 1.12rem);
+  font-weight: 650;
+  line-height: 1.5;
+  padding-block: .92em;
+}
+.career-work summary::-webkit-details-marker { display: none; }
+.career-work summary::after {
+  content: '';
+  width: .55em;
+  height: .55em;
+  flex: none;
+  margin: 0 .5rem .25rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.career-work details[open] summary::after { transform: rotate(225deg); margin-block: .25rem 0; }
+.career-work details[open] summary, .career-work summary:hover { color: var(--accent); }
+.career-work :is(table, .links) { font-size: .94rem; }
+.career-work th:first-child { width: 9.5em; }
+.career-work .links { margin: .9rem 0 1.25rem; }
+@container (max-width: 30rem) {
+  .career-story .career-summary tbody tr, .career-records dl > div { grid-template-columns: minmax(0, 1fr); }
+  .career-story .career-summary td:last-child { grid-column: 1; }
+  .career-story .career-summary th, .career-records dt { color: var(--accent); }
+  .career-work thead { position: absolute; clip-path: inset(50%); }
+  .career-work tbody tr { display: grid; padding-block: .8rem; border-top: 1px solid var(--line); gap: .3rem; }
+  .career-work tbody :is(th:first-child, td) { width: auto; padding: 0; border: 0; }
+  .career-work .links { margin-top: .2rem; }
+}
+@media screen and (min-width: 53.01rem) {
+  .site-layout:has(.career-story) { --page-top: clamp(2rem, 5vh, 3rem); }
+  .career-story .career-summary tbody tr { padding-block: .65em; }
+  .career-classroom { margin: 1rem 0 1.15rem; }
+}
+@media print {
+  .career-story > section { margin-top: 1.5rem; }
+  .career-story h1 { font-size: 24pt; }
+  .career-story h2 { font-size: 16pt; }
+  .career-work { margin-block: 1rem; }
+  .career-work summary { font-size: 12pt; padding-block: .55em; }
+  .career-work :is(table, .links) { font-size: 10pt; }
+  .career-work :is(th, td) { padding-block: .4em; }
+  .career-work .links { margin-block: .5em 1em; }
+  .career-classroom, .career-records, .career-story .career-summary { break-inside: avoid; }
+  .career-story :is(header, section) > p { font-size: 11pt; line-height: 1.6; }
+  .career-story .eyebrow, .career-work summary { break-after: avoid; }
+  .career-work summary::after { display: none; }
+  .career-work details::details-content { display: block; content-visibility: visible; }
+}

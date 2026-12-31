@@ -1,141 +1,72 @@
-import { cases as originalCases, type Case } from './content';
 import type { Diagram } from './casebook';
 
-interface ExperienceGroup {
-  id: string;
-  title: string;
-  summary: string;
-  items: Case[];
-}
-
-const legacy = originalCases.find(({ id }) => id === 'legacy')!;
-
-export const experiences: ExperienceGroup[] = [
+/** 현업 개발의 네 편을 한 자리에서 읽거나 각 글의 기존 주소로 열 수 있게 한다. */
+const professionalStories = [
   {
-    id: 'professional', title: '현업 개발', summary: '일본에서 운송·창고 SaaS와 제조업 사내 시스템을 개발하며 동료와 업무 담당자가 반복하던 일을 줄였습니다.',
-    items: [
-      {
-        id: 'metadata-core', title: '메타테이블로 화면 구성과 서버 검증 자동화', outlineTitle: '화면마다 검증을 다시 짤까?',
-        summary: '필드 규칙을 한 번만 등록하면 입력 화면과 서버 검증에 함께 적용되도록 만들었습니다.',
-        problem: '운송·창고 SaaS의 수십 개 화면을 여러 개발자가 나눠 만들었습니다. 같은 항목도 담당자에 따라 허용하는 글자 수나 오류 안내가 달라졌습니다.',
-        decision: '필드의 속성을 DB 메타테이블에 한 번만 정의하자고 제안했습니다. FuelPHP에서 화면과 서버가 이 정의를 함께 읽는 공통 기능을 직접 설계하고 구현했습니다.',
-        verification: '동료들은 새 화면을 만들 때 공통 규칙에 해당하는 검증 코드와 오류 메시지를 재사용했습니다. 차세대 제품에서는 제가 같은 원칙을 적용해 Laravel에 맞게 공통 기능을 다시 구현했습니다.',
-        details: [
-          { heading: '검증 코드를 줄였더니 설정 작업이 반복됐습니다', paragraphs: ['이제 화면을 만들려면 메타테이블을 조회하고 SQL로 설정을 바꿔야 했습니다. 외부 협력사도 같은 구조로 개발하게 되자, 테이블 구조와 SQL을 일일이 설명하는 대신 설정을 직접 편집할 수 있는 관리 화면을 만들었습니다.', '필드 설정을 DML과 JSON으로 내보내고 다시 불러올 수 있게 했습니다. 이미 만든 설정을 다른 프로젝트로 옮길 때도 항목을 하나씩 다시 입력할 필요가 없었습니다.'] },
-          { heading: '고객사마다 달랐던 예외 처리', paragraphs: ['고객사별로 달라지는 동작은 작은 메서드로 나눠 필요한 부분만 재정의하도록 했습니다. 예외를 추가하기는 쉬웠지만, 공통 메서드를 고쳐도 이미 재정의한 코드에는 변경이 반영되지 않았습니다. 그때부터 공통 기능을 수정할 때는 고객사별로 재정의한 부분까지 함께 살폈습니다.'] },
-          { heading: 'Laravel로 옮길 때 지킨 원칙', paragraphs: ['기존 코드가 어떤 업무 규칙을 처리하는지 설계서에 정리했습니다. 프레임워크가 바뀌어도 필드 하나의 규칙은 한곳에서만 바꾸도록 화면과 서버가 같은 정의를 읽게 했습니다.'] },
-        ],
-        evidence: [],
-      },
-      {
-        id: 'tenant-boundary', title: '고객사별 조회 조건을 자동으로 적용', outlineTitle: '고객사 경계는 어디서 지킬까?',
-        summary: '팀과 함께 Laravel의 공통 조회 계층을 만들고, 기능마다 반복해서 쓰던 고객사 조건을 이곳에 모았습니다.',
-        problem: '여러 고객사가 같은 테이블을 썼습니다. 조회를 추가할 때마다 담당자가 고객사 조건을 직접 넣어야 했고, 기존 기능을 테스트해도 새 조회에서 같은 실수가 생길 수 있었습니다.',
-        decision: '기존 제품에서는 고객사별 조회 결과를 테스트했습니다. Laravel로 만든 차세대 제품에서는 팀과 함께 ORM을 이용해 고객사 조건을 자동으로 적용하는 공통 조회 계층을 구현했습니다.',
-        verification: '공통 계층을 사용하는 기능의 개발자는 배차일이나 품목처럼 업무에 따라 달라지는 검색 조건에 집중할 수 있었습니다.',
-        details: [
-          { heading: '배차일을 바꿔도 고객사 범위는 유지됩니다', paragraphs: ['배차를 검색할 때는 날짜가 달라지고, 재고를 검색할 때는 품목이 달라집니다. 두 조회에 공통으로 필요한 고객사 조건을 한곳에 두어 기능별로 같은 조건을 다시 작성하는 일을 줄였습니다.'] },
-          { heading: '영상 제작팀의 장부를 설계할 때', paragraphs: ['일본에서는 고객사가 달라지면 볼 수 있는 데이터가 달라졌습니다. YMS에서는 같은 사람이 팀을 옮길 때마다 역할까지 바뀌었습니다. 그래서 먼저 어느 팀에서 어떤 일을 맡았는지 확인하도록 설계했습니다.'],
-            link: { label: 'YMS에서 제작팀별 장부와 권한을 나눈 이유', path: '/projects/yms#design' } },
-        ],
-        evidence: [],
-      },
-      {
-        id: 'lunch-order', title: '매일 오전 10시, 도시락 주문 집계와 발송 자동화', outlineTitle: '출근 기록에서 도시락까지',
-        summary: '기존 Android 타임카드에서 신청을 받고, 서버가 마감 시각에 수량을 집계해 업체에 팩스를 보냈습니다.',
-        problem: '직원들이 도시락을 신청하면 담당자가 매일 수량을 확인하고 업체에 전달해야 했습니다.',
-        decision: '기존 출근 화면에 Java로 신청과 취소 기능을 추가했습니다. PHP와 PostgreSQL로 신청 내역을 집계하고, 오전 10시에 주문 수량을 팩스로 보내는 배치 프로그램을 만들었습니다.',
-        verification: '사옥 직원들이 출근할 때 도시락을 신청하고 타임카드 옆 태블릿에서 주문 현황을 확인했습니다. 저도 이 기능으로 도시락을 신청했습니다.',
-        details: [
-          { heading: '신청을 바꿀 수 있는 시점과 주문을 보내는 시점', paragraphs: ['직원은 오전 10시 전까지 신청을 취소할 수 있었습니다. 태블릿에 표시하는 현황과 마감 때 업체에 보내는 주문 수량을 같은 신청 기록에서 집계했습니다.'] },
-        ],
-        evidence: [],
-      },
-      {
-        ...legacy,
-        details: [
-          { heading: '품질과 인수인계를 함께 해결', paragraphs: ['고객사의 SaaS Excel 출력에 쓰이는 Python CSV 처리 프로그램은 이스케이프가 빠지고 예외 때 처리가 중단되는 문제가 있었습니다. 반복 안에 변환과 복사도 겹쳐, 기존 담당자가 아니면 수정하기 어려웠습니다.', '처음에는 재작성에 대한 우려가 있었습니다. 유지보수 비용과 담당자 의존성을 설명하고, 약 일주일 안에 이관할 범위를 제안해 동의를 얻었습니다.'] },
-          { heading: '기존 업무를 유지하며 처리 방식만 바꾸기', paragraphs: ['프로그램을 쓰던 개발자에게 입력과 출력 형식, 예외 케이스를 다시 확인했습니다. PHP로 옮기면서 중복 처리를 묶고 불필요한 형 변환과 복사를 줄였습니다. Excel에 케이스를 정리해 결과를 직접 비교했습니다.'] },
-        ],
-        decision: '남은 팀원이 유지할 수 있도록 출력 요구와 기존 입출력 형식을 정리하고, PHP로 다시 구현했습니다. 중복 처리와 불필요한 변환을 줄였습니다.',
-        verification: '약 1만 건의 CSV 입력을 기준으로 처리 시간을 비교하고, Excel 체크리스트로 입력 조건과 변환 결과를 수동 확인했습니다.',
-      },
-    ],
+    id: 'metadata-core', subject: '운송·창고 SaaS · FuelPHP 공통 코어',
+    title: '화면 만드는 게 귀찮아서 화면을 하나 더 만들었습니다',
+    summary: '운송·창고 SaaS에서 화면과 서버가 같은 입력 규칙을 쓰게 했습니다. 그러고 나니 이번에는 메타테이블을 수정하는 일이 남았습니다.',
   },
   {
-    id: 'product-data', title: '제품·데이터', summary: '콘텐츠 운영에서 사용자 반응을 읽고 데이터를 활용해 제작 우선순위를 바꿨습니다.',
-    items: [
-      {
-        id: 'channel-discovery', title: '채널 비교로 사용자 관심 파악', outlineTitle: '사람들은 무엇을 눌렀나?',
-        summary: '약 200개 채널의 제목·썸네일·조회수 흐름을 비교했습니다.',
-        problem: '관심이 높은 소재를 감각만으로 고르면 선택 과정을 재현하기 어려웠습니다.',
-        decision: '여러 채널의 주제, 제목, 썸네일과 사용자 반응을 기록해 소재 후보를 비교했습니다.',
-        details: [
-          { heading: '많이 본 영상보다 평소보다 많이 선택된 영상', paragraphs: ['관련 채널을 하루 두 차례 살피며 제목·썸네일과 평소 대비 조회수, 반응이 집중된 장면을 비교했습니다. 채널 규모가 다른 영상의 절대 조회수를 그대로 비교하는 대신 평소와 다른 반응의 이유를 찾아 기록했습니다.'] },
-          { heading: '다음 제작으로 이어지는 관찰', paragraphs: ['흥미를 끈 소재와 표현을 다음 기획의 후보로 정리했습니다. 제작자가 강조하고 싶은 내용과 사용자가 실제로 선택하는 이유가 다를 수 있다는 점을 배웠습니다.'] },
-        ],
-        verification: '기록을 바탕으로 반응이 높았던 주제와 표현 방식을 나누고, 다음 콘텐츠의 소재를 골랐습니다.', evidence: [],
-      },
-      {
-        id: 'production-discovery', title: '데이터 도구로 제작 탐색 범위 줄이기', outlineTitle: '영상 전체를 볼 필요가 있을까?',
-        summary: '반응이 집중된 구간을 먼저 찾고 사람이 실제 영상을 확인했습니다.',
-        problem: '긴 영상과 채팅을 처음부터 확인하면 편집할 장면을 찾는 시간이 길었습니다.',
-        decision: '공개 Python 채팅 분석 도구로 후보 구간을 좁히고, Google Sheets와 SQLite로 자료를 정리했습니다.',
-        details: [
-          { heading: '자동화는 탐색을, 사람은 해석을', paragraphs: ['방송 채팅에서 특정 반응 표현이 집중된 시간대를 공개 Python 도구로 찾았습니다. 반응이 많은 구간부터 실제 영상을 확인해, 채팅과 장면의 맥락이 맞는지 제가 판단했습니다.'] },
-          { heading: '작업용 기록과 관계 분석을 구분', paragraphs: ['일상적인 후보 관리와 일정 기록은 Google Sheets에 뒀습니다. 여러 자료의 관계를 함께 봐야 할 때는 SQLite로 나눠 JOIN으로 비교했습니다.'] },
-          { heading: '지금도 직접 판단하는 일', paragraphs: ['편집할 장면을 고를 때는 채팅이 몰린 이유를 제가 확인했습니다. AI에 개발을 맡길 때도 어떤 동작을 지켜야 하는지 먼저 정하고, 작성된 코드가 그 조건을 지키는지 직접 확인합니다.'],
-            link: { label: '팀의 작업 보드를 교체할 때 제가 바꾼 순서', path: '/projects/bootstrapper#review' } },
-        ],
-        verification: '도구가 골라낸 후보를 영상에서 직접 확인한 뒤 편집에 사용할 장면을 결정했습니다.', evidence: [],
-      },
-      {
-        id: 'resource-allocation', title: '콘텐츠 성과 부진 후 제작 우선순위 재조정', outlineTitle: '공들인 영상이 안 됐을 때',
-        summary: '제작 시간을 다시 배분하고 소재와 편집 방식을 조정했습니다.',
-        problem: '제작에 오래 걸린 영상이 예상만큼 반응을 얻지 못했습니다.',
-        decision: '기존 사용자 반응을 다시 보고 소재를 고른 뒤, 편집과 썸네일에 쓰는 시간을 조정했습니다.',
-        details: [
-          { heading: '편집량과 사용자가 선택하는 이유를 분리', paragraphs: ['여러 출연자의 녹화본을 맞추는 데 두 주를 썼지만 시청자 반응은 기대에 못 미쳤습니다. 다음 편부터는 편집에 들어가기 전에 소재와 표현 방식을 먼저 검토했습니다.'] },
-          { heading: '다음 작업의 자원 배분을 바꾸다', paragraphs: ['이전 콘텐츠의 반응을 살펴 소재를 다시 고르고, 약 10분 분량의 하이라이트와 내용을 빠르게 이해할 수 있는 썸네일에 집중했습니다. 개발에서도 구현량보다 먼저 사용자에게 어떤 가치가 전달되는지 확인하는 이유입니다.'] },
-        ],
-        verification: '기존 영상의 반응과 제작 부담을 함께 비교해 다음 소재와 썸네일 작업의 우선순위를 정했습니다.', evidence: [],
-      },
-    ],
+    id: 'tenant-boundary', subject: '운송·창고 SaaS · Laravel과 고객사별 데이터 조회',
+    title: '‘우리 회사 것만 보여 주세요’는 누가 입력할까요?',
+    summary: '배차일과 품목은 화면마다 달랐습니다. 어느 회사의 자료를 보여 줄지는 매번 확인해야 했습니다.',
   },
-];
+  {
+    id: 'lunch-order', subject: '사내 시스템 · Android 타임카드와 도시락 주문',
+    title: '저도 이걸로 도시락을 시켜 먹었습니다',
+    summary: '출근하면서 타임카드에 체크한 도시락 한 개가 오전 10시에 팩스로 어떻게 전달됐는지에 관한 이야기입니다.',
+  },
+  {
+    id: 'legacy', subject: 'Excel 출력 · Python으로 작성된 CSV 처리 프로그램',
+    title: '일주일이면 된다고 해 버렸습니다',
+    summary: '담당자가 퇴사하고 제게 넘어온 Python 프로그램을 동료들도 고칠 수 있게 PHP로 다시 만들었습니다.',
+  },
+] as const;
+
+/** 영상 편집과 채널 운영에 관한 세 편의 제목은 전체 목록과 단독 글에서도 함께 쓴다. */
+const productStories = [
+  {
+    id: 'channel-discovery', subject: '소재를 고르는 일 · 제목과 썸네일',
+    title: '아침 6시부터 남의 유튜브를 보고 있었습니다',
+    summary: '아침 6시와 밤 10시, 구독한 채널 약 200개를 훑어보다 저도 모르게 마우스가 가는 영상이 있으면 그 이유를 생각해 봤습니다.',
+  },
+  {
+    id: 'production-discovery', subject: '라이브 방송 편집 · Python, Google Sheets, SQLite',
+    title: '‘ㅋㅋㅋ’를 찾으러 GitHub에 들어갔습니다',
+    summary: '공개된 Python 프로그램으로 채팅에서 사람들이 웃은 시간대부터 찾았습니다. 그런데 왜 웃었는지는 영상을 봐야 알겠더군요.',
+  },
+  {
+    id: 'resource-allocation', subject: '영상 기획과 편집 · After Effects',
+    title: '그럼 그다음부터는 편집을 대충 했을까요?',
+    summary: '2주 동안 편집한 영상의 조회수가 망했습니다. 그 뒤에 만든 하이라이트 영상에는 오히려 편집에 더 힘을 줬습니다.',
+  },
+] as const;
+
+export const experiences = [
+  {
+    id: 'professional', title: '현업 개발', byline: '일본 · 업무 시스템 개발 6년 6개월',
+    summary: '일본에서 운송·창고 SaaS와 제조업 사내 시스템을 개발할 때 이야기입니다.',
+    items: professionalStories,
+  },
+  {
+    id: 'product-data', title: '제품·데이터', byline: '유튜브 채널 운영과 영상 편집 · 2021.01–2026.06',
+    summary: '제 유튜브 채널을 운영하면서 다른 채널의 영상 편집도 맡았습니다. 그때 제가 제일 갖고 싶었던 게 소위 말하는 ‘감’이었습니다.',
+    items: productStories,
+  },
+] as const;
+
+export type ExperienceGroup = typeof experiences[number];
+export type ExperienceStory = ExperienceGroup['items'][number];
 
 export const experienceDiagrams: Record<string, Diagram> = {
-  legacy: { title: '재작성 결정을 내리고 기존 출력 계약을 확인한 과정', kind: 'timeline', columns: [
-    { label: '설득', steps: ['품질 문제와 유지보수 비용 정리', '이관 범위와 기간 제안'] },
-    { label: '재구현', steps: ['기존 사용자에게 입출력 요구 재확인', 'PHP로 이전하고 변환·복사 정리'] },
-    { label: '검증', steps: ['Excel에 케이스를 정리해 결과 대조'] },
+  'metadata-core': { title: '공통 메서드를 고쳤는데 한 곳에서만 그대로였습니다', kind: 'comparison', columns: [
+    { label: '그대로 상속한 고객사', steps: ['공통 메서드를 호출', '수정한 코드가 실행됨'] },
+    { label: '오버라이딩한 고객사', steps: ['고객사 전용 메서드를 호출', '기존 코드가 그대로 실행됨'] },
   ] },
-  'metadata-core': { title: '최대 글자 수를 바꾸면 어디에 반영될까?', kind: 'comparison', columns: [
-    { label: 'DB 메타테이블', steps: ['항목별 최대 길이를 한 번 등록', '타입·필수 여부·표시 방식 설정'] },
-    { label: '화면', steps: ['정의에 맞는 입력란 구성', '입력 가능한 글자 수 제한'] },
-    { label: '서버', steps: ['같은 최대 길이로 입력값 검증', '초과하면 오류 메시지 반환'] },
-  ] },
-  'lunch-order': { title: '출근 기록부터 업체 전달까지', kind: 'timeline', columns: [
-    { label: '사원', steps: ['타임카드에서 신청', '오전 10시 전까지 취소'] },
-    { label: '사옥', steps: ['서버가 당일 신청 집계', '태블릿에 현황 표시'] },
-    { label: '오전 10시 배치', steps: ['당일 주문 수량 집계', '업체에 팩스 자동 발송'] },
-  ] },
-  'tenant-boundary': { title: '고객사 경계를 확인하는 기준의 변화', kind: 'comparison', columns: [
-    { label: '기존 버전', steps: ['조회마다 고객사 조건을 개별 작성', '고객사별 조회 결과를 테스트'] },
-    { label: '후속 Laravel 버전', steps: ['기능에서 배차일·품목 조건 작성', 'ORM 조회 계층에서 고객사 조건 자동 적용'] },
-  ] },
-  'channel-discovery': { title: '관찰이 다음 제작으로 이어지는 과정', kind: 'timeline', columns: [
-    { label: '수집', steps: ['주제·제목·썸네일 기록'] },
-    { label: '비교', steps: ['평소 대비 조회수와 반응 구간 확인'] },
-    { label: '판단', steps: ['소재와 표현 방식 후보 정리', '다음 제작에 반영'] },
-  ] },
-  'production-discovery': { title: '영상 후보를 찾고 고르는 역할 분담', kind: 'timeline', columns: [
-    { label: '도구', steps: ['채팅 반응이 몰린 시간대 탐색'] },
-    { label: '사람', steps: ['실제 장면과 앞뒤 맥락 확인', '편집 후보 결정'] },
-    { label: '자료 관리', steps: ['Sheets에 기록', '관계 분석은 SQLite에서 JOIN'] },
-  ] },
-  'resource-allocation': { title: '성과 부진 이후 제작 투입 기준의 변화', kind: 'comparison', columns: [
-    { label: '이전', steps: ['많은 원본을 모아 긴 편집에 투입', '기대에 못 미친 시청 반응'] },
-    { label: '이후', steps: ['이전 반응으로 소재를 먼저 선별', '짧은 하이라이트와 첫인상에 자원 집중'] },
+  'lunch-order': { title: '제가 출근하면서 신청한 도시락 한 개가 팩스에 실리기까지', kind: 'timeline', columns: [
+    { label: '타임카드 · Android', steps: ['출근할 때 신청', '오전 10시 전까지 취소'] },
+    { label: '서버 · PHP와 PostgreSQL', steps: ['신청 내역을 모아 집계', '옆 태블릿에 현황 표시'] },
+    { label: '오전 10시 · 배치', steps: ['당일 주문 수량 확정', '업체에 팩스 전송'] },
   ] },
 };

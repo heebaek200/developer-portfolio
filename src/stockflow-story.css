@@ -1,0 +1,63 @@
+/* 발표 원고와 같은 순서로 읽는 본문. 근거 자료는 문단 바로 뒤에 둔다. */
+.sf-story { max-width: 47rem; word-break: keep-all; overflow-wrap: anywhere; container-type: inline-size; }
+.sf-story .sf-byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem 1rem; margin: 0; color: var(--muted); font-size: .875rem; }
+.sf-byline strong { font-size: 1.25rem; letter-spacing: -.035em; color: var(--accent); }
+.sf-story h1 { margin: .36em 0 .55em; font-size: clamp(1.65rem, 7.1cqw, 3.35rem); text-wrap: balance; }
+.sf-story h1 span { display: inline-block; }
+.sf-story > section { margin-top: clamp(2.25rem, 5vw, 3.4rem); padding-top: clamp(1.55rem, 4vw, 2.3rem); border-top: 1px solid var(--line); }
+.sf-story :is(h1, h2, summary)[id] { scroll-margin-top: 1.5rem; }
+.sf-story h2[id] { display: flex; align-items: center; gap: clamp(.65rem, 2.4cqw, 1.25rem); margin-bottom: .8em; line-height: 1.38; text-wrap: balance; letter-spacing: -.04em; }
+.sf-story > section > h3 { font-size: clamp(1.12rem, 3cqw, 1.32rem); margin: 1.8em 0 .35em; letter-spacing: -.025em; }
+.sf-story > :is(header, section:not(.sf-appendix)) > p:not(.sf-byline) { font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.8; text-wrap: pretty; margin: .9em 0; }
+.sf-story blockquote { border-inline-start: .2rem solid var(--accent); margin: 1.45rem 0; padding-left: 1.15rem; color: var(--accent); line-height: 1.8; font-weight: 650; }
+.sf-story details { margin: 1.3rem 0 0; border-top: 1px solid var(--line); }
+.sf-story summary { padding-block: .85rem; color: var(--accent); font-weight: 650; cursor: pointer; }
+.sf-story summary:hover { text-decoration: underline; }
+.sf-story details > p { line-height: 1.75; }
+.sf-story .links { font-size: .94rem; }
+.sf-story .sf-finale > p:last-child { color: var(--accent); }
+
+/* 발표 본편과 시연 부록 사이에는 짧은 제목만 나열한다. */
+
+/* 발표의 쿠키 접시는 장마다 하나씩 비워지며 글을 가리거나 스크롤을 따라다니지 않는다. */
+.sf-plate { position: relative; flex: none; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; font-size: clamp(.78rem, 2.2cqw, 1rem); width: 3.8em; height: 3.25em; padding-bottom: .58em; }
+.sf-plate::before { content: ""; position: absolute; bottom: .12em; inset-inline: 0; height: .93em; border-radius: 50%; border: 1px solid #815432; background: radial-gradient(ellipse, #b4a57b 10%, #ede4cb 52%, #b29870 55%, #fff6e4 64%); box-shadow: 0 .13em #cdb88f, 0 .2em #795237; }
+.sf-plate i { position: relative; width: 2.5em; height: .8em; margin-top: -.47em; border: 1px solid #8b4d16; border-radius: 50%; background: radial-gradient(ellipse at 23% 50%, #94501f 0 5%, transparent 7%), radial-gradient(ellipse at 70% 65%, #944919 0 4%, transparent 7%), radial-gradient(ellipse at 55% 25%, #ad5819 0 4%, transparent 6%), radial-gradient(ellipse, #ffce6b 30%, #eaa037 76%); box-shadow: inset 0 .06em #ffe3ae, 0 .16em #d2792a, 0 .21em #78401e; }
+.sf-plate i:nth-child(3n) { transform: translateX(.1em) rotate(2deg); }
+.sf-plate i:nth-child(4n) { transform: translateX(-.1em) rotate(-2deg); }
+
+/* 일정표와 발표 캡처는 원본 비율을 유지하고 확대 기능을 함께 제공한다. */
+.sf-story .exhibit-grid { margin-block: 1.6rem; }
+.sf-story .exhibit-trigger { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; justify-items: center; padding: 0; background: transparent; border: 0; }
+.sf-story .exhibit-trigger img { border-radius: .42rem; }
+.sf-story .exhibit-action { position: absolute; right: .35rem; bottom: .35rem; background: var(--paper); border: 1px solid var(--line); border-radius: .3rem; font-size: .78rem; }
+.sf-story .exhibit figcaption { margin-top: .6rem; text-align: center; text-wrap: pretty; }
+.sf-story .exhibit figcaption strong { display: inline; margin-right: .55rem; }
+.sf-story .sf-choices .exhibit-grid { gap: .9rem; }
+.sf-choices .exhibit { display: flex; flex-direction: column-reverse; gap: .42rem; }
+.sf-choices .exhibit figcaption { margin: 0; text-align: left; font-size: 1rem; color: var(--ink); }
+.sf-choices .exhibit figcaption strong { color: var(--accent); }
+.sf-choices .exhibit figcaption a { font-size: .82rem; color: var(--muted); }
+.sf-order .exhibit-grid { grid-template-columns: minmax(0, 1fr); }
+.sf-order, .sf-mail { max-width: 24rem; margin-inline: auto; }
+.sf-roadmap { max-width: 36rem; margin-inline: auto; }
+.sf-shift .exhibit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem .9rem; }
+.sf-shift .exhibit figcaption strong { display: block; margin: 0; }
+.sf-story [data-gallery="records"] { grid-template-columns: minmax(0, 1fr); }
+.sf-story .sf-choices .exhibit-trigger { min-height: 2.75rem; align-content: center; }
+@media (hover: hover) {
+  .sf-story .exhibit-trigger:not(:hover, :focus-visible) .exhibit-action { opacity: 0; }
+  .sf-story .exhibit-trigger:hover { outline: 1px solid var(--line); outline-offset: .18rem; }
+}
+@container (max-width: 33rem) {
+  .sf-story h1 { font-size: clamp(1.55rem, 7.2cqw, 2.35rem); }
+  .sf-story .sf-shift .exhibit-grid { grid-template-columns: minmax(0, 1fr); max-width: 16rem; margin-inline: auto; }
+}
+@media (hover: none) {
+  .sf-story .exhibit-action { position: static; justify-self: end; padding: 0; border: 0; }
+  .sf-story .exhibit-trigger { gap: .25rem; }
+}
+@media print {
+  .sf-story :is(.exhibit-action, .sf-appendix .sf-demos) { display: none; }
+  .sf-story figure { break-inside: avoid; }
+}

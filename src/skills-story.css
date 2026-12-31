@@ -1,0 +1,90 @@
+/* 다른 경험담과 본문 폭을 맞추고 기술 이름은 좁은 화면에서도 읽을 수 있게 한다. */
+.skills-story { max-width: 47rem; container-type: inline-size; word-break: keep-all; overflow-wrap: anywhere; }
+.skills-story .eyebrow { font-size: .92rem; }
+.skills-story h1 { font-size: clamp(1.55rem, 6.6cqw, 3.1rem); text-wrap: balance; }
+.skills-story > section { border-top: 1px solid var(--line); margin-top: clamp(2rem, 5.5cqw, 3rem); padding-top: 1.8rem; }
+.skills-story h2 { font-size: clamp(1.35rem, 4.2cqw, 1.9rem); line-height: 1.4; letter-spacing: -.04em; text-wrap: balance; scroll-margin-top: 1.5rem; }
+.skills-story p { margin: .75em 0 0; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.8; text-wrap: pretty; }
+.skills-story .skills-answer { color: var(--accent); font-size: 1.35rem; line-height: 1.4; }
+.skills-story summary { display: flex; align-items: center; gap: 1rem; list-style: none; cursor: pointer; font-weight: 700; }
+.skills-story summary::-webkit-details-marker { display: none; }
+.skills-story summary:hover { color: var(--accent); }
+
+/* 패널 전체를 눌러 열 수 있다. 구멍은 고정하고 십자 나사만 반시계 방향으로 돌려 빼낸다. */
+.screw-panel {
+  --plate: light-dark(#eee3ca, #413b31);
+  --edge: light-dark(#705e44, #15120f);
+  --shine: light-dark(#fffef5, #c5bfad);
+  --metal: light-dark(#aaa69a, #868074);
+  --slot: light-dark(#38352e, #18130d);
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: color-mix(in srgb, var(--paper), var(--plate) 40%);
+  margin-block: 1.25rem;
+}
+.screw-panel summary {
+  padding: 1rem 1.25rem;
+  border-radius: .4rem;
+  background: linear-gradient(174deg, color-mix(in srgb, var(--plate), var(--shine) 16%), var(--plate) 60%, color-mix(in srgb, var(--plate), var(--edge) 12%));
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--shine), transparent 35%), inset 0 -3px 1px color-mix(in srgb, var(--edge), transparent 78%);
+}
+.screw-panel summary::after {
+  content: "";
+  margin-left: auto;
+  width: clamp(1.75rem, 13cqw, 5.6rem);
+  height: 1.5rem;
+  background: repeating-linear-gradient(105deg, transparent 0 5px, var(--edge) 5px 8px, color-mix(in srgb, var(--shine), transparent 52%) 8px 10px);
+  opacity: .78;
+}
+.screw-socket, .screw-head { display: grid; place-items: center; border-radius: 50%; }
+.screw-socket {
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  background: radial-gradient(var(--slot) 28%, var(--edge) 42%, var(--metal));
+  box-shadow: inset 1px 2px 4px var(--slot), 0 1px 1px var(--shine);
+}
+.screw-head {
+  width: 2rem;
+  height: 2rem;
+  transform: rotate(32deg);
+  background: conic-gradient(from 40deg, var(--metal), var(--shine), var(--metal), var(--shine), var(--metal));
+  box-shadow: inset 1px 1px 1px var(--shine), inset -1px -1px 1px var(--edge), 1px 1px 2px var(--slot);
+}
+.screw-head::before, .screw-head::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.25rem;
+  height: .25rem;
+  border-radius: 1px;
+  background: var(--slot);
+}
+.screw-head::before { box-shadow: 0 1px 1px var(--shine); }
+.screw-head::after { transform: rotate(90deg); }
+.screw-panel[open] .screw-head {
+  transform: translate(-.75rem, -.65rem) rotate(-630deg) scale(1.12);
+  box-shadow: inset 1px 1px 1px var(--shine), inset -1px -1px 1px var(--edge), 8px -5px 7px color-mix(in srgb, var(--slot), transparent 46%);
+}
+.screw-panel:not([open]) .screw-tighten, .screw-panel[open] .screw-loosen { display: none; }
+.screw-panel > div { padding: .3rem 1.2rem 1.2rem; }
+.screw-panel code { font-size: .95em; color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .screw-head { transition: transform .65s ease, box-shadow .65s ease; }
+}
+@media (forced-colors: active) {
+  .screw-socket, .screw-head { border: 1px solid ButtonText; }
+  .screw-head::before, .screw-head::after { background: ButtonText; }
+}
+
+/* 프로젝트별 역할을 먼저 읽은 뒤 기술 이름으로 다른 사례를 찾아 펼친다. */
+.java-examples h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: 1.75rem 0 0; font-size: 1.25rem; }
+.java-examples h3 span { color: var(--muted); font-size: .94rem; font-weight: 600; }
+.skills-story .links { gap: .35rem 1.2rem; margin: .7rem 0 0; font-size: .94rem; }
+.skill-index h2 { margin-bottom: .65rem; }
+.skill-index details { border-bottom: 1px solid var(--line); }
+.skill-index details[open] { padding-bottom: 1.35rem; }
+.skill-index summary { justify-content: space-between; padding-block: 1rem; }
+.skill-index summary::after { content: ""; flex: 0 0 .55rem; height: .55rem; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 .5rem .2rem 0; }
+.skill-index details[open] summary { color: var(--accent); }
+.skill-index details[open] summary::after { transform: rotate(225deg); margin-block: .2rem 0; }
+.skill-index summary + p { margin-top: 0; }
+.skill-index .links + p { margin-top: 1.35rem; }

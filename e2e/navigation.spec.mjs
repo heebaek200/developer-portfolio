@@ -58,6 +58,9 @@ for (const width of [1280, 390]) {
           await go(source);
           if (menu && width === 390) await page.locator('.outline-toggle').click();
           const link = page.locator('a[href]').nth(i);
+          // 본문에서 접어 둔 자료도 방문자가 펼쳐서 이동하는 순서로 검사한다.
+          const summary = link.locator('xpath=ancestor::details[not(@open)]/summary');
+          if (await summary.count()) await summary.click();
           await expect(link).toHaveJSProperty('href', url);
           await link.click();
           await expect(page).toHaveURL(url);
@@ -76,8 +79,7 @@ for (const width of [1280, 390]) {
       }
       await go(source);
       const buttons = page.locator('main .section-jump button');
-      const ids = source === '#/projects/yms' ? ['wireframes', 'screens', 'decisions', 'verification']
-        : ['design', 'process', 'team', 'purpose', 'screens', 'decisions', 'verification'];
+      const ids = ['screens', 'wireframes', 'decisions', 'verification'];
       for (let i = 0; i < await buttons.count(); i++) {
         await buttons.nth(i).click();
         await check(ids[i]);
@@ -85,7 +87,7 @@ for (const width of [1280, 390]) {
       }
     }
     console.log({ width, routes: routes.size, links: seen.size, destinations: destinations.size, sections, jumps, failures });
-    expect(jumps).toBe(25);
+    expect(jumps).toBe(4);
     expect(failures).toEqual([]);
   });
 }

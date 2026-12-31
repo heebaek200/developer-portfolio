@@ -1,5 +1,5 @@
-import type { Capture, ProjectCase } from './casebook';
-import type { Evidence, Project, SkillExample } from './content';
+import type { Capture, Diagram } from './casebook';
+import type { Evidence, Project } from './content';
 
 const repository = 'https://github.com/heebaek200/yms-project';
 // 시연 화면과 설계, 구현 코드를 같은 시점의 공개 자료에 연결한다.
@@ -10,20 +10,17 @@ const verification = design + '구현%20및%20검증%20명세.md?plain=1';
 const browserTest = repository + '/pull/115';
 const videoTest = repository + '/issues/96#issuecomment-7869993871';
 
-/** 홈과 프로젝트 목록에서 팀에 적용한 개발 경험을 같은 제목으로 소개한다. */
-export const ymsHeadline = '혼자 쓰던 개발 방식을 팀에 가져갔더니';
+/** 운영자와 편집자로 각각 일하며 정산을 다르게 본 경험으로 시작한다. */
+export const ymsHeadline = '편집비를 주는 사람도 저고, 받는 사람도 저였습니다.';
 
-/** 사이트 목차, 첫 화면과 인쇄 요약에서 같은 세 가지 판단을 같은 순서로 보여 준다. */
+/** 사이드바에서 제작 사례와 개발 과정, 기술 사례 목록으로 바로 이동한다. */
 export const ymsDecisions = [
-  { id: 'motivation', label: '영상 제작 6년을 개발로 잇다',
-    question: '왜 영상 제작을 주제로 골랐나',
-    answer: '편집자로서 받을 돈과 운영자로서 쓴 돈을 계산하려면 같은 작업 기록을 거듭 찾아야 했습니다.' },
-  { id: 'design', label: '실무형 서비스로 재설계',
-    question: '왜 설계를 다시 짰나',
-    answer: '학습용 프로젝트를 실제 배포할 서비스로 키우면서, 한 사람이 여러 팀에서 일할 수 있도록 장부와 권한을 팀별로 나눴습니다.' },
-  { id: 'approach', label: '이슈 주도와 명세 주도',
-    question: '왜 개발 방식을 나눴나',
-    answer: '프론트엔드에서는 화면을 따라가며 빠진 조건을 이슈로 정리했습니다. 백엔드에서는 여러 기능이 같은 규칙을 따르도록 명세부터 썼습니다.' },
+  { id: 'motivation', label: '영상 제작과 검수' },
+  { id: 'process', label: '혼자 연습한 팀 개발' },
+  { id: 'design', label: '제작팀별 장부와 권한' },
+  { id: 'approach', label: '화면 설계와 AI 구현' },
+  { id: 'decisions', label: '기술 사례 5편' },
+  { id: 'verification', label: '배포와 검증' },
 ];
 
 /** 목록과 인쇄에 공통으로 표시하는 개인 프로젝트의 역할과 배포 시점. */
@@ -33,7 +30,7 @@ export const yms: Project = {
   period: '2026.07.22 기획 시작 · 2026.12 AWS EC2 배포',
   team: '개인 프로젝트 · 기획·설계·개발·검토·배포',
   stack: 'React · TypeScript · Spring Boot · MySQL · AWS EC2',
-  summary: '한 사람이 여러 채널에서 운영자와 편집자로 일할 때, 어디까지 볼 수 있어야 할까요? 제작팀별로 장부와 권한을 나누고, 작업 배정부터 검수와 정산까지 화면과 데이터 구조를 다시 설계했습니다.',
+  summary: '유튜브 제작팀의 작업 배정부터 검수, 편집비 정산까지 관리합니다. 저는 제작팀별로 장부와 권한을 나누고, AI가 구현한 정산 코드에서 지급 기록이 중복으로 생기지 않는지 시험했습니다.',
   contribution: '검수한 편집비를 편집자의 정산과 운영자의 제작비에 함께 반영했습니다. 팀별 장부와 권한을 나눠 EC2에 배포했습니다.',
   evidence: [
     { label: 'YMS 저장소', url: repository },
@@ -53,37 +50,36 @@ export const ymsSync: Evidence[] = [
   { label: '두 요청과 단독 요청 회귀 테스트', url: tests + 'youtube/service/YoutubeSyncServiceTest.java#L83-L138' },
 ];
 
-/** 기술별 활용 범위를 구현과 검증 자료에 연결한다. */
-export const ymsSkills: SkillExample[] = [
-  ['React · TypeScript · Vite', '제작팀을 바꾸면 이전 팀의 늦은 응답을 무시하고, 다른 탭의 계정 변경도 화면에 반영했습니다.', [
+/** 기술별 경험에서 코드와 검증 기록을 함께 보여 준다. */
+export const ymsSkillEvidence = {
+  workspace: [
     { label: '이전 요청 무시', url: frontend + 'src/contexts/WorkspaceContext.tsx#L60-L124' },
     { label: '두 탭 간 계정 전환 테스트', url: frontend + 'tests/browser/release.mjs#L219-L234' },
-  ]],
-  ['Spring Boot · JPA · MySQL', '정산 대상을 잠그고 금액을 다시 확인한 뒤 하나의 트랜잭션에서 확정했습니다. 작업별 고유 제약으로 중복 정산을 막았습니다.', [
+  ],
+  settlement: [
     { label: '정산 대상 잠금', url: services + 'settlement/service/SettlementWriteService.java#L133-L152' },
     { label: '완료 시각 변경 테스트', url: tests + 'settlement/service/SettlementConfirmationTest.java#L86-L106' },
-  ]],
-  ['WebSocket · STOMP', '채팅 재접속 후 구독이 준비되면 REST로 대화 이력을 다시 읽어 누락된 메시지를 채웠습니다.', [
+  ],
+  chat: [
     { label: '구독과 이력 복구', url: frontend + 'src/chat/chatSession.ts#L144-L168' },
     { label: '재접속 모의 테스트', url: frontend + 'tests/chat.test.mjs#L249-L295' },
-  ]],
-  ['YouTube Data API · Google OIDC', '게시물별 공개 지표를 동기화하고, 기존 이메일 계정에 Google 로그인을 연결했습니다.', [
-    ...ymsSync,
+  ],
+  google: [
     { label: 'Google 계정 연결', url: services + 'auth/service/GoogleAuthService.java#L80-L109' },
     { label: '로그인 통합 테스트', url: tests + 'auth/controller/GoogleAuthIntegrationTest.java#L177-L206' },
     { label: '실제 계정 연결과 재로그인 기록', url: repository + '/issues/93#issuecomment-7836239587' },
-  ]],
-  ['GitHub Actions · GHCR · Docker Compose · AWS EC2', '웹과 API 이미지를 함께 배포했습니다. MySQL 백업을 별도 DB에 복원해 Flyway 이력과 서비스 기동을 확인했습니다.', [
+  ],
+  deploy: [
     { label: '빌드와 배포 절차', url: source + '.github/workflows/release.yml#L119-L163' },
     { label: 'EC2 배포 실행', url: repository + '/actions/runs/50600456584' },
     restore,
-  ]],
-];
+  ],
+} satisfies Record<string, Evidence[]>;
 
 export const ymsSections = [
-  ['wireframes', '화면 설계'],
   ['screens', '제작 경험과 화면'],
-  ['decisions', '설계 사례'],
+  ['wireframes', '화면 설계'],
+  ['decisions', '기술 사례 5편'],
   ['verification', '배포와 검증'],
 ];
 
@@ -117,32 +113,39 @@ function capture(file: string, label: string, caption: string): Capture {
 }
 
 export const ymsCover = capture('10-tasks', '작업 배정과 검수', '편집비 22만 원은 검토 중이고 썸네일 8만 원은 검수를 마쳤습니다.');
-/** 같은 작업을 편집자와 운영자가 어떻게 보는지 질문별로 화면을 묶는다. */
+/** 수정 요청부터 제작비와 시리즈 손익까지 같은 작업의 시연 화면을 두 장씩 묶는다. */
 export const ymsCaptures = {
-  budget: [
-    capture('17-youtube', '다음에 편집할 소재 고르기', 'YouTube 모의 응답에서 좋아요 0개와 아직 집계되지 않은 댓글을 구분했습니다.'),
-    capture('18-analytics', '다음 편에 들일 예산 판단하기', '‘연남동 독립서점’ 편은 장부상 수익 80만 원에서 제작비 40만 원을 빼면 40만 원이 남습니다.'),
-  ],
   schedule: [
     capture('06-dashboard', '오늘 마감과 검수 요청', '달력에서 오늘 마감할 작업을 열고 검수 요청을 확인합니다.'),
-    capture('12-chat', '어느 영상의 수정 요청일까?', '책 제목이 보이는 장면을 2초 늘려 달라는 의견과 편집자의 답변을 해당 프로젝트에 남깁니다.'),
+    capture('12-chat', '편집본 수정과 재검수', '책 제목을 조금 더 오래 보여 달라는 요청에 편집자가 표지 장면을 2초 늘렸다고 답했습니다.'),
   ],
   payment: [
     ymsCover,
     capture('15-team-settlement', '작업자별 정산 확정', '검수를 통과한 편집비와 썸네일 비용을 작업자별로 확정했습니다.'),
   ],
-  access: [
+  totals: [
     capture('16-my-settlement', '편집자가 확인하는 내 정산', '본인이 맡은 ‘연남동 독립서점’ 편집 한 건과 지급 완료 금액 22만 원이 보입니다.'),
+    capture('18-analytics', '운영자가 확인하는 한 편의 손익', '‘연남동 독립서점’ 편은 수익 80만 원에서 제작비 40만 원을 빼면 40만 원이 남습니다.'),
+  ],
+  budget: [
+    capture('17-youtube', '다음에 편집할 소재 고르기', 'YouTube 모의 응답에서 좋아요 0개와 아직 집계되지 않은 댓글을 구분했습니다.'),
     capture('19-project-group', '운영자가 확인하는 시리즈 손익', '‘서울의 작은 가게들’ 세 편과 공동 협찬·음원 비용을 함께 집계하면 시리즈 전체 손익은 30만 원입니다.'),
   ],
 };
 
-export const ymsTeamEvidence: Evidence[] = [
+export const ymsCollaborationEvidence: Evidence[] = [
   { label: 'YMS 검수 이슈', url: repository + '/issues/18' },
   { label: '재검수까지 확인한 PR', url: repository + '/pull/67' },
+  { label: '채팅 재연결', url: repository + '/pull/112' },
+];
+
+export const ymsTeamEvidence: Evidence[] = [
   { label: '스터디룸 팀 Wiki', url: 'https://github.com/heebaek200/study_room_reservation/wiki' },
   { label: 'YMS 공통 API', url: repository + '/pull/41' },
   { label: '공동 육성 팀의 연동 예제', url: 'https://github.com/heebaek200/shared-creature-game/pull/10' },
+];
+
+export const ymsContractEvidence: Evidence[] = [
   { label: '정산 확정 조건 · 13.5절', url: design + 'REST%20API%20명세.md#135-settlement-확정' },
   { label: '정산 API 13장을 참조한 검증표', url: verification + '#L114' },
 ];
@@ -172,7 +175,6 @@ export const ymsProcess: Evidence[] = [
 ];
 
 export const ymsOperations: Evidence[] = [
-  { label: '채팅 재연결', url: repository + '/pull/112' },
   { label: '배포와 복구 절차', url: source + 'docs/deployment.md' },
   { label: '12월 20일 EC2 배포 기록', url: repository + '/actions/runs/50600456584' },
 ];
@@ -188,27 +190,28 @@ export const ymsResults = [
     result: '실제 공개 영상을 등록해 지표를 동기화하고 게시물을 교체했다가 복원해 이전 지표와 이력이 남는 것을 확인했습니다.', evidence: { label: '공개 영상 검증', url: videoTest } },
 ];
 
-/** 개별 사례로 바로 들어와도 업무 규칙과 AI에 맡긴 서버 구현, 확인한 결과를 구분한다. */
-export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review']> })[] = [
+/** 제작 경험에서 출발하는 다섯 글의 주소와 사례별 표, 원본 자료를 함께 관리한다. */
+export interface YmsCase {
+  id: 'schedule' | 'budget' | 'ownership' | 'settlement' | 'publication';
+  title: string;
+  outlineTitle: string;
+  topic: string;
+  diagram: Diagram;
+  evidence: Evidence[];
+}
+
+/** 제품·데이터의 관련 글과 YMS 사례 목록에 같은 제목을 표시한다. */
+export const ymsPublicationTitle = '제가 만든 프로그램에 제가 편집한 영상을 다 넣을 수가 없었습니다';
+
+export const ymsCases: YmsCase[] = [
   {
-    id: 'schedule', title: '오늘 시작한 작업도 오늘 마감으로 보이면?', outlineTitle: '달력과 오늘 마감',
-    summary: '저녁마다 다음 날 할 일을 추리던 수고를 덜려고 만든 일정표입니다. 시작일만 있는 편집까지 마감으로 잡히면 급한 일을 다시 골라내야 합니다.',
-    role: '달력에 표시할 일정과 오늘 마감으로 볼 작업을 구분했습니다.',
-    review: {
-      delegation: '일정 조회와 마감 목록을 반환하는 서버 코드',
-      check: '시작일만 오늘인 작업도 마감 목록에 섞이지 않을까?',
-    },
-    diagram: { title: '같은 날짜를 달력과 마감 목록에서 읽는 방법', kind: 'comparison', columns: [
-      { label: '오늘 시작 · 마감일 없음', steps: ['달력에 시작일 표시', '오늘 마감에서 제외'] },
-      { label: '오늘 마감 · 검수 중', steps: ['달력에 작업 표시', '오늘 마감에 유지'] },
-      { label: '오늘 마감 · 검수 완료', steps: ['달력에 완료 기록 유지', '오늘 마감에서 제외'] },
+    id: 'schedule', title: '오늘부터 편집하겠다고 했지, 오늘까지 해 드린다고는 안 했습니다', outlineTitle: '달력과 오늘 마감',
+    topic: '마감일 판정 · 일정 조회 API',
+    diagram: { kind: 'table', title: '7월 1일에 일정표를 열어 봤습니다', headings: ['작업', '달력', '오늘 마감'], rows: [
+      ['7월 1일 시작, 마감일 없음', '표시', '제외'],
+      ['7월 1일 마감, 진행 중', '표시', '표시'],
+      ['7월 1일 마감, 이미 완료', '표시', '제외'],
     ] },
-    problem: '운영할 때는 오늘 검수할 편집본을, 외주 편집을 할 때는 제가 넘겨야 할 작업만 보고 싶었습니다. 한쪽 날짜만 입력한 작업도 달력에서는 하루짜리 일정으로 보이기 때문에 화면의 날짜만 보고는 실제 마감인지 구분할 수 없습니다.',
-    decision: '달력에 그릴 때만 빈 날짜를 채웁니다. 오늘 마감은 원래 종료일이 한국 시간으로 오늘이고 아직 끝나지 않은 작업만 뽑습니다. 검수 요청이 오면 운영자가 확인할 수 있고 편집자는 내 작업만 골라 볼 수 있습니다.',
-    verification: '일정 API 테스트에서 달력에 표시한 세 작업 중 실제 종료일이 오늘인 미완료 작업 한 건만 마감 목록에 남았습니다. 같은 요청에서 담당자 본인의 작업 금액만 보이는 것도 확인했습니다.',
-    details: [
-      { heading: '완료한 작업을 달력에 남긴 이유', paragraphs: ['오늘 더 할 일이 있는지 확인할 때는 완료한 작업까지 하나씩 확인할 필요가 없습니다. 한 달치 작업을 돌아볼 때는 그 기록이 필요합니다. 작업 한 건을 그대로 두고 목록마다 보여 주는 조건을 나눴습니다.'] },
-    ],
     evidence: [
       { label: '일정과 마감일 판정 코드', url: services + 'dashboard/service/ScheduleReadService.java#L38-L61' },
       { label: '달력·마감·내 작업 필터 테스트', url: tests + 'dashboard/controller/ScheduleApiTest.java#L124-L163' },
@@ -216,24 +219,17 @@ export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review'
     ],
   },
   {
-    id: 'budget', title: '조회수가 오르면 다음 편의 예산도 늘려도 될까?', outlineTitle: '시청자 반응과 제작 손익',
-    summary: '다음에 편집할 장면을 고를 때는 시청자 반응을 봤습니다. 그 장면에 며칠을 더 써도 될지 판단하려면 지난 편에 얼마를 쓰고 벌었는지 알아야 했습니다.',
-    role: '조회수와 실제 수익을 분리하고 제작비를 한 번만 반영하도록 정했습니다.',
-    review: {
-      delegation: 'YouTube 지표 동기화와 재무 집계 서버 코드',
-      check: 'YouTube 조회 한도를 넘으면 정산 금액도 사라질까?',
-    },
-    diagram: { title: '다음 한 편을 결정하는 두 가지 기준', kind: 'comparison', columns: [
-      { label: '어떤 소재를 다룰까?', steps: ['게시물별 조회수·좋아요·댓글 확인', '다음 편에 쓸 소재 판단'] },
-      { label: '얼마까지 쓸 수 있을까?', steps: ['협찬·제휴 등 장부에 기록한 수익 집계', '직접 비용과 검수 완료 작업비 차감', '영상 한 편과 시리즈 전체의 손익 비교'] },
+    id: 'budget', title: '조회수를 한 번도 안 보고 영상의 손익을 계산했습니다', outlineTitle: '시청자 반응과 제작 손익',
+    topic: '제작 손익 집계 · YouTube API',
+    diagram: { kind: 'table', title: '‘연남동 독립서점’ 한 편의 장부', headings: ['항목', '구분', '금액'], rows: [
+      ['협찬', '수익', '600,000원'],
+      ['제휴', '수익', '120,000원'],
+      ['책갈피 판매', '수익', '80,000원'],
+      ['영상 편집', '비용', '220,000원'],
+      ['썸네일 제작', '비용', '80,000원'],
+      ['장비 대여·음원·교통비', '비용', '100,000원'],
+      ['손익', '흑자', '400,000원'],
     ] },
-    problem: '같은 조회수를 기록한 영상도 협찬 조건과 편집비에 따라 남는 금액은 달라집니다. 조회수에 단가를 곱한 추정액만으로는 다음 편의 예산을 정하기 어려웠습니다.',
-    decision: '공개 지표는 게시물에, 실제 수익과 비용은 장부에 기록합니다. YouTube 수익도 운영자가 입력합니다. 제작비에는 검수를 마친 작업비를 한 번만 더하고, 나중에 편집비를 지급해도 비용을 다시 더하지 않습니다.',
-    verification: '로컬 브라우저 테스트에서 YouTube API 할당량 초과 응답을 재현했습니다. 지표를 새로 받지 못해도 재무 요약과 개인 정산은 그대로였습니다.',
-    details: [
-      { heading: '시리즈에 협찬이 한 번 들어왔다면', paragraphs: ['협찬 한 건을 각 편의 장부에 반복해서 쓰면 시리즈 전체 수익이 부풀어 오릅니다. 여러 편에 걸친 협찬과 공통 음원 비용은 프로젝트 그룹에 한 번만 기록합니다. 한 편만 만들 때는 그룹을 만들 필요가 없습니다.'] },
-      { heading: '시연 장부에서 다음 편의 예산을 판단하기', paragraphs: ['‘연남동 독립서점’ 편은 협찬 60만 원, 제휴 12만 원, 책갈피 판매 8만 원으로 수익이 총 80만 원입니다. 편집비와 썸네일 비용 30만 원에 직접 비용 10만 원을 더하면 제작비는 40만 원입니다. 손익 40만 원을 제작비로 나눈 투자수익률은 100%입니다.'] },
-    ],
     evidence: [
       { label: '초기의 예상 수익 설정', url: repository + '/issues/14' },
       { label: '작업비와 장부 합산', url: services + 'analytics/service/AnalyticsService.java#L57-L86' },
@@ -242,24 +238,12 @@ export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review'
     ],
   },
   {
-    id: 'ownership', title: '프로젝트 소유자가 제작팀을 떠나면?', outlineTitle: '탈퇴 전 소유권 인계',
-    summary: '마친 영상이라도 수정 요청이 오면 다시 열어야 합니다. 보관 중인 프로젝트를 누가 이어받을지 탈퇴 전에 정하도록 했습니다.',
-    role: '모의 화면에서 인계 절차가 빠진 것을 찾아 보관 프로젝트까지 인계 대상으로 정했습니다.',
-    review: {
-      delegation: '탈퇴와 멤버 제외 직전에 소유권을 다시 확인하는 서버 코드',
-      check: '소유권 이전과 멤버 제외가 겹쳐도 프로젝트를 관리할 사람이 남을까?',
-    },
-    diagram: { title: '인계 안내부터 탈퇴 요청까지', kind: 'timeline', columns: [
-      { label: '멤버 목록', steps: ['보관 중인 프로젝트도 조회', '소유한 프로젝트로 이동'] },
-      { label: '프로젝트별 인계', steps: ['다른 활성 EDIT 참여자 선택', '소유권 이전 후 탈퇴 요청'] },
-      { label: '서버 재확인', steps: ['소유권이 남으면 요청 거부', '모두 넘겼으면 참여와 채팅 접근 종료'] },
+    id: 'ownership', title: '탈퇴 확인창을 띄워 놓은 사이에 제 일이 하나 생겼습니다', outlineTitle: '탈퇴 전 소유권 인계',
+    topic: '소유권 인계 · 비관적 잠금',
+    diagram: { kind: 'lanes', title: '제가 제작팀 이름을 입력하는 사이', columns: [
+      { label: '제 화면', steps: ['인계를 마치고 탈퇴 확인창을 엽니다.', '제작팀 이름을 입력합니다.', '‘제작팀 나가기’를 누릅니다.'] },
+      { label: '프로젝트 소유권', steps: ['제 이름으로 된 프로젝트가 없습니다.', '다른 관리자가 제게 한 건을 넘깁니다.', '서버가 한 건을 찾아 탈퇴를 보류합니다.'] },
     ] },
-    problem: '프로젝트 상세와 멤버 목록을 Mock으로 연결해 보니 소유자가 팀을 떠날 때 누가 프로젝트를 이어받을지 정해져 있지 않았습니다. 보관한 프로젝트도 다시 열 수 있었습니다.',
-    decision: '삭제한 프로젝트에는 당시 소유자를 이력으로 남기고, 나머지는 보관 여부와 관계없이 다른 편집 권한자에게 넘기도록 했습니다.',
-    verification: '서버 통합 테스트에서 보관 프로젝트의 소유권 이전과 이력을 확인했습니다. 멤버 제외와 소유권 이전 요청이 겹쳐도 팀을 떠난 사람이 소유자로 남지 않았습니다.',
-    details: [
-      { heading: '확인창을 연 사이에 소유권이 바뀐다면', paragraphs: ['목록을 연 시점에는 소유한 프로젝트가 없어도 다른 관리자가 그 사이에 소유권을 넘길 수 있습니다. 서버는 탈퇴나 제외를 처리하는 트랜잭션에서 관련 프로젝트를 잠그고 다시 조회합니다. 인계할 프로젝트가 생기면 참여 상태를 유지하고 인계를 요청합니다.'] },
-    ],
     evidence: [
       { label: '인계 정책 결정', url: repository + '/issues/17#issuecomment-6288118006' },
       { label: '멤버 목록에서 인계하기', url: repository + '/pull/66' },
@@ -270,52 +254,26 @@ export const ymsCases: (ProjectCase & { review: NonNullable<ProjectCase['review'
   },
   {
     id: 'settlement', title: '11월 편집비를 12월에 지급하면?', outlineTitle: '제작비와 지급일',
-    summary: '운영자는 다음 편을 기획할 때 지난 편의 제작비를 알아야 합니다. 편집자는 이번 달에 실제로 받은 금액을 확인해야 합니다.',
-    role: '작업·완료 시각·금액이 초안과 다르면 정산을 멈추도록 정했습니다.',
-    review: {
-      delegation: '정산 대상을 잠그고 확정하는 트랜잭션과 지급 처리 코드',
-      check: '정산 확정과 지급 완료를 다시 요청하면 지급 내역이 두 건이 될까?',
-    },
-    diagram: { title: '한 작업의 비용과 지급 이력', kind: 'states', columns: [], transitions: [
-      { from: '검수 중', trigger: '11월에 검수 승인', to: '완료 · 11월 제작비 반영' },
-      { from: '정산 초안', trigger: '대상 작업·완료 시각·지급액 중 하나라도 변경', to: '확정 보류 · 재계산 요청' },
-      { from: '정산 초안', trigger: '최신 작업과 초안 일치', to: '정산 확정 · 금액 보존' },
-      { from: '정산 확정', trigger: '12월에 외부 송금 후 지급 사실 기록', to: '지급 완료 · 제작비 유지' },
+    topic: '중복 정산 방지 · MySQL 고유 제약',
+    diagram: { kind: 'table', title: '편집비 22만 원을 양쪽에서 보면', headings: ['입장', '11월 검수 완료', '12월 송금 후'], rows: [
+      ['운영자', '제작비 22만 원', '추가 비용 없음'],
+      ['편집자', '받을 돈 22만 원', '받은 돈 22만 원'],
     ] },
-    problem: '정산이 다음 달로 밀리면 영상을 완성한 달의 제작비가 적게 보입니다. 반대로 완료와 지급 때마다 비용을 잡으면 같은 편집비가 두 번 들어갑니다.',
-    decision: '관리자가 다음 편의 예산을 잡을 때 이미 끝난 작업을 반영하도록 완료일을 기준으로 삼았습니다. 지급 완료 버튼은 외부에서 송금한 사실을 기록합니다.',
-    verification: 'MySQL을 연결한 로컬 브라우저 검증에서 확정과 지급 완료를 재요청한 뒤 작업자의 지급 내역이 한 건으로 유지됐습니다.',
-    details: [
-      { heading: '두 관리자가 같은 작업을 선택하면', paragraphs: ['정산 항목에 작업 ID 고유 제약을 두어 초안 단계부터 한 작업이 여러 정산에 들어가는 것을 막았습니다.'] },
-      { heading: '검토한 금액과 확정할 금액이 다르면', paragraphs: ['확정 요청에서 정산 버전을 확인하고 대상 작업을 잠근 뒤 초안과 최신 값을 대조합니다. 차이가 있으면 서버가 409 응답으로 재계산을 요청합니다. 관리자가 다시 검토한 내용과 일치하면 프로젝트명과 작업 종류, 지급액, 완료 시각을 확정 당시 값으로 보존합니다.'] },
-    ],
     evidence: [
       { label: '제작비 집계 기준', url: design + '데이터베이스%20설계%20및%20ERD.md#scr-12-재무-집계' },
       { label: '정산 확정과 지급 기록', url: services + 'settlement/service/SettlementWriteService.java#L133-L166' },
       { label: '작업별 고유 제약', url: source + 'yms-backend/src/main/resources/db/migration/V1__create_yms_schema.sql#L665-L680' },
+      { label: '7천 원짜리 작업의 정산 테스트', url: source + 'yms-frontend/tests/browser/release.mjs#L252-L295' },
       { label: '지급 재요청 검증', url: browserTest },
     ],
   },
   {
-    id: 'publication', title: '원본 17개로 두 편을 만들면 무엇을 한 건으로 셀까?', outlineTitle: '촬영과 완성본의 관계',
-    summary: '한 번 촬영해 본편과 쇼츠를 만들고, 여러 촬영분을 모아 한 편으로도 냅니다. 영상 주소 하나로는 어느 작업이 어디에 쓰였는지 알기 어려웠습니다.',
-    role: '촬영 프로젝트와 완성본, 게시 이력을 각각 기록하도록 데이터 구조를 나눴습니다.',
-    review: {
-      delegation: '게시물 교체와 YouTube 공개 지표 동기화 서버 코드',
-      check: '게시물을 교체했다가 복원하면 이전 조회 기록도 남을까?',
-    },
-    diagram: { title: '촬영부터 수정본 게시까지', kind: 'timeline', columns: [
-      { label: '제작 프로젝트', steps: ['촬영 A와 B에 각각 작업과 비용 기록'] },
-      { label: '완성 콘텐츠', steps: ['본편에 A와 B를 연결', '쇼츠에도 A를 연결'] },
-      { label: '게시 이력', steps: ['본편 첫 게시물의 지표 보존', '수정본은 새 게시물로 등록'] },
+    id: 'publication', title: ymsPublicationTitle, outlineTitle: '촬영과 완성본의 관계',
+    topic: '게시 이력 설계 · 다대다 관계',
+    diagram: { kind: 'table', title: '촬영은 사흘, 편집은 두 편, 게시는 세 번', headings: ['제작 프로젝트', '콘텐츠', '게시물'], rows: [
+      ['첫날 촬영분', '쇼츠', '쇼츠 게시'],
+      ['사흘 치 촬영분', '본편', '첫 게시 → 수정본 재게시'],
     ] },
-    problem: '첫 설계에서는 프로젝트 하나에 영상 주소를 하나만 저장했습니다. 두 번째 완성본을 등록하려면 기존 주소를 덮어쓰거나 같은 촬영을 다른 프로젝트로 다시 만들어야 했습니다.',
-    decision: '일정과 비용은 제작 프로젝트에, 완성본은 콘텐츠에, 게시 주소와 공개 지표는 게시물에 두었습니다. 수정본을 올릴 때는 이전 게시물을 보존하고 현재 게시물만 바꿉니다.',
-    verification: 'EC2에서 실제 공개 영상의 조회수·좋아요·댓글을 동기화했습니다. 같은 채널의 게시물을 교체하고 복원한 뒤에도 이전 지표와 상태 이력이 남았습니다.',
-    details: [
-      { heading: '본편과 쇼츠가 촬영분을 공유하면', paragraphs: ['처음부터 촬영과 완성본을 일대일로 묶으면 쇼츠 하나를 추가할 때 원래 작업을 어느 쪽에 남길지 정해야 합니다. 프로젝트와 콘텐츠를 다대다로 연결해 한 작업 기록을 유지하면서 두 결과물의 출처를 따라갈 수 있게 했습니다.'] },
-      { heading: '수정본을 올린 뒤에도 첫 게시물을 남긴 이유', paragraphs: ['처음 공개했던 영상의 반응과 다시 올린 영상의 반응을 비교하려면 이전 주소와 당시 지표가 필요합니다. 같은 콘텐츠에 게시 이력을 쌓고 현재 공개한 게시물을 따로 가리키도록 했습니다.'] },
-    ],
     evidence: [
       { label: '영상 관계 재설계', url: repository + '/issues/17#issuecomment-6327684512' },
       { label: '게시물 연동', url: repository + '/pull/114' },

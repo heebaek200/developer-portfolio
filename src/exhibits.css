@@ -13,20 +13,17 @@
 .project-teaser.project-stockflow { background: #243b60; }
 .project-teaser.project-study-room { background: #183549; }
 .project-teaser.project-bootstrapper { background: #31403c; }
-/* 대표작은 제목과 팀에 도입한 내용을 먼저 읽도록 본문에 더 넓은 폭을 준다. */
+/* 대표작은 서비스와 역할 설명을 읽도록 본문에 더 넓은 폭을 준다. */
 .project-teaser.project-yms { background: #592d33; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
 .project-teaser h2 { margin-block: .15rem .6rem; font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.35; text-wrap: balance; }
 .project-yms h2 { max-width: 13em; font-size: min(7.65cqw, 1.95rem); letter-spacing: -.035em; text-wrap: wrap; }
 .project-teaser.project-yms .eyebrow, .project-teaser .teaser-design { color: #ffdbc0; }
 .project-teaser .teaser-design { display: inline-block; margin-top: .55rem; font-weight: 650; font-size: .9rem; }
-/* 홈에서만 첫 문장과 대표작 사이에 충분한 여백을 둔다. */
-.hero + .project-exhibits { margin-top: clamp(3.5rem, 7svh, 5rem); }
 .project-yms .teaser-copy { container-type: inline-size; padding: clamp(1.1rem, 2.2vw, 2rem); }
 .project-yms .teaser-copy .eyebrow { margin-top: 0; }
 .project-yms .teaser-copy strong { color: #ffdbc0; }
-.project-exhibits + .guide-links { margin-top: 2rem; }
-/* 제목을 누르는 동안 포커스가 바뀌어도 링크 위치를 유지한다. */
-main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { animation: none; }
+.project-teaser .teaser-actions { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+.project-teaser .teaser-actions a { padding-block: .3rem; }
 .teaser-copy { padding: clamp(1.25rem, 3vw, 2.8rem); word-break: keep-all; overflow-wrap: anywhere; }
 .project-teaser .eyebrow, .teaser-stack { color: #d1ded4; font-size: .875rem; }
 .project-teaser a { color: inherit; text-decoration-thickness: .07em; }
@@ -45,6 +42,27 @@ main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { an
 .project-stockflow .project-cover img { aspect-ratio: 888 / 596; object-fit: contain; }
 .project-creature .project-cover img { aspect-ratio: 5 / 4; object-position: center 22%; }
 
+/* 홈은 일화와 해당 장의 링크를 읽을 자리를 확보하고 목록의 화면 비율은 유지한다. */
+.home-projects { margin-top: 1.1rem; gap: 1.6rem; }
+.home-projects .teaser-copy { padding: clamp(1.25rem, 2.4vw, 2rem); }
+.home-projects .eyebrow { margin-block: 0 .65rem; }
+.home-projects .eyebrow span { display: inline-block; }
+.home-projects .eyebrow span::before { content: '/'; margin-inline: .6rem; }
+.home-projects h2 { font-size: 1.65rem; }
+.home-projects .project-yms h2 { font-size: clamp(1.3rem, 7.3cqw, 1.85rem); max-width: none; }
+.home-projects h2 a { text-decoration: none; }
+.home-projects h2 a:hover, .home-projects h2 a:focus-visible { text-decoration: underline; }
+.home-projects p { line-height: 1.75; text-wrap: pretty; }
+.home-projects .teaser-stack { margin-top: 1.05rem; font-size: .86rem; }
+.home-projects .teaser-design::after { content: ' →'; }
+@media (min-width: 43.01rem) {
+  .home-projects .project-teaser:not(.project-yms) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .home-projects .project-teaser:not(.project-yms) .project-cover img { aspect-ratio: 1.48; object-position: center top; }
+}
+@media (max-width: 43rem) {
+  .home-projects { margin-top: 1rem; }
+}
+
 /* YMS의 예시 장부에서는 작업비 두 건과 직접 비용이 한 편의 제작비로 합산된다. */
 .yms-cost { margin: 1.6rem 0 2rem; border-block: 1px solid var(--line); padding: 1rem 0; }
 .yms-cost figcaption { margin: 0 0 .85rem; }
@@ -54,51 +72,68 @@ main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { an
 .yms-cost dt { font-size: .9rem; color: var(--muted); }
 .yms-cost dd { margin: 0; font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .yms-cost dl > div:last-child :is(dt, dd) { color: var(--accent); font-weight: 750; }
-.yms-detail, .case-yms { word-break: keep-all; overflow-wrap: anywhere; }
+.yms-detail, .case-yms, .case-creature, .case-study-room { word-break: keep-all; overflow-wrap: anywhere; }
 
-/* YMS는 팀에 적용한 결과와 개발 방식을 한 화면에서 읽고 해당 판단으로 이동한다. */
-.yms-detail .yms-opening { margin-bottom: 1.8rem; }
+/* 도입과 본문은 한 줄 길이를 맞추고 캡처와 도식에는 본문 폭을 전부 쓴다. */
+.yms-detail { max-width: 47rem; }
+.yms-detail .yms-opening { margin-bottom: 1.1rem; }
 .yms-opening .eyebrow { font-size: clamp(.8125rem, 3.75vw, 1rem); }
-.yms-opening h1 { max-width: 10em; text-wrap: balance; }
-.yms-opening .lead { max-width: none; }
-.yms-opening .lead strong { color: var(--accent); }
-.yms-decisions { border-block: 1px solid var(--line); }
-.yms-decisions a {
-  display: grid;
-  grid-template-columns: 15rem 1fr;
-  align-items: center;
-  gap: 1rem;
-  padding-block: 1rem;
-  color: var(--ink);
-  text-decoration: none;
+.yms-opening h1 { max-width: 13em; font-size: clamp(2rem, 4.7vw, 3.5rem); text-wrap: balance; }
+.yms-detail :is(.yms-transfer, .section) p:not(.meta) {
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  line-height: 1.8;
+  text-wrap: pretty;
 }
-.yms-decisions a + a { border-top: 1px solid var(--line); }
-.yms-decisions strong { display: flex; align-items: center; gap: .35rem; color: var(--accent); font-size: 1.05rem; letter-spacing: -.025em; }
-.yms-decisions a:hover strong, .yms-decisions a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
-.yms-detail .yms-transfer { margin-top: 2.6rem; padding-top: 0; border: none; }
-.yms-detail :is(h1, h2, h3)[id] { scroll-margin-top: 1.5rem; }
-.yms-detail .yms-review { margin-top: 2.2rem; }
+.yms-detail blockquote { color: var(--accent); }
+.yms-detail .section { margin-block: clamp(2rem, 5vw, 3.5rem); padding-top: clamp(1.65rem, 4vw, 2.6rem); }
+.yms-detail :is(h2, h3) { text-wrap: balance; line-height: 1.4; letter-spacing: -.035em; }
+.yms-detail :is(h2, h3, summary)[id] { scroll-margin-top: 1.5rem; }
+.yms-detail h3 { margin: 2rem 0 .6rem; font-size: 1.25rem; }
+.yms-detail .meta { margin: .5rem 0; font-size: .92rem; }
+.yms-guide { border-top: 1px solid var(--line); padding-top: .35rem; }
+.yms-guide .project-facts { margin-bottom: 1rem; text-wrap: pretty; }
+.yms-guide .section-jump { margin-bottom: .5rem; }
+.yms-guide + .yms-scenario { margin-top: 1.35rem; }
+.yms-transfer th:first-child { width: 25%; }
 @media screen and (max-width: 48rem) {
-  .yms-opening h1 { font-size: clamp(1.78rem, 8.8vw, 3.4rem); }
-  .yms-detail .yms-opening { margin-bottom: 1.2rem; }
-  .yms-decisions a { grid-template-columns: minmax(0, 1fr); padding-block: .75rem; gap: .2rem; font-size: .94rem; }
-  .yms-decisions strong { font-size: 1.02rem; }
+  .yms-opening h1 { font-size: clamp(1.42rem, 7.65vw, 3.4rem); }
 }
-/* 제작 과정에서 생긴 질문과 그 판단을 보여 주는 화면이 이어지도록 간격을 조절한다. */
-.yms-detail .section > :is(h2, h3) { text-wrap: balance; }
-.yms-scenario > h3 { margin-top: 2.5rem; }
-.yms-scenario > .meta { margin-top: 2rem; font-size: .92rem; }
-.yms-detail .section > .exhibit-grid[data-gallery="features"] { margin-top: 1rem; }
+@media screen and (max-width: 30rem) {
+  .yms-guide .project-facts { font-size: .875rem; gap: .45rem; }
+  .yms-guide .section-jump { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .yms-guide .section-jump button { justify-content: center; }
+  .yms-guide .guide-links { display: grid; gap: 0; }
+}
 .yms-verification th:first-child { width: 27%; }
 .yms-verification th a { display: block; font-size: .9rem; font-weight: 500; }
-.case-yms .state-transitions th:first-child { min-width: 5rem; }
+/* 이야기로 풀어 쓴 기술 사례는 프로젝트 본문과 같은 폭으로 제목과 표를 배치한다. */
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) { max-width: 47rem; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) :is(h1, h2) { text-wrap: balance; line-height: 1.35; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) h1 { font-size: clamp(1.6rem, 4vw, 2.75rem); letter-spacing: -.045em; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) h2 { margin-block: 2.35rem .8rem; font-size: clamp(1.28rem, 2vw, 1.55rem); letter-spacing: -.035em; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) p:not(.breadcrumb) { font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.8; text-wrap: pretty; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) p strong { color: var(--accent); }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) > .links { margin-top: 2.25rem; border-top: 1px solid var(--line); padding-top: 1.15rem; font-size: .92rem; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) [data-kind="table"] :is(th, td) { padding-block: .55rem; vertical-align: middle; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) [data-kind="table"] :is(th, td):last-child { padding-right: 0; }
+:is(.case-yms, .case-creature, .case-study-room, .case-stockflow) [data-kind="table"] tr:last-child td, :is(.case-yms, .case-creature, .case-study-room, .case-stockflow) [data-kind="table"] tbody tr:last-child th { border-bottom: 0; }
+.case-yms[data-case="schedule"] :is(th, td):not(:first-child) { white-space: nowrap; text-align: center; }
+.case-yms[data-case="budget"] :is(th, td):last-child { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.case-yms[data-case="budget"] tbody tr:last-child { color: var(--accent); font-weight: 750; }
+.case-yms[data-case="ownership"] > .table-scroll th:first-child { width: 24%; }
+.case-yms[data-case="settlement"] th:first-child { white-space: nowrap; }
+.case-yms[data-case="publication"] :is(th, td):nth-child(2) { white-space: nowrap; }
+@media print {
+  :is(.case-yms, .case-creature, .case-study-room, .case-stockflow) h1 { font-size: 23pt; }
+  :is(.case-yms, .case-creature, .case-study-room, .case-stockflow) p:not(.breadcrumb) { font-size: 11pt; line-height: 1.6; }
+}
 @media (max-width: 43rem) {
   .yms-cost dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
   .yms-cost dl > div:nth-child(odd) { border: 0; padding-inline-start: 0; }
   .yms-verification th:first-child { width: 30%; }
-  .case-yms .state-transitions { font-size: .9rem; }
-  .case-yms .state-transitions th:first-child { min-width: 4.5rem; }
-  .case-yms .state-transitions td span { padding: .15rem .3rem; }
+  :is(.case-yms, .case-creature, .case-study-room, .case-stockflow) table { font-size: .925rem; }
+  :is(.case-yms, .case-creature, .case-study-room, .case-stockflow) [data-kind="table"] :is(th, td) { text-wrap: balance; }
+  .case-yms[data-case="budget"] :is(th, td):nth-child(2) { white-space: nowrap; }
 }
 @media print {
   .yms-cost { break-inside: avoid; }
@@ -185,10 +220,6 @@ main .project-exhibits .project-teaser:is(.project-yms, .project-stockflow) { an
   [data-capture="workflow-files"] figcaption { max-width: 24rem; margin: 0; }
 }
 
-/* 포커스가 이동할 때도 사례 링크와 확대 버튼의 위치를 유지한다. */
-main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
-.yms-detail .section :is(.links, .yms-verification .table-scroll) { animation: none; }
-
 /* YMS 설계 원본을 고를 때 미리보기 높이를 유지해 뒤쪽 사례의 위치가 바뀌지 않게 한다. */
 .wireframe-select, .wireframe-select label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .wireframe-select { justify-content: space-between; gap: .75rem 1.5rem; }
@@ -206,7 +237,7 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 .yms-verification code { white-space: nowrap; font-size: 1em; }
 @media print {
   .wireframe-select label, .case-return { display: none; }
-  .yms-detail .process-steps li { break-inside: avoid; }
+  .yms-detail .practice-sketch { break-inside: avoid; }
 }
 
 /* 확대창 안에서만 원본을 이동한다. 캡션과 닫기는 스크롤 영역 밖에 둔다. */
@@ -286,14 +317,6 @@ main #decisions ~ .case-list > li, main .section .exhibit-grid .exhibit,
 
 @media screen and (prefers-reduced-motion: no-preference) {
   .growth-film video, .exhibit-dialog[open] { animation: slide-fade-in 420ms cubic-bezier(.18,.72,.26,1) both; --enter-x: 1.8rem; }
-  @supports (animation-timeline: view()) {
-    main :is(.project-teaser, .exhibit, .decision-diagram):not(:focus-within) {
-      animation: slide-fade-in var(--enter-ease) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% cover 20%;
-    }
-    :is(.project-teaser, .exhibit):nth-child(even), .decision-diagram { --enter-x: var(--from-right); }
-  }
 }
 
 @media print {

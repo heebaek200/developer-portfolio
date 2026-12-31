@@ -1,0 +1,152 @@
+/* 두 장의 글과 링크는 화면과 인쇄에서 같은 순서로 읽힌다. */
+.print-summary {
+  --print-rule: var(--line);
+  --print-edge: var(--muted);
+  --print-note: var(--muted);
+  --print-link: var(--accent);
+  color: var(--ink);
+  font: 1rem/1.65 "Noto Sans KR", "Malgun Gothic", sans-serif;
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.print-sheet { display: flex; flex-direction: column; }
+.print-sheet :is(h1, h2, h3, p, dl, dt, dd) { margin: 0; }
+.print-sheet :is(h1, h2, h3, b, strong) { font-weight: 700; }
+.print-sheet :is(h1, h2, h3) { line-height: 1.28; letter-spacing: -.045em; }
+.print-sheet a { color: var(--print-link); text-underline-offset: 2pt; text-decoration-thickness: .5pt; }
+.print-sheet h2 { font-size: 1.3em; }
+.print-sheet > section > h2 { margin-bottom: 6pt; padding-top: 14pt; }
+
+/* 첫 장의 명함과 각 장의 하단 주소는 종이로 출력해도 식별할 수 있게 둔다. */
+.print-masthead, .print-sheet footer, .print-project-heading, .print-action {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.print-masthead { gap: 20px; padding-bottom: 5pt; border-bottom: 1.4pt solid var(--print-edge); align-items: center; }
+.print-name { display: flex; align-items: baseline; gap: 12pt; margin-bottom: 5pt; }
+.print-name h1 { font-size: 2.49em; letter-spacing: -.055em; }
+.print-name span { font-size: 1.29em; font-weight: 600; letter-spacing: -.04em; }
+.print-name + div { font-size: 1.1em; }
+.print-sheet .print-qr {
+  display: flex;
+  align-items: center;
+  gap: 6pt;
+  color: var(--print-note);
+  text-align: right;
+  font-size: .84em;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.print-qr img { display: block; width: 22mm; height: 22mm; }
+.print-sheet footer { margin-top: auto; gap: 4pt; padding-top: 7pt; border-top: 1pt solid var(--print-edge); font-size: .89em; letter-spacing: 0; }
+.print-sheet footer a { font: 1.04em/1.54 Arial, sans-serif; color: inherit; }
+.print-counter { color: var(--print-link); font: 700 1.02em Arial, sans-serif; letter-spacing: .055em; white-space: nowrap; }
+
+/* 첫 장은 두 번의 선택, 경력 세 구간과 기술 네 항목으로 구성한다. */
+.print-sheet .print-intro h2 { font-size: 1.82em; padding-top: 13pt; }
+.print-intro p + p { margin-top: 5pt; }
+.print-career-line, .print-skills > div {
+  display: grid;
+  grid-template-columns: 95pt 1fr;
+  gap: 7pt;
+  padding: 6.5pt 0;
+  border-top: .55pt solid var(--print-rule);
+}
+.print-career-line > span { font: 700 .975em/1.6 Arial, sans-serif; color: var(--print-note); letter-spacing: 0; }
+.print-career-line h3 { font-size: 1.035em; margin-bottom: 2.5pt; line-height: 1.4; }
+.print-career-line p { font-size: .975em; }
+.print-skills > div { padding: 4.35pt 0; border-top-width: .5pt; font-size: .97em; }
+.print-skills dt { font-weight: 700; }
+.print-sheet .print-education h2 { padding-top: 12pt; font-size: 1.15em; margin-bottom: 3pt; }
+.print-education p { font-size: .93em; }
+
+/* 둘째 장에서는 기여와 판단을 적은 단락 바로 아래에 관련 사례를 모은다. */
+.print-projects .print-masthead { align-items: baseline; padding-bottom: 10pt; }
+.print-projects .print-masthead h2 { font-size: 1.915em; }
+.print-projects .print-masthead span { color: var(--print-note); font-size: .96em; font-weight: 600; }
+.print-project { padding: 10.4pt 0 10pt; }
+.print-project + .print-project { border-top: .6pt solid var(--print-rule); }
+.print-project-heading { gap: 5pt; margin-bottom: 4pt; }
+.print-project-heading h3 { font-size: 1.34em; line-height: 1.3; }
+.print-project-heading span { font-size: .88em; color: var(--print-note); letter-spacing: -.02em; }
+.print-project p { font-size: .995em; line-height: 1.52; }
+.print-project p + p { margin-top: 4pt; }
+.print-evidence { display: flex; flex-wrap: wrap; gap: 4pt 15pt; margin-top: 4.5pt; font-size: .87em; }
+.print-flagship h3 { font-size: 1.53em; }
+.print-flagship .print-question { font-size: 1.11em; font-weight: 650; letter-spacing: -.035em; }
+
+/* 웹에서는 브라우저 폭에 맞춰 두 장을 구분하고, 좁아지면 기간과 직무를 세로로 쌓는다. */
+@media screen {
+  .print-summary { max-width: 52rem; container-type: inline-size; }
+  .print-action { align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .94rem; }
+  .print-action span { font-weight: 650; }
+  .print-action button { min-height: 44px; font-weight: 600; }
+  .print-action button:hover { color: var(--accent); border-color: currentColor; }
+  .print-sheet { background: color-mix(in srgb, var(--paper), white 55%); border: 1px solid var(--line); padding: clamp(1rem, 5cqw, 2.75rem); }
+  :root[data-theme="dark"] .print-sheet { background: color-mix(in srgb, var(--paper), var(--surface) 45%); }
+  .print-sheet + .print-sheet { margin-top: 2rem; }
+  .print-sheet footer { margin-top: 1.6rem; flex-wrap: wrap; gap: .5rem 1rem; }
+  .print-sheet > section > h2 { padding-top: 1.6rem; }
+  .print-project { padding-block: 1.2rem; }
+  .print-project-heading { flex-wrap: wrap; }
+  .print-name, .print-masthead { flex-wrap: wrap; row-gap: .35rem; }
+  .print-project p { line-height: 1.67; }
+  @container (max-width: 39rem) {
+    .print-career-line, .print-skills > div { grid-template-columns: 1fr; gap: .3rem; padding-block: .8rem; }
+    .print-project-heading, .print-name { flex-direction: column; }
+    .print-sheet .print-intro h2 { font-size: clamp(1.3rem, 5.6cqw, 1.75rem); text-wrap: balance; }
+    .print-name h1 { font-size: 2rem; }
+    .print-name span { font-size: 1.12rem; }
+    .print-name + div { font-size: .94rem; }
+    .print-sheet .print-qr { flex-direction: column-reverse; gap: 0; text-align: center; }
+    .print-qr br { display: none; }
+    .print-qr img { width: 4.8rem; height: 4.8rem; }
+    .print-flagship h3, .print-projects .print-masthead h2 { font-size: 1.4rem; }
+  }
+  @container (max-width: 29rem) {
+    .print-sheet { background: none; padding: 0; border: 0; }
+    :root[data-theme="dark"] .print-sheet { background: none; }
+    .print-action { margin-bottom: 1.4rem; font-size: .875rem; }
+    .print-masthead { gap: .5rem; }
+    .print-qr span { display: none; }
+    .print-sheet footer { align-items: flex-start; flex-direction: column; }
+    .print-counter { align-self: flex-end; }
+  }
+}
+
+/* 맑은 고딕으로 출력할 때 긴 행이 넘어가서 하단 주소가 별도 용지로 밀리지 않게 한다. */
+@font-face {
+  font-family: "Portfolio Malgun";
+  src: local("Malgun Gothic");
+  size-adjust: 97%;
+}
+@font-face {
+  font-family: "Portfolio Malgun";
+  src: local("Malgun Gothic Bold");
+  font-weight: 600 900;
+  size-adjust: 97%;
+}
+
+/* 인쇄용 경로에서만 두 장의 여백과 색상을 고정한다. */
+@media print {
+  .print-summary {
+    page: portfolio-summary;
+    --print-rule: #c7baab;
+    --print-edge: #442c22;
+    --print-note: #584e42;
+    --print-link: #873b2c;
+    color: #26231f;
+    font-family: "Noto Sans KR", "Portfolio Malgun", "Malgun Gothic", sans-serif;
+    font-size: 10.45pt;
+    line-height: 1.54;
+  }
+  .print-sheet { min-height: 266.6mm; }
+  .print-sheet + .print-sheet { break-before: page; }
+  .print-career-line p { color: #3a332d; }
+  .print-evidence a { color: #644537; }
+  .print-sheet footer { border-top-color: #685347; }
+  .print-sheet footer a { color: #40382e; }
+}

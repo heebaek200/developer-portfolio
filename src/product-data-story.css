@@ -1,0 +1,36 @@
+/* 독자가 먼저 고를 수 있도록 출처와 결과는 제목 두 개 아래에서만 보여 준다. */
+.product-headline {
+  margin: 1.2rem 0 1.6rem;
+  font-size: clamp(1.4rem, 6.6cqw, 3.1rem);
+  line-height: 1.3;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.product-titles { display: grid; gap: .65rem; margin-block: 1.25rem; }
+.product-titles button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: .9em 1.1em;
+  text-align: left;
+  background: transparent;
+  font-size: clamp(1rem, 2.65cqw, 1.25rem);
+  line-height: 1.5;
+  letter-spacing: -.025em;
+  font-weight: 650;
+  text-wrap: pretty;
+}
+.product-titles span { color: var(--accent); font-size: 1.15em; }
+.product-titles button:hover, .product-titles [aria-pressed="true"] { background: var(--surface); border-color: var(--accent); }
+.product-result { border-left: .2rem solid var(--accent); padding-left: 1rem; margin-block: 1.5rem; }
+.product-result small, .product-related { color: var(--muted); font-size: .94rem; }
+.product-result p { margin: .45rem 0 0; font-weight: 650; font-size: clamp(1.1rem, 3cqw, 1.4rem); }
+.product-result a { display: inline-block; padding-block: .6rem; }
+.product-related { margin-top: 1.5rem; }
+
+/* 인쇄할 때는 두 제목의 순서와 대조가 유지되도록 조작 표시만 생략한다. */
+@media print {
+  .product-titles, .product-result { break-inside: avoid; }
+  .product-titles span { display: none; }
+}

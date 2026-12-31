@@ -1,0 +1,60 @@
+/* 본편과 같은 활자 폭을 쓰고 짧은 기술 용어와 원고의 지문을 구별한다. */
+.case-stockflow { word-break: keep-all; overflow-wrap: anywhere; container-type: inline-size; }
+.case-stockflow pre {
+  background: var(--surface);
+  padding: 1rem clamp(.7rem, 3cqw, 1.35rem);
+  white-space: pre-wrap;
+  margin-block: 1.5rem;
+  border-radius: .42rem;
+}
+.case-stockflow code { font: .94em/1.65 Consolas, monospace; }
+.case-stockflow blockquote {
+  margin: 1.5rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: .2rem solid var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+  line-height: 1.8;
+}
+.case-stockflow .sf-script {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 1.2rem;
+  font-weight: 500;
+}
+.case-stockflow > .table-scroll { margin-block: 1.4rem 1.75rem; font-variant-numeric: tabular-nums; }
+.case-stockflow > .table-scroll :is(th, td) { text-wrap: pretty; }
+.case-stockflow > .table-scroll tr > :last-child { padding-right: 0; }
+.case-stockflow > .table-scroll thead { color: var(--accent); }
+.case-stockflow details > summary { color: var(--accent); cursor: pointer; padding-block: .5rem; }
+.case-stockflow .exhibit-grid { grid-template-columns: minmax(0, 1fr); }
+.case-stockflow .exhibit-trigger { justify-items: center; padding: 0 0 .4rem; overflow: hidden; }
+.case-stockflow .exhibit figcaption { text-align: center; }
+.case-stockflow .sf-demos { margin-block: 2.5rem 0; }
+.case-stockflow .sf-demos p { font-size: .95rem; color: var(--muted); }
+
+/* 계정 조회에서 관찰한 시간만 같은 축에 놓고, 시간의 의미를 막대와 함께 읽을 수 있게 한다. */
+.sf-wait { margin: 1.8rem 0; background: var(--surface); padding: 1.2rem; border-radius: .45rem; }
+.sf-wait figcaption { margin: 0; font-size: 1.06rem; font-weight: 700; color: var(--ink); }
+.sf-wait > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .35rem .75rem;
+  margin-block-start: 1rem;
+  font-size: .95rem;
+}
+.sf-wait strong { font-variant-numeric: tabular-nums; }
+.sf-wait i { grid-column: 1 / -1; background: var(--muted); height: .52rem; border-radius: 1rem; }
+.sf-wait > div:last-child { color: var(--accent); }
+.sf-wait > div:last-child i { background: currentColor; }
+
+@container (max-width: 31rem) {
+  .case-stockflow > .table-scroll :is(th, td) { padding: .65rem .5rem .65rem 0; }
+  .case-stockflow pre { font-size: .87rem; }
+  .sf-wait { padding: .85rem; }
+}
+@media print {
+  .case-stockflow .sf-demos { display: none; }
+  .case-stockflow :is(pre, .table-scroll, figure) { break-inside: avoid; }
+  .sf-wait i { print-color-adjust: exact; }
+}

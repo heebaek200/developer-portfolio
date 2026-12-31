@@ -10,7 +10,7 @@
 }
 .guide-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .guide-links a[aria-current] { font-weight: 700; text-decoration-thickness: .15em; }
-.identity-hero + .guide-links { margin-top: 1.2rem; }
+.identity-hero + .guide-links { border-top: 1px solid var(--line); padding-top: .4rem; }
 .role-cases { padding-left: 1.2rem; border-left: .2rem solid var(--accent); }
 .role-cases div + div { margin-top: 1.2rem; }
 .role-cases dt { font-weight: 700; }
@@ -18,6 +18,25 @@
 .process-steps #review + p { margin-top: .8rem; }
 .role-cases dd { margin: .2rem 0 0; }
 #review { scroll-margin-top: 1.5rem; }
+
+/* 사례를 훑을 때는 주제와 일련번호가, 선택할 때는 글 제목이 한 줄씩 읽히도록 한다. */
+.case-list.project-cases {
+  margin: .2rem 0 1.4rem;
+  padding-inline-start: 2rem;
+  list-style: decimal-leading-zero;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.case-list.project-cases li { margin: 0; padding: .65rem 0 .65rem .35rem; }
+.project-cases li + li { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.project-cases li::marker, .project-cases li > span {
+  font-size: .875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.project-cases li > span { display: block; }
+.project-cases li a { display: inline-block; padding-block: .15rem; line-height: 1.6; }
 
 /* 필드 정의, 입력 화면, 판정 결과를 한 흐름으로 읽는다. */
 .field-example {
@@ -50,6 +69,9 @@
   .guide-links { gap: .1rem .9rem; }
   .guide-links strong, .field-config strong { width: 100%; }
   .field-config { gap: .25rem .9rem; }
+}
+@media screen and (max-width: 22.5rem) {
+  .identity-hero + .guide-links { font-size: .825rem; column-gap: .75rem; }
 }
 @media print {
   .guide-links, .field-example button { display: none; }

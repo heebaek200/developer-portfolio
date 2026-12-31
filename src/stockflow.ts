@@ -1,5 +1,5 @@
-import type { Capture, Dossier, ProjectCase } from './casebook';
-import type { SkillExample } from './content';
+import type { Capture, Dossier } from './casebook';
+import type { Evidence } from './content';
 import type { DesignEvidence } from './design-evidence';
 import type { ProjectProcess } from './practice';
 
@@ -85,7 +85,7 @@ const storeOrder = capture('recommendation-store', [888, 596], '본점 · 28일�
   '실입고 기록이 18건 쌓인 매장입니다. 소비량과 안전재고에서 입고일 가용재고를 뺀 7,300.4829g을 100g 단위로 올려 7,400g을 권했습니다.', scenarios + 'recommendation-store.png');
 
 export const stockflowDossier: Dossier = {
-  strap: '매장별 재고와 소비량을 바탕으로 발주량을 추천하는 서비스입니다. 저는 팀장으로서 공동 설계와 업무 분담을 이끌고, 품목별 발주 추세와 추천 이력 화면을 개발했습니다.',
+  strap: '매장별 재고와 소비량을 바탕으로 발주량을 추천하는 서비스입니다. 저는 팀장으로서 공동 설계와 업무 분담을 이끌었습니다. 공통 인증 기능을 구현하고 품목별 발주 추세와 추천 이력 화면을 만들었습니다.',
   cover: storeOrder,
   background: [
     '신규점과 본점이 같은 원두를 일주일 치 주문해도 참고할 기록은 다릅니다. 팀은 신규점에 상권 참고량을, 기록이 쌓인 본점에는 실제 소비량을 바탕으로 권장량을 제시하고 그 근거를 함께 보여 줬습니다.',
@@ -114,7 +114,7 @@ export const stockflowDossier: Dossier = {
     capture('project-domains', [1919, 893], '업무별로 나눈 GitHub Projects 보드',
       '재고 열에 서버·화면·수동 테스트를 모아 담당자가 달라도 한 업무의 진행 상황을 함께 볼 수 있습니다.', collaboration + 'project-domains.png'),
     capture('project-roadmap', [1149, 887], '선행 작업과 담당자를 확인한 일정표',
-      '인증과 이용권처럼 두 담당자가 구현한 기능을 언제 연결할 수 있는지 확인했습니다.', collaboration + 'project-roadmap.png'),
+      '발주 추세와 추천 이력 화면을 맡은 #57과 공통 UI 작업 #140이 나란히 있습니다.', collaboration + 'project-roadmap.png'),
     capture('daily-reports', [1266, 941], 'GitHub Discussions의 일일 리포트',
       '12월 7일과 8일 기록을 따라가면 인증 코드를 합친 뒤 실제 이용권으로 시험한 결과까지 이어집니다.', collaboration + 'daily-reports.png'),
   ],
@@ -129,7 +129,7 @@ export const stockflowDossier: Dossier = {
     capture('cookie-loss', [828, 1284], '폐기 · 17개에서 16개로',
       '버린 1개는 판매와 구분해 폐기로 출고했습니다.', scenarios + 'cookie-loss.png'),
     capture('cookie-stocktake', [828, 1284], '마감 실사 · 16개에서 15개로',
-      '실제로 센 15개를 입력해 장부의 차이 1개를 조정했습니다.', scenarios + 'cookie-stocktake.png'),
+      '깨진 1개를 버리고 세어 보니 1개가 더 모자랍니다.', scenarios + 'cookie-stocktake.png'),
   ],
   qa: [
     ['실사 충돌', '출고 직후 첫 저장은 409로 중단하고 재확인 후 1g만 조정했습니다.', '브라우저 · MySQL'],
@@ -148,44 +148,67 @@ export const stockflowDossier: Dossier = {
   featuredCase: 'connection-pool',
 };
 
-export const stockflowSkills: SkillExample[] = [
-  ['Spring Security · JWT · Redis', 'StockFlow의 공통 인증을 구현하고 서버 두 대에서 로그인 상태를 공유했습니다. 점주가 점원의 조회 권한을 회수하자 양쪽 서버가 다음 요청부터 접근을 차단했습니다.', [
-    { label: '공통 인증과 세션 관리', url: repo + '/pull/20' },
-    { label: '두 서버의 권한 회수 시험', url: repo + '/pull/168' },
-  ]],
-  ['React · JavaScript', 'StockFlow의 월별 발주 추세와 추천 이력을 구현했습니다. 품목을 삭제해도 유효한 발주가 남아 있으면 과거 발주량을 조회할 수 있게 했습니다.', [
-    { label: '발주 화면과 조회 조건 수정', url: repo + '/pull/211#issuecomment-7827760165' },
-    { label: '팀원의 재시험 결과', url: repo + '/pull/211#issuecomment-7827851787' },
-  ]],
-  ['Spring · HikariCP', 'StockFlow의 동시 조회 실패를 재현하고 동료가 권한 검사와 조회를 분리한 뒤 같은 조건에서 다시 시험했습니다.', [
-    { label: '실패 재현과 원인', url: repo + '/pull/214#issuecomment-7828699968' },
-    { label: '수정 전후 비교', url: repo + '/pull/214#pullrequestreview-6405321353' },
-  ]],
-  ['GitHub Actions · Docker · AWS', 'StockFlow 시연 서버 두 대를 순서대로 교체하고, 상태 검사에 실패하면 이전 이미지로 복구하도록 구성했습니다.', [
-    { label: '서버 교체 코드', url: source + 'deploy/demo/rollout.py' },
-    { label: '로그인 유지와 복구 시험', url: deployment },
-  ]],
+/** 발표 당시의 공개 자료와 각 장면을 직접 연결한다. */
+const deck = 'https://heebaek200.github.io/stockflow/presentation/heebaek200/';
+const presentationDocs = repo + '/blob/7d511fe6499a0d0129be63aca659639e3f088777/docs/';
+
+export const stockflowChapters = [
+  { id: 'design', label: '첫 사흘의 설계' },
+  { id: 'process', label: '업무 분담과 코드 리뷰' },
+  { id: 'decisions', label: '서버 두 대의 교대 근무' },
+  { id: 'verification', label: '마지막 일주일' },
+  { id: 'cases', label: '기술 사례 9편' },
+  { id: 'screens', label: '발표 자료와 시연 영상' },
 ];
 
-export const stockflowCases: ProjectCase[] = [
+export const stockflowPresentation = {
+  deck, repo, docs: presentationDocs,
+  receiptReview: capture('doc-review-a', [1348, 649], '실입고 PR #161 · 제가 남긴 리뷰', '발표 19쪽에서 요청 번호를 도입한 과정을 정리했습니다.', deck + '#review'),
+  orderReview: capture('doc-review-b', [1406, 401], '발주 추세 PR #211 · 제가 받은 리뷰', '발표 20쪽입니다. 작성자와 리뷰어가 바뀌었습니다.', deck + '#order-review'),
+  plan: capture('plan', [2099, 1046], 'StockFlow 4주 일정표', '마지막 한 주는 다섯 명이 함께 테스트하고 수정하는 시간입니다.', deck + '#goal'),
+  choices: [
+    capture('three-1', [1248, 84], '첫날', '“사용해 보자.”', deck + '#three-1'),
+    capture('three-2', [1248, 121], '이튿날', '“안 하는 게 좋겠어.”', deck + '#three-2'),
+    capture('three-3', [1248, 121], '사흘째', '“역시 넣는 게 좋을 것 같아.”', deck + '#three-3'),
+  ],
+  order: capture('cookie-order', [768, 447], '발주 · 재고 8개', '점주가 주문한 버터 쿠키 24개', deck + '#receipt'),
+  shift: stockflowDossier.captures.filter(({ key }) => ['stockflow/cookie-receipt', 'stockflow/cookie-sale', 'stockflow/cookie-stocktake'].includes(key)),
+  recommendations: stockflowDossier.captures.filter(({ key }) => key.startsWith('stockflow/recommendation-')),
+  rollout: capture('roll', [1522, 371], 'AWS 시연 환경의 배포 기록', 'B가 복귀하고 4초 뒤에 A의 등록 해제를 요청했습니다.',
+    presentationDocs + 'deployment/issue-86-alb-rolling-deployment.md#alb-rollout-test'),
+  mail: capture('mail', [702, 614], '발표용 개선 메일 시안', '종이컵 2개가 남았고 부족 기준은 3개입니다.', deck + '#qa'),
+};
+
+/** 기술별 경험에서 코드와 검증 기록을 함께 보여 준다. */
+export const stockflowSkillEvidence = {
+  auth: [
+    { label: '공통 인증과 세션 관리', url: repo + '/pull/20' },
+    { label: '두 서버의 권한 회수 시험', url: repo + '/pull/168' },
+  ],
+  orders: [
+    { label: '발주 화면과 조회 조건 수정', url: repo + '/pull/211#issuecomment-7827760165' },
+    { label: '팀원의 재시험 결과', url: repo + '/pull/211#issuecomment-7827851787' },
+  ],
+  deploy: [
+    { label: '서버 교체 코드', url: source + 'deploy/demo/rollout.py' },
+    { label: '로그인 유지와 복구 시험', url: deployment },
+  ],
+} satisfies Record<string, Evidence[]>;
+
+export interface StockFlowCase {
+  project: 'stockflow';
+  id: 'stocktake' | 'entitlement' | 'pagination' | 'order-history' | 'receipt-retry' | 'connection-pool' | 'rollout' | 'redis-timeout' | 'ai-timeout';
+  title: string;
+  outlineTitle: string;
+  topic: string;
+  evidence: Evidence[];
+}
+
+/** 본편과 기술 사례에서 같은 주소로 연결하고, 맞리뷰 두 편은 발표 순서로 나열한다. */
+export const stockflowCases: StockFlowCase[] = [
   {
-    id: 'stocktake', title: '장부는 100g, 실측은 97g인데 왜 1g만 조정했을까?', outlineTitle: '실사 도중의 출고',
-    summary: '실사 도중 점원이 2g을 출고했습니다. 점주가 변동을 확인한 뒤 최신 장부 98g에서 1g만 조정했습니다.',
-    role: '저는 서버와 화면의 완료 조건을 나누고 두 동료가 구현한 기능을 점주·점원 계정으로 교차 시험했습니다.',
-    diagram: {
-      title: '두 계정에서 원두 실사와 소비 출고를 겹쳐 실행한 순서', kind: 'lanes',
-      columns: [
-        { label: '점주', steps: ['장부 100g 확인, 실측 97g 입력', '실사 화면 유지', '처음 읽은 버전으로 저장', '출고 내역을 보고 97g 재확인'] },
-        { label: '점원', steps: ['원두 사용', '소비 출고 2g 등록', '—', '—'] },
-        { label: '재고 원장', steps: ['현재고 100g', '출고 반영 후 98g', '409 응답, 98g 유지', '실사 조정 −1g 한 건, 최종 97g'] },
-      ],
-    },
-    problem: '점주가 센 97g에는 점원이 쓴 원두가 이미 반영돼 있었습니다. 처음 본 장부와의 차이 3g을 출고 후 재고 98g에서 또 빼면 장부에는 95g만 남습니다.',
-    decision: '서버는 현재고를 잠근 뒤 실사를 시작할 때 읽은 버전과 비교합니다. 버전이 바뀌면 기록을 추가하기 전에 STOCKTAKE_STALE로 저장을 멈춥니다. 화면은 실측값을 보존하고 그 사이의 출고 내역을 보여 줍니다.',
-    verification: '첫 저장 직후 브라우저와 MySQL에서 98g이 유지되고 실사 변동이 없는 것을 확인했습니다. 다시 저장한 뒤에는 98g에서 97g으로 바뀐 기록이 한 건만 남았습니다.',
-    details: [{ heading: '명세에서 시험까지 같은 번호로 연결했습니다',
-      paragraphs: ['INV-004에 서버가 거절할 조건과 화면이 보존할 입력값을 각각 적었습니다. 두 작업을 연결할 때는 응답 코드와 함께 거절 전후의 재고 이력을 대조했습니다.'],
-      link: { label: '실사 테이블과 화면, API를 연결한 설계', path: '/projects/stockflow#design' } }],
+    project: 'stockflow', id: 'stocktake', title: '제가 점주도 하고 점원도 해 봤습니다', outlineTitle: '실사 도중의 출고',
+    topic: '재고 실사 충돌 · 잠금과 버전 검사',
     evidence: [
       { label: '실사 서버 PR #142', url: repo + '/pull/142' },
       { label: '실사 화면 PR #185', url: repo + '/pull/185' },
@@ -194,20 +217,8 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'entitlement', title: '점원이 로그인했는데 왜 이슈를 열어 뒀을까?', outlineTitle: '인증 병합과 이용권 연동',
-    summary: '인증과 이용권 담당자가 각자 개발을 진행하고, 실제 이용권으로 점원 등록을 시험한 뒤 이슈를 닫았습니다.',
-    role: '인증 담당자가 테스트 대역을 제안했습니다. 저는 병합 순서와 이슈를 닫을 조건을 정하고 연동 결과를 확인했습니다.',
-    diagram: {
-      title: '점원 계정 이슈 #27을 닫기까지', kind: 'states', columns: [],
-      transitions: [
-        { from: '이용권 개발 중', trigger: '12월 7일 · 인증 테스트에서 이용권 판정을 대체', to: '점원 생성·로그인 코드 병합' },
-        { from: '연동 대기', trigger: '12월 8일 · 이용권 병합 후 테스트 대역 제거', to: '실제 이용권으로 등록 시험' },
-        { from: '등록 시험', trigger: '유효한 이용권으로 등록 성공, 거절 시 새 기록 없음', to: '이슈 종료' },
-      ],
-    },
-    problem: '점원 생성에는 점주의 이용권이 필요합니다. 이용권 구현을 기다리면 점원 로그인과 매장 배정도 늦어지고, 항상 허용하는 테스트만 통과하면 만료된 이용권을 놓칠 수 있었습니다.',
-    decision: '테스트에서만 이용권 판정을 대신해 점원 로그인 경로를 먼저 합쳤습니다. 실제 이용권 코드와 연결해 확인할 조건은 이슈에 남기고 두 담당자가 일일 리포트에서 연동 시점을 공유했습니다.',
-    verification: '실제 이용권 판정을 연결한 뒤 유효한 경우에만 점원이 생성됐습니다. 미구매·만료·환불은 모두 403이었고 새 계정과 매장 배정 기록이 생기지 않았습니다.',
+    project: 'stockflow', id: 'entitlement', title: '점원이 로그인했습니다. 이슈는 닫지 않았습니다', outlineTitle: '인증 병합과 이용권 연동',
+    topic: '이용권 연동 · 테스트 대역',
     evidence: [
       { label: '점원 계정 이슈 #27', url: repo + '/issues/27' },
       { label: '인증 병합 PR #110', url: repo + '/pull/110' },
@@ -217,20 +228,8 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'pagination', title: '점포 목록을 고쳤는데 왜 점원 명세가 바뀌었을까?', outlineTitle: '목록 API의 공통 규칙',
-    summary: '페이지 번호 제한이 다른 문서에 들어간 실수를 계기로 팀원과 목록 API 15개의 입력 검증과 화면 이동 방식을 통일했습니다.',
-    role: '저는 리뷰에서 문서 오류를 발견해 공통 명세와 화면을 정리했습니다. 동료가 서버의 공통 검증을 구현했습니다.',
-    diagram: {
-      title: '진행 중인 목록 개발과 공통 규칙 이관 순서', kind: 'timeline',
-      columns: [
-        { label: '명세 정리', steps: ['목록 11개의 중복 조건 확인', '페이지 크기와 번호 상한을 한 곳에 정의'] },
-        { label: '작업 분배', steps: ['새 목록은 즉시 적용', '개발 중인 목록은 병합 후 이관하도록 이슈에 연결'] },
-        { label: '통합', steps: ['서버 목록 API 15개에 공통 검증 적용', '화면 검색과 페이지 이동 통일'] },
-      ],
-    },
-    problem: '점포 목록의 페이지 번호 상한을 다시 리뷰하다가 변경 내용이 점원 목록 문서에 들어간 것을 발견했습니다. 같은 제한 조건을 목록마다 복사해 두면 어느 한 곳만 바뀌어도 동작이 달라집니다.',
-    decision: '한 페이지에 최대 100건을 요청해도 조회 시작 위치가 정수 범위를 넘지 않도록 상한을 정의했습니다. 이미 작업 중인 브랜치는 담당자가 병합한 뒤 공통 규칙으로 옮길 수 있게 이슈에서 추적했습니다.',
-    verification: '처음 명세를 정리할 때 목록은 11개였습니다. 이관 시점에 추가된 목록까지 15개가 서버 검증을 공유하게 됐고, 저는 React에서 검색 조건과 페이지 이동을 함께 처리하도록 통합했습니다.',
+    project: 'stockflow', id: 'pagination', title: '이번에는 한 문서 안에 같은 내용을 열한 번 써 놨습니다', outlineTitle: '목록 API의 공통 규칙',
+    topic: '목록 페이지 처리 · JPA · React',
     evidence: [
       { label: '오류를 발견한 재리뷰', url: repo + '/pull/102#issuecomment-7473567563' },
       { label: '공통 명세 PR #108', url: repo + '/pull/108' },
@@ -240,41 +239,8 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'order-history', title: '예전에 주문한 원두가 검색에서 사라졌습니다', outlineTitle: '삭제한 품목의 발주 추세',
-    summary: '제가 인계받은 화면에 동료가 남긴 질문을 따라가며 신규 추천, 과거 추천, 발주 추세의 검색 대상을 나눴습니다.',
-    role: '제가 월별 발주 추세와 추천 이력 화면을 구현하고 API 계약을 수정했습니다. 동료가 삭제한 품목으로 재시험했습니다.',
-    diagram: {
-      title: '같은 원두를 찾더라도 조회 목적에 따라 달라지는 목록', kind: 'comparison',
-      columns: [
-        { label: '신규 추천', steps: ['현재 활성 상태인 품목', '삭제한 원두는 제외'] },
-        { label: '추천 이력', steps: ['추천을 받은 적이 있는 품목', '삭제 후에도 추천 근거 확인'] },
-        { label: '발주 추세', steps: ['유효한 발주가 남은 품목', '추천 없이 직접 주문한 원두도 포함'] },
-      ],
-    },
-    problem: '제가 신규 추천용 품목 목록을 과거 이력 검색에도 사용했습니다. 동료가 삭제된 품목의 발주량을 어디서 볼 수 있느냐고 물었습니다. 서버에 이력은 남아 있었지만 화면에서 선택할 방법이 없었습니다.',
-    decision: '신규 추천에는 활성 품목만, 과거 추천에는 추천 기록이 있는 품목을 표시했습니다. 발주 추세는 추천을 거치지 않고 직접 주문한 경우도 있으므로 유효한 발주가 남아 있는지를 기준으로 정했습니다.',
-    verification: '동료가 품목 삭제 후 과거 발주량을 다시 조회했습니다. 마지막 유효 발주까지 삭제하자 그 품목이 발주 추세의 검색 대상에서 빠지는 것도 확인했습니다.',
-    evidence: [
-      { label: '화면 인계와 선행 작업', url: repo + '/issues/57#issuecomment-7826236129' },
-      { label: '동료의 질문', url: repo + '/pull/211#issuecomment-7827367702' },
-      { label: '계약과 화면 수정', url: repo + '/pull/211#issuecomment-7827760165' },
-      { label: '수정 후 재리뷰', url: repo + '/pull/211#issuecomment-7827851787' },
-    ],
-  },
-  {
-    id: 'receipt-retry', title: '같은 수량의 입고 두 건과 재시도를 어떻게 구분할까?', outlineTitle: '실입고 응답 유실',
-    summary: '입고 저장 직후 응답만 끊어도 같은 요청 번호로 결과를 다시 확인할 수 있게 했습니다.',
-    role: '제가 리뷰에서 중복 입고 조건을 제시하고 후속 시험을 설계했습니다. 동료들이 요청 번호를 구현하고 브라우저와 프록시로 재현했습니다.',
-    diagram: {
-      title: '원두 2g을 연달아 입력한 두 상황', kind: 'comparison',
-      columns: [
-        { label: '새 배송', steps: ['첫 2g 입고 완료', '새 요청 번호로 2g 추가', '입고 두 건, 총 4g 증가'] },
-        { label: '같은 배송의 응답 유실', steps: ['첫 2g 저장 직후 응답 중단', '같은 번호로 결과 재확인', '입고 한 건, 총 2g 증가'] },
-      ],
-    },
-    problem: '저장에 성공한 직후 응답만 사라지면 점원은 같은 입고를 다시 등록할 수 있습니다. 반대로 품목과 시각, 수량이 같다는 이유로 두 번째 입고를 막으면 실제로 두 번 배송된 물량이 누락됩니다.',
-    decision: '새 배송에는 새 요청 번호를 주고, 응답을 못 받은 경우에는 입력값과 번호를 유지해 기존 결과를 조회하도록 했습니다. 저는 입력값 보존을 확인한 뒤 저장 직후 응답만 차단하는 시험을 별도 이슈로 나눴습니다.',
-    verification: '팀원이 실제 브라우저에서 3개를 입고하고 프록시로 응답을 차단했습니다. 같은 번호로 결과를 다시 확인해도 입고 기록과 재고 변동은 각각 한 건이었습니다.',
+    project: 'stockflow', id: 'receipt-retry', title: '원두 2g을 두 번 받았습니다', outlineTitle: '실입고 응답 유실',
+    topic: '중복 입고 방지 · 요청 번호',
     evidence: [
       { label: '실입고 저장 리뷰', url: repo + '/pull/161#issuecomment-7615329735' },
       { label: '입력값 보존 재리뷰', url: repo + '/pull/161#pullrequestreview-6324573466' },
@@ -283,45 +249,26 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'connection-pool', title: '재고를 동시에 조회할 때만 DB 연결이 부족했던 이유', outlineTitle: '동시 조회와 DB 연결',
-    summary: 'DB 연결 5개로 재고 20건을 동시에 조회하자 18건이 실패했습니다. 권한 검사를 먼저 끝내자 같은 조건에서 20건이 모두 성공했습니다.',
-    role: '저는 PR 리뷰 중 오류를 재현하고 수정 전후를 비교했습니다. 동료가 권한 검사와 조회 서비스를 분리했습니다.',
-    diagram: {
-      title: 'DB 연결 5개를 사용하는 두 가지 순서', kind: 'comparison',
-      columns: [
-        { label: '변경 전 · 한 요청이 두 연결을 요구', steps: ['현재고 조회가 연결 선점', '권한 검사가 별도 연결을 기다림', '20건 중 18건이 HTTP 500'] },
-        { label: '변경 후 · 한 단계씩 사용', steps: ['매장 권한 검사 후 연결 반환', '업무 조회 트랜잭션 시작', '같은 20건 모두 성공'] },
-      ],
-    },
-    problem: '공통 권한 검사 코드를 리뷰하면서 서로 다른 품목 20개의 현재고를 조회했습니다. 순차 조회는 모두 성공했지만 동시에 요청하자 업무 조회가 DB 연결을 쥔 채 권한 검사용 연결을 하나 더 기다렸습니다.',
-    decision: '연결 5개를 모두 업무 조회가 점유하면 각 요청은 권한 검사에 필요한 다음 연결을 얻지 못합니다. 재현 조건과 원인을 전달했고, 동료가 권한 검사를 마친 뒤 조회 트랜잭션에 진입하도록 호출 순서를 바꿨습니다.',
-    verification: '격리된 테스트 환경에서 HikariCP의 연결 한도를 5개로 고정하고 수정 전후 버전을 MockMvc 20스레드로 비교했습니다. 동료가 두 서비스를 분리한 뒤 HTTP 500 응답이 18건에서 0건으로 줄었습니다.',
+    project: 'stockflow', id: 'order-history', title: '이번에는 그 팀원이 제 버그를 찾아냈습니다', outlineTitle: '삭제한 품목의 발주 추세',
+    topic: '삭제 품목 조회 · 검색 API',
+    evidence: [
+      { label: '화면 인계와 선행 작업', url: repo + '/issues/57#issuecomment-7826236129' },
+      { label: '동료의 질문', url: repo + '/pull/211#issuecomment-7827367702' },
+      { label: '계약과 화면 수정', url: repo + '/pull/211#issuecomment-7827760165' },
+      { label: '수정 후 재리뷰', url: repo + '/pull/211#issuecomment-7827851787' },
+    ],
+  },
+  {
+    project: 'stockflow', id: 'connection-pool', title: '하나씩 조회하면 스무 개, 한꺼번에 조회하면 두 개', outlineTitle: '동시 조회와 DB 연결',
+    topic: 'DB 커넥션 풀 고갈 · HikariCP',
     evidence: [
       { label: '최초 재현과 호출 순서 분석', url: repo + '/pull/214#issuecomment-7828699968' },
       { label: '동일 조건의 두 버전 재시험', url: repo + '/pull/214#pullrequestreview-6405321353' },
     ],
   },
   {
-    id: 'rollout', title: '배포는 실패했지만 대시보드는 계속 열렸습니다', outlineTitle: '서버 순차 교체와 실패 복구',
-    summary: 'AWS 시연 서버 두 대 중 첫 번째 교체가 실패하자 해당 서버만 복구했습니다. 로그인한 점주는 재인증 없이 대시보드를 계속 조회했습니다.',
-    role: '제가 AWS 시연 환경을 구성하고 서버 교체, 상태 검사, 이전 이미지 복구와 HTTPS 연속 측정을 자동화했습니다.',
-    diagram: {
-      title: '먼저 교체한 서버 B의 상태에 따라 달라지는 다음 작업', kind: 'states', columns: [],
-      transitions: [
-        { from: 'A와 B가 요청 처리', trigger: 'ALB에서 B를 제외하고 새 버전으로 기동', to: 'A가 요청 처리' },
-        { from: 'B 상태 검사', trigger: 'B가 정상으로 복귀', to: '같은 절차로 A 교체' },
-        { from: 'B 상태 검사', trigger: '240초 경과 후에도 비정상', to: 'A 정상 확인 후 B의 이전 이미지 복원' },
-        { from: 'B 복구 완료', trigger: '이전 버전의 B가 다시 요청을 처리', to: 'A 교체 중단, 배포 실패 기록' },
-      ],
-    },
-    problem: '팀원들이 함께 쓰는 시연 서버에서 백엔드를 교체하는 동안에도 로그인 상태가 유지돼야 했습니다. 새 버전이 기동하지 못했을 때 나머지 서버까지 교체하면 요청을 받을 곳이 사라집니다.',
-    decision: '기존 HTTPS 주소를 유지하고 A의 Nginx에서 내부 ALB를 거쳐 두 백엔드로 요청을 보냈습니다. A와 B는 Redis 세션과 RDS 데이터를 공유합니다. B가 정상으로 돌아온 뒤에만 A를 교체하도록 배포 순서를 정했습니다.',
-    verification: '12월 15일 AWS 시연 환경에서 정상 교체 시험은 HTTPS 683건 중 683건, B의 상태 검사 실패를 유도한 복구 시험은 844건 중 844건이 성공했습니다. 두 시험 모두 재로그인 없이 대시보드 조회를 이어 갔습니다.',
-    details: [
-      { heading: '무엇을 셌을까?', paragraphs: ['각 시험에서 한 번 로그인한 뒤 배포 전·중·후에 화면과 인증이 필요한 대시보드를 반복 조회했습니다. 요청 합계에는 최초 로그인, 계정 조회와 세션 갱신도 포함됩니다. 실패한 요청은 재시도하지 않도록 측정했습니다.'] },
-      { heading: '복구한 뒤에도 배포 결과는 실패로 남겼습니다', paragraphs: ['사용자에게는 대시보드가 계속 보였지만 서버에는 이전 버전이 남았습니다. 다음 배포 담당자가 현재 실행 중인 버전을 정확히 알 수 있도록 복구 성공과 새 버전 적용 결과를 구분했습니다.'],
-        link: { label: '로그인 상태를 공유하는 Redis가 멈춘 경우', path: '/projects/stockflow/cases/redis-timeout' } },
-    ],
+    project: 'stockflow', id: 'rollout', title: '배포에 실패했습니다. 대시보드는 잘 열립니다', outlineTitle: '서버 순차 교체와 실패 복구',
+    topic: '순차 배포와 복구 · AWS · Docker',
     evidence: [
       { label: '두 서버의 세션과 권한 확인', url: repo + '/pull/168' },
       { label: '배포 제어 코드', url: source + 'deploy/demo/rollout.py' },
@@ -330,20 +277,8 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'redis-timeout', title: 'Redis가 멈추자 계정 조회는 왜 45초 뒤 끊겼을까?', outlineTitle: 'Redis 장애와 인증 대기 시간',
-    summary: '측정 시간을 늘려 서버의 실제 오류를 찾았습니다. Redis 중단 중 계정 요청이 실패를 반환하기까지 걸린 시간을 약 60초에서 약 5초로 줄였습니다.',
-    role: '제가 로컬에서 Redis 7.4를 격리해 중단하고, 연결과 명령 제한 시간을 조정한 뒤 같은 토큰으로 다시 시험했습니다.',
-    diagram: {
-      title: '같은 점주 계정으로 확인한 세 가지 시간', kind: 'timeline',
-      columns: [
-        { label: '처음 측정', steps: ['45초에 클라이언트가 중단', '서버 응답을 받기 전에 종료'] },
-        { label: '관찰 시간을 90초로 연장', steps: ['약 60초 뒤 HTTP 500', '서버에서 QueryTimeoutException 확인'] },
-        { label: '시간 제한 조정 후', steps: ['5,031ms 뒤 HTTP 500', '계정 데이터 없이 응답'] },
-      ],
-    },
-    problem: 'Redis를 정지한 상태에서 점주 계정 정보를 조회하자 45초 뒤 연결이 끊겼습니다. 이 시간은 클라이언트가 기다리기를 멈춘 시각이어서 서버가 언제 어떤 오류를 냈는지 알 수 없었습니다.',
-    decision: '측정 제한을 90초까지 늘려 서버의 명령 대기 시간을 확인했습니다. Redis 연결 시도는 3초, 명령 실행은 5초로 제한하고 세션을 확인할 수 없을 때는 보호된 데이터를 반환하지 않도록 했습니다.',
-    verification: '같은 토큰으로 정지 전에는 118ms에 200, 정지 중에는 5,031ms에 500과 data=null, 재시작 후에는 3,257ms에 200을 확인했습니다.',
+    project: 'stockflow', id: 'redis-timeout', title: '응답이 너무 늦어서 기다리는 시간을 두 배로 늘렸습니다', outlineTitle: 'Redis 장애와 인증 대기 시간',
+    topic: '세션 조회 지연 · Redis 타임아웃',
     evidence: [
       { label: '최초 장애 시험 PR #241', url: repo + '/pull/241' },
       { label: 'Redis 시간 제한 설정', url: source + 'src/main/resources/application.yaml#L15-L16' },
@@ -352,19 +287,8 @@ export const stockflowCases: ProjectCase[] = [
     ],
   },
   {
-    id: 'ai-timeout', title: 'AI 설명이 늦어져도 발주량은 그대로일까?', outlineTitle: 'AI 지연과 추천량 보존',
-    summary: '추천 수량과 설명을 분리하고, Gemini 응답이 지연돼도 서버가 계산한 원두 18,300g과 근거가 유지되는지 시험했습니다.',
-    role: '동료가 추천량 계산과 AI 설명을 구현했습니다. 저는 응답 형식을 리뷰하고 AWS 시연 환경에서 시간 초과를 재현했습니다.',
-    diagram: {
-      title: '한 매장의 같은 입력으로 비교한 추천 결과', kind: 'comparison',
-      columns: [
-        { label: 'Gemini 정상 응답', steps: ['서버가 매장 이력으로 18,300g 산출', '계산 근거와 기본 설명 제공', 'AI 설명 추가'] },
-        { label: 'Gemini 시간 초과', steps: ['같은 이력으로 18,300g 산출', '계산 근거와 기본 설명 유지', 'AI 설명을 비우고 201 응답'] },
-      ],
-    },
-    problem: '점주가 주문에 필요한 수량과 이유를 확인하는 도중 외부 설명 서비스가 늦어질 수 있습니다. 이미 계산을 마친 발주량까지 사라지면 점주는 주문 근거를 볼 수 없습니다.',
-    decision: '서버가 수치와 출처를 확정하고 Gemini가 부가 설명을 작성하도록 역할을 나눴습니다. 저는 정상 응답을 기준으로 같은 입력에서 AI 호출이 시간 초과된 경우의 응답 필드를 대조했습니다.',
-    verification: 'AWS 시연 서버 B의 임시 컨테이너에서 시간 초과를 유도했습니다. 추천 API는 201을 반환했고 AI 설명만 비었습니다. 18,300g, 단위, 매장 이력 출처, 경고, 기본 설명과 계산 근거가 모두 같았습니다.',
+    project: 'stockflow', id: 'ai-timeout', title: 'AI가 대답을 안 하면 원두는 몇 g 주문해야 할까요?', outlineTitle: 'AI 지연과 추천량 보존',
+    topic: '발주량 추천 · AI 응답 지연 처리',
     evidence: [
       { label: 'AI 응답 형식 리뷰', url: repo + '/pull/194#issuecomment-7759383685' },
       { label: 'AWS 시연 시험 PR #204', url: repo + '/pull/204' },

@@ -1,0 +1,112 @@
+/* 실제로 읽은 코드와 화면에 표시된 문구, 팀의 시연을 본문 사이에 둔다. */
+.case-creature blockquote {
+  margin: 1.35rem 0;
+  padding-inline-start: 1.1rem;
+  border-inline-start: .2rem solid var(--accent);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  color: var(--accent);
+  font-weight: 700;
+}
+.case-creature pre { margin: 1.3rem 0; background: var(--surface); padding: 1em; border-radius: .4rem; white-space: pre-wrap; }
+.case-creature code { font-family: Consolas, monospace; font-size: .95em; }
+.case-creature details { margin: 1.6rem 0; border-block: 1px solid var(--line); }
+.case-creature summary { padding: 1rem 0; font-weight: 700; color: var(--accent); cursor: pointer; }
+.case-creature summary:hover { text-decoration: underline; }
+.case-creature .exhibit-grid:has(> :only-child) { max-width: 25rem; margin-inline: auto; grid-template-columns: minmax(0, 1fr); }
+.case-creature .exhibit-trigger { justify-items: center; }
+.case-creature .exhibit figcaption { text-align: center; text-wrap: pretty; }
+.case-creature[data-case="photo-retention"] :is(td, th):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 두 예시는 조작 전후에도 같은 위치에 시간과 결과가 보이도록 한다. */
+.creature-demo {
+  margin: 1.8rem 0;
+  padding: clamp(.7rem, 2vw, 1.3rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.creature-demo figcaption, .photo-run-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .22rem .75rem;
+}
+.creature-demo figcaption { font-size: 1.08rem; color: var(--ink); font-weight: 750; margin: 0 0 1rem; }
+.creature-demo small { color: var(--muted); font-weight: 500; font-size: .84rem; }
+.creature-demo button { background: var(--paper); padding: .55rem; min-height: 2.85rem; border-radius: .35rem; font-size: .95rem; }
+.creature-demo button:is([aria-pressed="true"], :enabled:hover) { border-color: var(--accent); color: var(--accent); }
+.creature-demo :is(button[aria-pressed="true"], .cleanup-buttons button:last-child:enabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+}
+.creature-demo button:disabled { cursor: default; color: var(--muted); opacity: .65; background: transparent; }
+.demo-result { display: grid; align-content: start; min-height: 5.1em; margin-top: 1.1rem; gap: .15rem; font-size: .95rem; text-wrap: pretty; }
+.demo-result strong, .photo-run-heading b { color: var(--accent); }
+
+/* 배열 순서대로 100장씩 끊어서 실패는 사선, 완료는 원으로도 구분한다. */
+.cleanup-demo { --removed: #17695c; }
+:root[data-theme="dark"] .cleanup-demo { --removed: #7ed7b6; }
+.photo-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-bottom: .9rem; font-size: .85rem; color: var(--muted); }
+.photo-legend span { display: inline-flex; gap: .32rem; align-items: center; }
+.photo-legend i { width: .75rem; height: .75rem; }
+.photo-comparison, .season-result dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.photo-run, .season-result dl > div { padding: .85rem; border-radius: .4rem; background: var(--paper); }
+.photo-run-heading { font-size: .97rem; margin-bottom: .75rem; }
+.photo-run-heading b { font-size: 1.16em; }
+.photo-batches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; text-align: center; font-size: .79rem; color: var(--muted); }
+.photo-squares { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; margin-bottom: .28rem; }
+.photo-squares i { aspect-ratio: 1; }
+[data-photo="waiting"] { background: var(--line); border-radius: 1px; }
+[data-photo="failed"] { background: linear-gradient(135deg, var(--accent) 40%, transparent 40% 60%, var(--accent) 60%); }
+[data-photo="removed"] { background: var(--removed); border-radius: 50%; scale: .76; }
+.cleanup-buttons, .season-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.cleanup-buttons { margin-top: .95rem; grid-template-columns: auto auto 1fr; }
+
+/* 한 시각을 선택하면 같은 시각의 두 시즌 헤더를 대조한다. */
+.season-controls button > * { display: block; }
+.season-controls span { font-size: .9em; font-weight: 500; }
+.season-result dl { margin: .9rem 0 0; }
+.season-result dt { color: var(--muted); font-size: .875rem; }
+.season-result dd { margin: .3rem 0 0; font-weight: 700; font-size: 1.06rem; }
+.season-result dl > div:last-child dd { color: var(--accent); }
+.season-print { display: none; }
+@container (max-width: 34rem) {
+  .photo-comparison { grid-template-columns: minmax(0, 1fr); }
+  .photo-run { padding: .6rem; }
+  .photo-run-heading, .creature-demo button { font-size: .88rem; }
+  .photo-batches { max-width: 19rem; margin-inline: auto; gap: .5rem; }
+  .photo-squares { gap: 1px; }
+  .demo-result { min-height: 6.75em; }
+  .season-controls, .cleanup-buttons { gap: .35rem; }
+  .creature-demo button { padding: .45rem .32rem; }
+  .season-result dl { gap: .45rem; }
+  .season-result dl > div { padding: .55rem; }
+  .season-result dd { font-size: .95rem; }
+}
+@container (max-width: 23rem) {
+  .photo-run-heading { font-size: .83rem; }
+  .demo-result { min-height: 8.4em; }
+  .season-controls button { display: grid; grid-template-rows: 1fr auto; align-items: center; padding-inline: .15rem; font-size: .8rem; }
+  .season-controls span { width: 5em; margin-inline: auto; font-size: .95em; }
+  .season-result dd { text-wrap: balance; }
+  .cleanup-buttons { grid-template-columns: 1fr .78fr; }
+  .cleanup-buttons button:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 34rem) {
+  .case-creature :is(th, td) { padding-right: .45rem; }
+  .case-creature[data-case="qa"] .decision-diagram :is(th, td) { font-size: .85rem; }
+  .case-creature[data-case="qa"] .decision-diagram :is(th, td):last-child { white-space: nowrap; }
+  .case-creature[data-case="qa"] .decision-diagram th:first-child { width: 22%; }
+  .case-creature[data-case="qa"] .decision-diagram td:nth-child(3) { width: 26%; }
+  .case-creature pre { font-size: clamp(.72rem, 3.1vw, .96rem); padding: .9em .55em; }
+}
+@media print {
+  .case-creature figure, .case-creature pre { break-inside: avoid; }
+  .case-creature .exhibit-action, .cleanup-demo, .season-controls, .season-result { display: none; }
+  .season-print { display: block; }
+}

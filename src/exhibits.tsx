@@ -1,6 +1,36 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import type { Evidence } from './content';
 import type { Capture, Diagram } from './casebook';
 import './exhibits.css';
+
+/** 외부 근거는 해당 사례와 함께 탐색할 수 있게 표시한다. */
+export function EvidenceLinks({ items, children }: { items: Evidence[]; children?: ReactNode }) {
+  return !!items.length && <ul className="links">
+    {items.map((item) => <li key={item.url}><a href={item.url}>{item.label}</a></li>)}
+    {children}
+  </ul>;
+}
+
+type TableValue = string | Evidence | { label: string; evidence: Evidence[] };
+export type TableRow = TableValue[];
+
+/** 연결할 근거가 있는 표 항목만 링크로 만든다. */
+function tableCell(value: TableValue) {
+  if (typeof value === 'string') return value;
+  if ('evidence' in value) return <>{value.label}<EvidenceLinks items={value.evidence} /></>;
+  return <a href={value.url}>{value.label}</a>;
+}
+
+/** 인쇄본에서는 첫 열의 제목을 통해 해당 프로젝트나 사례로 이동할 수 있다. */
+export function DataTable({ headings, rows }: { headings: string[]; rows: TableRow[] }) {
+  return <div className="table-scroll"><table>
+    <thead><tr>{headings.map((heading) => <th scope="col" key={heading}>{heading}</th>)}</tr></thead>
+    <tbody>{rows.map(([first, ...rest], rowIndex) => <tr key={rowIndex}>
+      <th scope="row">{tableCell(first)}</th>
+      {rest.map((cell, index) => <td key={headings[index + 1]}>{tableCell(cell)}</td>)}
+    </tr>)}</tbody>
+  </table></div>;
+}
 
 /** Vite 정적 자산을 루트와 GitHub Pages 하위 경로에서 동일하게 찾는다. */
 export function mediaPath(key: string, extension = 'webp') {
@@ -92,10 +122,11 @@ export function GrowthFilm() {
 /** 순서·동시성·대안 비교를 실제 글자로 렌더링해 확대와 인쇄를 지원한다. */
 export function DecisionDiagram({ diagram }: { diagram: Diagram }) {
   const caption = useId();
-  const rowCount = Math.max(0, ...diagram.columns.map(({ steps }) => steps.length));
+  const rowCount = diagram.kind === 'lanes' ? Math.max(0, ...diagram.columns.map(({ steps }) => steps.length)) : 0;
   return <figure className="decision-diagram" data-kind={diagram.kind} aria-labelledby={caption}>
     <figcaption id={caption}>{diagram.title}</figcaption>
-    {diagram.kind === 'states' ? <div className="table-scroll"><table className="state-transitions">
+    {diagram.kind === 'table' ? <DataTable headings={diagram.headings} rows={diagram.rows} />
+      : diagram.kind === 'states' ? <div className="table-scroll"><table className="state-transitions">
       <thead><tr><th scope="col">현재 상태</th><th scope="col">전이 조건</th><th scope="col">다음 상태</th></tr></thead>
       <tbody>{diagram.transitions?.map(({ from, trigger, to }) => <tr key={trigger}>
         <td><span>{from}</span></td><td>{trigger}</td><td><span>{to}</span></td>

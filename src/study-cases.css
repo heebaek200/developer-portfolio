@@ -1,0 +1,149 @@
+/* 스터디룸 사례의 SQL과 안내 문구를 실제로 읽었던 위치에 배치한다. */
+.case-study-room pre {
+  padding: 1rem 1.2rem;
+  margin: 1.35rem 0;
+  border-radius: .4rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.case-study-room code { font: .95em/1.6 Consolas, monospace; }
+.case-study-room blockquote { margin: 1.4em 0; padding-inline-start: 1em; border-inline-start: .2rem solid var(--accent); font-weight: 650; color: var(--accent); font-size: 1.1rem; }
+.case-study-room .exhibit-grid { grid-template-columns: minmax(0, 1fr); }
+.case-study-room .exhibit-trigger { justify-items: center; padding: 0 0 .4rem; overflow: hidden; }
+.case-study-room .exhibit figcaption { text-align: center; text-wrap: pretty; }
+/* 환불 기능의 머리글부터 마지막 행까지 먼저 보여 주고 확대할 때는 권한표 전체를 연다. */
+.case-study-room [data-capture="study-permission-matrix"] .exhibit-trigger img {
+  width: 100%;
+  aspect-ratio: 1453 / 414;
+  object-fit: cover;
+  object-position: 50% 89%;
+}
+
+/* 조작 가능한 두 사례의 공통 틀과 인쇄용 표. */
+.study-demo {
+  --approved: #17695c;
+  --waiting: repeating-linear-gradient(125deg, var(--line) 0 2px, transparent 2px 5px);
+  container-type: inline-size;
+  margin: 1.75rem 0;
+  padding: clamp(.8rem, 2vw, 1.3rem);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .study-demo { --approved: #83d5b9; }
+.study-demo figcaption, .booking-source {
+  display: flex;
+  gap: .25rem .8rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.study-demo figcaption { font-weight: 750; font-size: 1.08rem; margin: 0 0 1rem; color: var(--ink); }
+.study-demo small { font-size: .84rem; font-weight: 500; color: var(--muted); }
+.study-demo button { border-radius: .35rem; background: var(--paper); min-height: 2.8rem; padding: .4rem .68rem; font-size: .95rem; }
+.study-demo button:enabled:hover { border-color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.study-demo button[aria-pressed="true"], .study-demo .refund-actions button:first-child {
+  color: var(--paper);
+  border-color: var(--accent);
+  background: var(--accent);
+  font-weight: 700;
+}
+.study-demo button:disabled { color: var(--muted); opacity: .65; cursor: default; }
+.study-print { display: none; }
+
+/* 각 막대의 사선은 잠금 대기, 실선은 테스트가 잠금을 유지하는 구간이다. */
+.booking-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+.booking-condition { margin-block: 1rem .65rem; }
+.booking-key { display: flex; align-items: center; gap: .85rem; margin-block: .45rem; font-size: .85rem; color: var(--muted); }
+.booking-key span { display: flex; align-items: center; gap: .36rem; }
+.booking-key span::before { content: ""; width: 1rem; height: .7rem; border-radius: 2px; }
+.booking-key span:first-child::before, .booking-wait { background: var(--waiting); }
+.booking-key span:nth-child(2)::before, .booking-hold { background: var(--approved); }
+.booking-key button { margin-left: auto; min-height: 2.25rem; padding: .25rem .65rem; font-size: .86rem; }
+.booking-chart { --name: 5.3rem; --result: 3.8rem; font-size: .9rem; background: var(--paper); padding: .85rem; border-radius: .4rem; }
+.booking-axis { position: relative; height: 1.6rem; margin-inline: var(--name) var(--result); font-size: .82rem; color: var(--muted); }
+.booking-axis span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.booking-axis span:first-child { translate: 0 0; }
+.booking-axis span:last-child { translate: -65% 0; }
+.booking-track { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--result); align-items: center; min-height: 2.1rem; }
+.booking-track b { text-align: right; color: var(--accent); }
+.booking-track b[data-success="true"] { color: var(--approved); }
+.booking-rail { height: 1rem; background: var(--surface); border-radius: .18rem; overflow: hidden; }
+.booking-bars { display: flex; height: 100%; }
+.booking-reading, .refund-reading { display: grid; gap: .25rem; margin-top: 1.15rem; font-size: .96rem; }
+.booking-reading strong, .refund-db strong { font-size: 1.13rem; color: var(--accent); }
+.booking-source { margin-top: .95rem; border-top: 1px solid var(--line); padding-top: .8rem; font-size: .875rem; }
+@keyframes show-booking-time {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booking-bars.playing { animation-name: show-booking-time; animation-timing-function: linear; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking-key button { display: none; }
+}
+
+/* 두 관리자 화면은 나란히 두고 저장된 환불 상태는 그 아래 한 번만 표시한다. */
+.refund-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.refund-tab { background: var(--paper); border: 1px solid var(--line); border-radius: .4rem; text-align: center; }
+.refund-tab-title { font-size: .91rem; font-weight: 700; border-bottom: 1px solid var(--line); padding: .55rem .4rem; }
+.refund-tab-body { display: grid; justify-items: center; gap: .28rem; padding: 1.1rem .8rem; }
+.refund-tab-body > span { color: var(--muted); font-size: .9rem; }
+.refund-tab-body strong { font-size: 1.22rem; }
+.refund-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 14rem); gap: .65rem; }
+.refund-actions, .refund-finish { min-height: 2.8rem; margin-top: .6rem; }
+.refund-finish { display: grid; place-items: center; }
+.refund-db { display: flex; align-items: baseline; gap: .7rem; font-weight: 650; }
+.refund-reset { margin-top: 1rem; }
+@container (max-width: 34rem) {
+  .study-screen { font-size: .95rem; }
+  .study-demo button { font-size: .87rem; padding-inline: .32rem; }
+  .booking-controls, .refund-tabs { gap: .42rem; }
+  .booking-controls button { text-wrap: balance; }
+  .booking-chart { --name: 4.1rem; --result: 2.45rem; padding: .6rem; font-size: .8rem; }
+  .booking-axis { font-size: .75rem; }
+  .booking-key { gap: .55rem; font-size: .8rem; }
+  .booking-key span { gap: .28rem; }
+  .booking-key span::before { width: .8rem; }
+  .booking-key button { font-size: .8rem; }
+  .refund-tab-body { padding: .8rem .45rem; }
+  .refund-tab-body strong { font-size: 1.05rem; }
+  .refund-actions { gap: .32rem; }
+  .refund-tab-body > span { font-size: .83rem; }
+  .booking-reading, .refund-reading { font-size: .93rem; }
+}
+@container (max-width: 20rem) {
+  .booking-controls button { padding-inline: .12rem; font-size: .81rem; }
+  .booking-axis { font-size: .71rem; }
+  .booking-chart { --name: 3.7rem; --result: 2.1rem; padding: .55rem .4rem; }
+  .refund-actions button { padding: .3rem .1rem; }
+}
+@media (max-width: 43rem) {
+  .case-study-room pre { padding: .8rem .55rem; font-size: clamp(.8rem, 3.4vw, .96rem); }
+  /* 원본 권한표에서 기능명과 세 역할을 담은 862 × 404 구간을 표시한다. */
+  .case-study-room [data-capture="study-permission-matrix"] .exhibit-trigger { position: relative; width: 100%; }
+  .case-study-room [data-capture="study-permission-matrix"] .exhibit-trigger::before {
+    content: "";
+    width: 100%;
+    aspect-ratio: 862 / 404;
+  }
+  .case-study-room [data-capture="study-permission-matrix"] .exhibit-trigger img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    width: calc(1453 / 862 * 100%);
+    aspect-ratio: 1453 / 1000;
+    transform: translate(calc(-58 / 1453 * 100%), -52.6%);
+    clip-path: inset(52.6% 0 7% 0);
+  }
+}
+@media print {
+  .study-demo, .case-study-room pre { break-inside: avoid; }
+  .study-screen, .case-study-room .exhibit-action { display: none; }
+  .study-print { display: block; }
+  .study-print :is(th, td) { font-size: 10pt; }
+}

@@ -38,7 +38,7 @@ main:focus { outline: none; }
 .skip:focus { transform: translateY(0); }
 
 /* 탐색은 넓게 펼치고 독립적인 본문은 한 컬럼에 둔다. */
-.site-footer, .site-layout { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+.site-layout { width: min(100% - 3rem, 76rem); margin-inline: auto; }
 .quiet-button { font-size: .875rem; }
 .site-layout {
   --page-top: clamp(2.25rem, 6vw, 5rem);
@@ -49,11 +49,63 @@ main:focus { outline: none; }
 /* 홈에서는 소개와 대표작의 제목을 첫 화면에 함께 둔다. */
 .site-layout:has(.identity-hero) { --page-top: clamp(1rem, 3.2vw, 3rem); }
 main { max-width: 58rem; min-width: 0; padding-block: var(--page-top); min-height: 60vh; }
-.site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; border-top: 1px solid var(--line); padding-block: 1.1rem 2rem; }
-.site-footer .theme-toggle { margin-inline-start: auto; min-height: 44px; }
+
+/* 긴 글에서도 인쇄와 외부 링크를 한 줄에 두고, 키보드로 이동한 본문과 목차 끝은 푸터 위에 보인다. */
+@media screen {
+  :root {
+    --footer-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--footer-height) + .75rem);
+  }
+  .site-layout { min-height: calc(100dvh - var(--footer-height)); }
+  .site-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem clamp(1.1rem, 3vw, 2.4rem);
+    min-height: var(--footer-height);
+    padding: 0 max(1.5rem, (100% - 76rem) / 2) env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -.25rem .9rem rgb(30 25 20 / 6%);
+    font-size: .94rem;
+    font-weight: 650;
+    word-break: keep-all;
+  }
+  .site-footer > span { border-inline-end: 1px solid var(--line); padding-inline-end: 1.6rem; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .site-footer a:hover, .site-footer a:focus-visible { text-decoration: underline; }
+  .site-footer .theme-toggle {
+    margin-inline-start: auto;
+    background: var(--paper);
+    border-radius: 2rem;
+    padding: .4rem .9rem;
+    min-height: 2.5rem;
+  }
+  .site-footer .theme-toggle:hover { color: var(--accent); border-color: currentColor; }
+  @media (max-width: 53rem) {
+    .site-footer { padding-inline: 1rem; }
+  }
+  @media (max-width: 34rem) {
+    :root { --footer-height: calc(3.1rem + env(safe-area-inset-bottom, 0px)); }
+    .site-footer { padding-inline: .75rem; gap: .3rem; justify-content: space-between; font-size: .84rem; }
+    .site-footer > span { display: none; }
+    .site-footer .theme-toggle { margin: 0; padding-inline: .6rem; font-size: inherit; }
+  }
+  /* ‘라이트 모드’가 한 글자 더 길어도 320px에서 두 줄이 되지 않게 한다. */
+  @media (max-width: 22rem) {
+    .site-footer { padding-inline: .5rem; gap: .2rem; font-size: .8125rem; }
+    .site-footer .theme-toggle { padding-inline: .45rem; }
+  }
+  @media (max-height: 23rem), (max-width: 19rem) {
+    .site-footer { position: static; }
+  }
+}
 
 /* 목록의 들여쓰기와 연결선으로 사이트 계층을 드러낸다. */
-.site-outline { position: sticky; top: 1.25rem; align-self: start; margin-top: var(--page-top); padding-right: .65rem; max-height: calc(100dvh - 2.5rem); overflow: auto; }
+.site-outline { position: sticky; top: 1.25rem; align-self: start; margin-top: var(--page-top); padding-right: .65rem; max-height: calc(100dvh - var(--footer-height) - var(--page-top) - 1rem); overflow: auto; }
 .outline-heading { margin: 0 0 .7rem; color: var(--muted); font-size: .875rem; font-weight: 700; }
 .outline-toggle { display: none; }
 .site-outline ul { list-style: none; margin: 0; padding-left: 0; }
@@ -61,8 +113,8 @@ main { max-width: 58rem; min-width: 0; padding-block: var(--page-top); min-heigh
 .site-outline a { display: block; padding: .2rem .55rem; color: var(--muted); text-decoration: none; word-break: keep-all; overflow-wrap: anywhere; }
 .site-outline nav > ul > li > a { font-weight: 650; color: var(--ink); }
 .site-outline li li > a { font-size: .875rem; }
-/* 긴 프로젝트명과 분류가 서로 섞이지 않게 한 덩어리로 표시한다. */
-.project-category { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; white-space: nowrap; }
+/* 분류를 프로젝트명 아래에 두고 좁은 목차에서는 긴 장르명이 줄을 바꾸도록 한다. */
+.project-category { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; text-wrap: balance; }
 .site-outline a:has(.project-category) { font-weight: 700; }
 .site-outline a[aria-current="location"] { color: var(--accent); font-weight: 750; text-decoration: underline; }
 .site-outline a:hover { color: var(--accent); text-decoration: underline; }
@@ -105,7 +157,7 @@ th { font-weight: 700; }
 figcaption { margin-top: .4rem; font-size: .875rem; }
 
 @media (max-width: 53rem) {
-  .site-footer, .site-layout { width: calc(100% - 2rem); }
+  .site-layout { width: calc(100% - 2rem); }
   .site-layout { display: block; --page-top: 2.25rem; }
   .site-outline { position: static; max-height: none; overflow: visible; padding: 0; margin: .85rem 0 0; }
   .outline-heading { display: none; }
@@ -117,8 +169,12 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
 }
 
 /* 각 콘텐츠 블록은 읽는 순서에 맞춰 좌우에서 들어오며 선명해진다. */
+@keyframes fade-in {
+  from { opacity: .12; }
+  to { opacity: 1; }
+}
 @keyframes slide-fade-in {
-  from { opacity: .12; transform: translateX(var(--enter-x)); }
+  from { opacity: var(--enter-opacity, .12); transform: translateX(var(--enter-x)); }
   to { opacity: 1; transform: translateX(0); }
 }
 
@@ -134,55 +190,54 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
     --enter-ease: cubic-bezier(.18,.72,.26,1);
   }
   .site-outline a, button { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
-  .hero > *, .page-heading > * { animation: slide-fade-in 620ms var(--enter-ease) both; }
-  .hero > :nth-child(even), .page-heading > :nth-child(even) { --enter-x: var(--from-right); }
-  .hero h1 { animation-delay: 75ms; }
+  /* 하위 항목이 있는 섹션 전체를 움직이면 본문과 그림에 효과가 두 번 겹친다. */
+  main :where(
+    :is(article, header:not(dialog > header), section, footer, details, .yms-transfer, .professional-copy)
+      > :is(h2, h3, p, blockquote, .practice-sketch), :is(.case-creature, .case-study-room, .case-stockflow) > pre,
+    figure, .boot-manual, .project-teaser, .guide-links, .table-scroll:not(figure *), .links,
+    .case-list > li, .case-detail > div, .role-cases > div, .creature-picks,
+    .identity-links, .practice-history > li, .career-records dl,
+    .print-career-line, .print-skills > div, .print-project-heading, .print-evidence,
+    summary, .product-titles, .professional-tools
+  ) {
+    /* 스크롤 타임라인이 없는 브라우저에서도 첫 화면과 펼친 글은 시간 기준으로 나타난다. */
+    animation: slide-fade-in 420ms var(--enter-ease) backwards;
+    &:nth-child(even) { --enter-x: var(--from-right); }
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 5rem) {
+      animation-duration: auto;
+      animation-timeline: view();
+      animation-range: entry 0% entry 5rem;
+    }
+
+    /* 버튼과 링크는 누르는 도중이나 포커스를 받을 때 위치가 바뀌지 않게 한다. */
+    &:is(summary, :has(a, button, input, select, video)) {
+      animation-name: fade-in;
+      &:focus-within { animation: none; }
+    }
+  }
+
+  /* 첫 제목과 소개는 스크롤 위치와 무관하게 페이지를 열 때 재생한다. */
+  main :where(h1, .hero > :not(nav), .page-heading > *, article > header > :is(.eyebrow, p:first-child, h1 + p),
+           .professional-byline > span, .print-name + div, .print-intro > h2) {
+    animation: slide-fade-in 520ms var(--enter-ease) both;
+    &:nth-child(even) { --enter-x: var(--from-right); }
+  }
   .page-heading .lead { animation-delay: 145ms; }
-  .hero.identity-hero > * { animation-duration: 300ms; animation-delay: 0ms; }
+  .hero.identity-hero > :not(nav) { animation-duration: 300ms; animation-delay: 0ms; }
+
+  /* 목차로 이동한 제목은 즉시 읽을 수 있게 한다. */
+  main [tabindex="-1"]:focus { --enter-x: 0px; --enter-opacity: 1; }
 
   @media (max-width: 53rem) {
     .site-layout { --slide-distance: clamp(1rem, 6vw, 2.75rem); }
     .site-outline nav[data-expanded="true"] { animation: slide-fade-in 340ms var(--enter-ease) both; }
   }
-
-  @supports (animation-timeline: view()) {
-    :is(.section > :is(h2, p, ul, .table-scroll), .case-list > li,
-        .case-detail > div, main > div > :is(.table-scroll, .links)) {
-      animation: slide-fade-in var(--enter-ease) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-    :is(.section > :is(p, ul, .table-scroll):nth-child(even),
-        .case-list > li:nth-child(even), .case-detail > div:nth-child(even),
-        main > div > .links) {
-      --enter-x: var(--from-right);
-    }
-    .section > .case-list { animation: none; }
-    .case-list > li:nth-child(odd) { --enter-x: var(--from-left); }
-    main :focus-within:is(.case-list > li, .case-detail > div, .links) { animation: none; }
-  }
 }
 
-/* 링크는 PDF에서도 클릭할 수 있게 하고 종이에는 전체 주소를 남긴다. */
-.print-summary h1 { font-size: clamp(1.35rem, 3vw, 2.25rem); text-wrap: balance; }
-.print-links { margin: 1.25rem 0; overflow-wrap: anywhere; }
-.print-links > div { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
-.print-links dt { min-width: 6rem; font-weight: 700; }
-.print-links dd { margin: 0; min-width: 0; }
-:is(.skills-detail, .print-summary) :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
-.skills-detail th:first-child { width: 31%; }
-.skills-detail > h2 { margin-top: 2.5rem; }
-.skills-detail td .links { gap: .25rem 1rem; margin: .45rem 0 0; font-size: .92rem; }
-
-/* 좁은 화면의 인쇄 미리보기는 프로젝트명, 역할, 결과를 차례로 읽는다. */
-@media screen and (max-width: 36rem) {
-  .print-projects .table-scroll:first-of-type thead { position: absolute; clip-path: inset(50%); }
-  .print-projects .table-scroll:first-of-type tbody tr { display: grid; gap: .25rem; border-bottom: 1px solid var(--line); padding-block: 1rem; }
-  .print-projects .table-scroll:first-of-type tbody :is(th, td) { border: 0; padding: 0; }
-  .print-projects .table-scroll:first-of-type td:first-of-type { font-size: .9rem; color: var(--muted); }
-}
-
+/* 개별 상세 페이지에 공통으로 적용할 인쇄 설정 */
 @page { size: A4; margin: 15mm; }
+/* Chrome이 공통 여백을 덮어쓰지 않도록 요약용 용지 규칙을 뒤에 둔다. */
+@page portfolio-summary { size: A4; margin: 14.5mm 16mm 14mm; }
 @media print {
   :root, :root[data-theme="dark"] { --paper: white; --ink: black; --muted: #252525; --accent: #252525; --line: #aaa; color-scheme: light; }
   .site-footer, .site-outline, .skip, .print-action { display: none; }
@@ -193,20 +248,4 @@ figcaption { margin-top: .4rem; font-size: .875rem; }
   h2 { font-size: 16pt; break-after: avoid; }
   tr { break-inside: avoid; }
   .table-scroll { overflow: visible; }
-
-  /* 첫 장에 경력과 역량, 다음 장에 구현 사례와 실제 링크를 모은다. */
-  .print-summary { font-size: 10pt; line-height: 1.38; }
-  .print-summary .page-heading { padding-top: 0; margin-bottom: .55rem; }
-  .print-summary h1 { font-size: 15pt; }
-  .print-summary .section > p { margin-block: .5rem; }
-  .print-summary .lead { font-size: 10.5pt; }
-  .print-summary .practice-principles { margin-top: .5rem; }
-  .print-summary .practice-principles > div { padding-block: .23rem; }
-  .print-summary :is(th, td) { padding-block: .18rem; }
-  .print-summary .section { margin-block: 0 .45rem; padding-top: .36rem; }
-  .print-summary .print-projects { break-before: page; border: 0; padding-top: 0; }
-  .print-summary :is(th, td):first-child { width: 25%; }
-  .print-summary tr > :nth-child(2):not(:last-child) { width: 23%; }
-  .print-summary h3 { margin-block: 1rem .25rem; break-after: avoid; }
-  .print-links { break-inside: avoid; }
 }

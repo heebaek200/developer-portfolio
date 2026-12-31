@@ -1,0 +1,80 @@
+/* 이야기와 도입 삽화를 같은 폭에 두고 질문과 결말에는 한 줄씩 여유를 둔다. */
+.study-story { max-width: 47rem; container-type: inline-size; word-break: keep-all; overflow-wrap: anywhere; }
+.study-byline { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; margin: 0; color: var(--muted); font-size: .875rem; }
+.study-byline strong { font-size: 1.25rem; letter-spacing: -.035em; color: var(--accent); }
+.study-story :is(h1, h2, summary)[id] { scroll-margin-top: 1.5rem; }
+.study-story h1 { font-size: clamp(1.6rem, 8.2cqw, 3.45rem); margin: .35em 0 .6em; }
+.study-story > :is(header, section) > p:not(.study-byline, .meta) { font-size: clamp(1rem, 1.22vw, 1.1rem); line-height: 1.8; margin-block: .88em; text-wrap: pretty; }
+.study-key { margin: 1.5rem 0 1.8rem; text-align: center; }
+.study-key .practice-sketch { width: 100%; margin: 0; }
+.study-key figcaption { color: var(--ink); margin-top: .8rem; font-weight: 700; font-size: clamp(1.1rem, 3cqw, 1.35rem); }
+.study-story > section { margin-top: clamp(2.4rem, 5vw, 3.5rem); padding-top: clamp(1.65rem, 4vw, 2.4rem); border-top: 1px solid var(--line); }
+.study-story > section > h2 { font-size: clamp(1.35rem, 4.4cqw, 1.9rem); line-height: 1.4; letter-spacing: -.045em; text-wrap: balance; margin-bottom: .85em; }
+.study-story blockquote { margin: 1.4em 0; padding-inline-start: 1em; border-inline-start: .2rem solid var(--accent); font-weight: 650; color: var(--accent); font-size: 1.1rem; }
+.study-closing :is(h2, strong, p:last-child) { color: var(--accent); }
+.study-closing p:last-child { font-weight: 650; }
+.study-story details { border-top: 1px solid var(--line); }
+.study-story section > details { margin-top: 1.35rem; }
+.study-story summary { padding: .9rem 0; font-weight: 650; color: var(--accent); cursor: pointer; }
+.study-story summary:hover { text-decoration: underline; }
+.study-story footer { margin-top: 3rem; }
+.study-story :is(.meta, .links) { font-size: .94rem; row-gap: .65rem; }
+
+/* 권한표의 환불 요청 생성 행만 먼저 보여 주고 원본과 확대 화면은 그대로 둔다. */
+.study-rule { max-width: 30rem; margin: 1.5rem auto; text-align: center; }
+.study-rule a { display: block; overflow: hidden; aspect-ratio: 675 / 125; border-radius: .35rem; }
+.study-rule img { width: calc(1453 / 675 * 100%); height: auto; transform: translate(-4%, -52.8%); }
+.study-story .exhibit figcaption { text-align: center; text-wrap: pretty; }
+.study-story .exhibit:only-child { grid-column: 1 / -1; }
+.study-story .exhibit:only-child figcaption strong { display: inline; margin-inline-end: .45rem; }
+.study-story :is([data-gallery="features"], [data-gallery="records"]) .exhibit-trigger {
+  justify-items: center;
+  gap: .25rem;
+  padding: 0 0 .3rem;
+  overflow: hidden;
+}
+.study-story [data-gallery="features"] .exhibit-trigger img { width: 100%; aspect-ratio: 1.7; object-fit: cover; object-position: top; }
+.study-story [data-capture="study-rooms"] .exhibit-trigger img { aspect-ratio: 960 / 182; object-position: center 42.5%; }
+.study-story [data-capture="study-reservation"] .exhibit-trigger img { aspect-ratio: 960 / 280; object-position: center 78%; }
+
+/* 2526 × 1269 로드맵에서 8번, 7번, 9번 이슈와 담당자 아이콘이 있는 696 × 420 구간. */
+.study-story [data-capture="study-roadmap"] { max-width: 32rem; margin-inline: auto; }
+.study-story [data-capture="study-roadmap"] .exhibit-trigger { position: relative; }
+.study-story [data-capture="study-roadmap"] .exhibit-trigger::before { content: ""; width: 100%; aspect-ratio: 696 / 420; }
+.study-story [data-capture="study-roadmap"] .exhibit-trigger img {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+  transform: scale(calc(2526 / 696)) translate(calc(-1150 / 2526 * 100%), calc(-470 / 1269 * 100%));
+  clip-path: inset(calc(470 / 1269 * 100%) calc(680 / 2526 * 100%) calc(379 / 1269 * 100%) calc(1150 / 2526 * 100%));
+}
+
+/* 예약을 시도한 날짜를 고르면 해당 날짜의 요청과 결과가 한 묶음으로 바뀐다. */
+.study-results { margin: 1.8rem 0; padding: 1.2rem clamp(.85rem, 4cqw, 1.75rem); background: var(--surface); border-radius: .6rem; }
+.study-results fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.study-results legend { padding: 0; color: var(--muted); font-size: .94rem; font-weight: 650; }
+.study-results fieldset > div { display: flex; gap: .5rem; margin-top: .65rem; }
+.study-results label { flex: 1; display: flex; align-items: center; justify-content: center; gap: .45rem; background: var(--paper); border: 1px solid var(--line); border-radius: .35rem; cursor: pointer; min-height: 2.85rem; }
+.study-results input { accent-color: var(--accent); margin: 0; }
+.study-results label:hover { border-color: var(--accent); }
+.study-results label:has(:checked) { box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); font-weight: 700; color: var(--accent); }
+.study-results label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: .2rem; }
+.study-results p { margin: 1.15rem 0 .4rem; min-height: 3.3em; }
+.study-results strong { color: var(--accent); font-size: 1.3rem; }
+.study-results figcaption { margin-top: .9rem; }
+@media screen {
+  .study-results :is([data-selected="false"], .study-date) { display: none; }
+}
+@container (max-width: 34rem) {
+  .study-story [data-gallery="features"]:has(.exhibit + .exhibit) { grid-template-columns: minmax(0, 1fr); max-width: 22rem; margin-inline: auto; }
+  .study-story [data-capture="study-admin"] .exhibit-trigger img { aspect-ratio: auto; }
+  .study-story details :is(th, td) { font-size: .9rem; padding: .7rem .45rem .7rem 0; }
+  .study-story details tr > :first-child { min-width: 4.6rem; }
+  .study-results p { min-height: 4.95em; }
+}
+@media print {
+  .study-story figure { break-inside: avoid; }
+  .study-results fieldset > div { display: none; }
+  .study-results .study-date { display: block; margin-top: 1rem; font-weight: 700; }
+  .study-results p { min-height: auto; margin-top: .25rem; }
+}
